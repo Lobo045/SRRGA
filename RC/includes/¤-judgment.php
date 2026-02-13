@@ -1,0 +1,67 @@
+<?php
+  require_once('includes/load.php');
+
+function ¤_view_open_table(){
+  global $db;
+  $sql   =" SELECT id,id_binnacle_rc,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg FROM rc_jucio WHERE time_type = 0";
+  return find_by_sql($sql);
+}
+
+function ¤_view_close_table(){
+  global $db;
+  $sql   =" SELECT id,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg FROM rc_jucio WHERE time_type = 1 LIMIT 5";
+  return find_by_sql($sql);
+}
+
+function ¤_view_one_data(){
+  global $db;
+  $sql   =" SELECT curp,acta,nom,ap_pat,ap_mat,acto FROM rc_jucio";
+  return find_by_sql($sql);
+}
+
+function ¤_view_one_data_by_id($id){
+  global $db;
+  $sql   =" SELECT curp,acta,nom,ap_pat,ap_mat,acto FROM rc_jucio WHERE id = $id";
+  return find_by_sql($sql);
+}
+
+function ¤_view_total_data($id){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio WHERE id= $id";
+  return find_by_sql($sql);
+}
+
+function ¤_lookup_user_by_id($id){
+  global $db;
+  $sql   =" SELECT username, user_per, name, ap_pat, ap_mat FROM users WHERE id = $id";
+  return find_by_sql($sql);
+}
+
+// function ¤_get_all_from_sec_table($tabla,$id){
+//   global $db;
+//   $sql   =" SELECT * FROM '{$tabla}' WHERE id_juico = $id;";
+//   return find_by_sql($sql);
+// }
+
+function ¤_get_all_from_nac_table($id){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio_nac WHERE id_juico = $id;";
+  return find_by_sql($sql);
+}
+
+function ¤_get_all_from_tes_table($id){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio_testigo WHERE id_juico = $id;";
+  return find_by_sql($sql);
+}
+
+function get_newst_binnacle_rc(){
+  global $db;
+  $sql   =" SELECT id FROM s_binnacle_rc ORDER BY id DESC LIMIT 1;";
+  return find_by_sql($sql);
+
+}function get_newst_judge_rc(){
+  global $db;
+  $sql   =" SELECT id FROM rc_jucio ORDER BY id DESC LIMIT 1;";
+  return find_by_sql($sql);
+}

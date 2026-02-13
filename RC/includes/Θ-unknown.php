@@ -1,0 +1,490 @@
+<?php
+  require_once('includes/load.php');
+/*--------------Funcion Generica Llamar Datos Activos Descendente-----------*/
+function find_z_type_concept($data_1) {
+  global $db;
+  return find_by_sql("SELECT * FROM d_type_concept WHERE file_type_doc='{$db->escape($data_1)}' AND active='1' ORDER BY con_name ASC");
+}
+
+/* ---------------Contador Bloqueo Boton--------------------*/
+function count_block_rev_sub_data_1_Θ($table,$id,$dept,$user){
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query(
+  "SELECT file_type_rep,doc_sol FROM {$db->escape($table)}
+  WHERE id_sub ='{$db->escape($id)}' AND file_dept_assign='{$db->escape($dept)}' AND us_add='{$db->escape($user)}' AND active='1'  ORDER BY file_type_rep DESC,last_mov DESC");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+function count_block_rev_sub_data_Θ($table,$id,$dept,$user){
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query(
+  "SELECT file_type_rep FROM {$db->escape($table)}
+  WHERE id_sub ='{$db->escape($id)}' AND file_dept_assign='{$db->escape($dept)}' AND us_add='{$db->escape($user)}' AND active='1'  ORDER BY file_type_rep DESC,last_mov DESC");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+
+function find_user_Θ($id) {
+  global $db;
+  if(isset($id))
+  {return find_by_sql("SELECT concat_ws(' ', user_per, name, ap_pat, ap_mat) AS 'usadd' FROM users WHERE id='{$db->escape($id)}' AND active='1'");}
+}
+
+function find_t_doc_Θ($id) {
+  global $db;
+  if(isset($id))
+  {return find_by_sql("SELECT name_tipo,label_type FROM d_type_doc WHERE id='{$db->escape($id)}'");}
+}
+
+function find_concept_Θ($id){
+  global $db;
+  if(isset($id))
+  {return find_by_sql("SELECT con_name,color_type,con_name_plural FROM d_type_concept WHERE id='{$db->escape($id)}'");}
+}
+
+function find_position_Θ($id) {
+  global $db;
+  if(isset($id))
+  {return find_by_sql("SELECT us_enc FROM user_carg WHERE id='{$db->escape($id)}' AND active='1'");}
+}
+
+function find_area_Θ($id) {
+  global $db;
+  if(isset($id))
+  {return find_by_sql("SELECT area_name FROM user_area WHERE id='{$db->escape($id)}' AND active='1'");}
+}
+
+
+
+/* Function for Finding all Model name JOIN with categorie  and media database table */
+function join_docs_table_recent_Θ(){
+  global $db;
+  $sql    =" SELECT x.id,x.name_mod,x.file_des,x.file_name_a,x.file_type_a,x.file_dir_a FROM z_cont_doc x";
+  $sql  .=" WHERE file_type_doc='1' AND active='1'";
+  $sql  .=" ORDER BY x.last_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+/*----------------------------------------*/
+function table_all_Θ($data1,$data2,$data3,$data4){
+  global $db;
+  $sql   =" SELECT * FROM {$db->escape($data1)}";
+  $sql  .=" WHERE (doc_sol IN ({$db->escape($data2)}) AND file_type_doc='{$db->escape($data3)}' AND active='1')";
+  $sql  .=" ORDER BY first_mov DESC LIMIT {$db->escape($data4)};";
+  return find_by_sql($sql);
+}
+
+/*----------------------------------------*/
+function table_all_sub_Θ($area,$data1,$data2,$data3,$data4){
+  global $db;
+  $sql   =" SELECT * FROM {$db->escape($data1)}";
+  $sql  .=" WHERE (doc_sol IN ({$db->escape($data2)}) AND file_type_doc='{$db->escape($data3)}' AND dept_assign='{$db->escape($area)}' AND active='1')";
+  $sql  .=" ORDER BY first_mov ASC LIMIT {$db->escape($data4)};";
+  return find_by_sql($sql);
+}
+
+
+function table_sub_p1_Θ($data1){
+  global $db;
+  $sql   =" SELECT DISTINCT a.id_sub FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN z_cont_doc d ON d.id = a.id_sub";
+  $sql  .=" WHERE a.doc_sol IN ('1','2','4') AND d.doc_sol IN ('2','6')  AND a.us_add='$data1' AND a.active ='1' ORDER BY `id_sub` ASC;";
+  return find_by_sql($sql);
+}
+
+
+function table_sub_p2_Θ($data1,$id_sub){
+  global $db;
+  $sql   =" SELECT a.id,a.id_sub,a.file_type_rep,a.doc_sol AS 'state_sub'FROM z_sub_cont_doc a";
+
+  $sql  .=" WHERE a.doc_sol IN ('1','2','4') AND id_sub = '$id_sub' AND a.us_add='$data1' AND a.active ='1' 
+  AND a.file_type_rep=(select MAX(a.file_type_rep) from z_sub_cont_doc  where a.doc_sol IN ('1','2','4') AND id_sub = '$id_sub' AND a.us_add='$data1' AND a.active ='1')";
+  $sql  .=" GROUP BY a.file_type_rep DESC LIMIT 1;";
+  return find_by_sql($sql);
+}
+
+
+/*----------------------------------------*/
+function join_sub_Θ_table_o($us_dept){
+  global $db;
+  $sql  =" SELECT a.id,a.name_mod,a.file_des,a.first_mov,a.file_type_a,a.us_add";
+  $sql  .=" FROM z_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" WHERE (a.doc_sol IN ('1','6') AND a.file_type_doc='1' AND a.active='1')";
+  $sql  .=" ORDER BY a.last_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+/*----------------------------------------*/
+function consult_distinct_z_sub_cont_doc($area,$userid){
+  global $db;
+  $sql  =" SELECT DISTINCT(a.id_sub)";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" WHERE (a.file_dept_assign = '{$db->escape($area)}' AND us_add = '{$db->escape($userid)}' AND a.active='1')";
+  $sql  .=" ORDER BY file_type_rep DESC,a.last_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+/*------- encontrar tabla generica sin usar foreach----------*/
+function consult_distinct_z_sub_cont_docx($area,$userid){
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query("SELECT DISTINCT(a.id_sub) FROM z_sub_cont_doc a
+    WHERE (a.file_dept_assign = '{$db->escape($area)}' AND us_add = '{$db->escape($userid)}' AND a.active='1')");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+/*---------------------------------------------*/
+function join_sub_Θ_table_p($area,$userid){
+  global $db;
+  $sql  =" SELECT a.id_sub,a.id,a.first_mov,a.file_type,a.us_add,d.area_name,a.doc_sol,a.file_type_rep";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.dept_reply";
+  $sql  .=" WHERE (a.doc_sol IN ('2','4') AND a.file_dept_assign = '{$db->escape($area)}' AND us_add = '{$db->escape($userid)}' AND a.active='1')";
+  $sql  .=" ORDER BY file_type_rep DESC,a.last_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+function join_sub_Θ_table_c_s($type){
+  global $db;
+  $sql  =" SELECT a.id,a.concept,a.data_id_int,a.name_mod,a.data_type,a.first_mov,a.doc_sol,a.last_mov";
+  $sql  .=" FROM z_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" WHERE (a.doc_sol IN ('4','5') AND a.file_type_doc='{$db->escape($type)}' AND a.active='1')";
+  $sql  .=" ORDER BY a.first_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+/*------------Funcion Hoja 1 Equipo------------*/
+function join_Θ_table_o_edit($table,$id,$type){
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query(
+  "SELECT a.id,no_ofi,a.name_mod,a.file_des,a.first_mov,a.file_type_doc,a.file_type_a,a.file_dir_a,a.file_name_a,a.us_add,a.file_dept_assign,a.file_des_assign,a.data_per,a.data_name,a.data_appat,a.data_apmat,d.con_name,a.doc_sol,a.data_type,a.data_service_n,a.no_ofi_dep,a.data_position,h.dep_name,concat_ws(' ', data_per_sub, a.data_name_sub, a.data_appat_sub, a.data_apmat_sub) AS 'part_sub',a.concept,a.mounth_doc,a.year_doc,a.data_id_int,a.data_depen,a.cad_01,a.cad_02
+  FROM {$db->escape($table)} a
+  LEFT JOIN users u ON u.id = a.us_add
+  LEFT JOIN status_sol s ON s.id = a.doc_sol
+  LEFT JOIN d_type_concept d ON d.id = a.concept
+  LEFT JOIN d_dependencies h ON h.id = a.data_depen
+  WHERE (a.id='{$db->escape($id)}' AND a.doc_sol IN ('1','2','4','6') AND a.file_type_doc='{$db->escape($type)}' AND a.active='1') LIMIT 1");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+/* ----------Θ-rev_sub_data (Nota: Codigo Visible para Incertar)-----------*/
+function data_Θ_incert($id){
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query("SELECT * FROM z_cont_doc
+  WHERE id ='{$db->escape($id)}' AND file_type_doc='1' AND active='1'
+  ORDER BY id ASC LIMIT 0,1;");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+/*------------------Funcion Hoja 1 Equipo-----------------*/
+function join_Θ_table_o_view($id,$type){
+  global $db;
+  $sql = $db->query(
+  "SELECT a.id,concat_ws(' ', a.data_name, a.data_appat, a.data_apmat) AS 'part',concat_ws(' ', data_per_sub, a.data_name_sub, a.data_appat_sub, a.data_apmat_sub) AS 'part_sub',a.data_per_sub,a.file_type_doc,a.name_mod,a.file_des,a.first_mov,a.file_type_a,a.us_add,a.file_des_assign,d.area_name,a.file_dir_a,a.file_name_a,a.file_dir_b,a.file_name_b,a.file_dept_assign,a.doc_sol,a.file_des_rep,a.data_type,a.no_ofi,a.concept,a.data_per,a.data_position,a.file_dir_i,a.file_name_i,a.no_ofi_dep,h.dep_name,a.data_service_n,a.mounth_doc,a.year_doc,a.active,a.data_id_int,data_depen,a.cad_01,a.cad_02
+  FROM z_cont_doc a
+  LEFT JOIN users u ON u.id = a.us_add
+  LEFT JOIN status_sol s ON s.id = a.doc_sol
+  LEFT JOIN user_area d ON d.id = a.file_dept_assign
+  LEFT JOIN d_dependencies h ON h.id = a.data_depen
+  WHERE (a.id='{$db->escape($id)}' AND a.doc_sol IN ('1','2','4','6') AND a.file_type_doc='{$db->escape($type)}' AND a.active='1') LIMIT 1");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+}
+
+/* -----------------respuestas Subsidios----------------------*/
+function join_Θ_table_reply_1($id,$type){
+  global $db;
+  $sql  =" SELECT a.id,concat_ws(' ', u.name, u.ap_pat, u.ap_mat) AS 'usadd',a.file_des_rep,a.first_mov,a.us_add,d.area_name,s.label_type,s.name_tipo,a.dept_sub_sol,a.dept_des_reply,a.dept_reply,a.file_name_int,a.file_type_rep,a.visible";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.file_dept_assign";
+  $sql  .=" WHERE a.id_sub='{$id}' AND a.file_type_doc='{$db->escape($type)}' AND a.active='1' AND a.visible='1'";
+  $sql  .=" ORDER BY a.last_mov DESC LIMIT 20;";
+  return find_by_sql($sql);
+}
+
+/* -----------------respuestas Subsidios----------------------*/
+function join_Θ_table_reply_sub_1($id,$type){
+  global $db;
+  $sql  =" SELECT a.id,concat_ws(' ', u.name, u.ap_pat, u.ap_mat) AS 'usadd',a.file_des_rep,a.first_mov,a.us_add,d.area_name,s.label_type,s.name_tipo,dept_sub_sol,dept_des_reply,dept_reply,file_name_int,file_type_rep,file_dept_assign,visible";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.file_dept_assign";
+  $sql  .=" WHERE a.id_sub='{$id}' AND a.file_type_doc='{$db->escape($type)}' AND a.active='1' AND a.visible='1'";
+  $sql  .=" ORDER BY a.last_mov DESC LIMIT 20;";
+  return find_by_sql($sql);
+}
+
+function join_Θ_table_reply_sub_ofi($id,$type){
+  global $db;
+  $sql  =" SELECT a.id,concat_ws(' ', u.name, u.ap_pat, u.ap_mat) AS 'usadd',a.file_des_rep,a.first_mov,a.us_add,d.area_name,s.label_type,s.name_tipo,dept_sub_sol,dept_des_reply,dept_reply,file_name_int,file_type_rep,file_dept_assign,visible";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.file_dept_assign";
+  $sql  .=" WHERE a.id_sub='{$id}' AND a.file_type_doc='{$type}' AND a.active='1'";
+  $sql  .=" ORDER BY a.last_mov DESC LIMIT 20;";
+  return find_by_sql($sql);
+}
+
+/* ------ respuestas-------*/
+function join_Θ_sum_views($id){
+  global $db;
+  $sql  =" SELECT SUM(count_log) AS 'views'";
+  $sql  .=" FROM z_log_view ";
+  $sql  .=" WHERE id_sub='{$id}' AND active='1'";
+  return find_by_sql($sql);
+}
+
+
+function join_Θ_sum_reply($id){
+  global $db;
+  $sql  =" SELECT COUNT(id_sub) AS 'reply'";
+  $sql  .=" FROM z_sub_cont_doc ";
+  $sql  .=" WHERE id_sub='{$id}' AND doc_sol IN ('1','2') AND file_type_doc='1' AND visible='1' AND active='1'";
+  return find_by_sql($sql);
+}
+
+function join_Θ_sum_docs_nv($id){
+  global $db;
+  $sql  =" SELECT COUNT(id_sub) AS 'docs'";
+  $sql  .=" FROM z_sub_cont_doc ";
+  $sql  .=" WHERE id_sub='{$id}' AND file_type_rep IN ('1','2') AND file_type_doc='1'  AND doc_sol IN ('1','2') AND visible='0' AND active='1'";
+  return find_by_sql($sql);
+}
+
+function join_Θ_sum_docs($id){
+  global $db;
+  $sql  =" SELECT COUNT(id_sub) AS 'docs'";
+  $sql  .=" FROM z_sub_cont_doc ";
+  $sql  .=" WHERE id_sub='{$id}' AND file_type_rep IN ('4') AND file_type_doc='1'  AND doc_sol='4' AND visible='1' AND active='1'";
+  return find_by_sql($sql);
+}
+
+
+/* ------ respuestas-------*/
+function join_Θ_table_reply_2($id){ //oficios
+  global $db;
+  $sql  =" SELECT a.id,a.first_mov,a.us_add,d.area_name,s.label_type,s.name_tipo,dept_sub_sol,dept_des_reply,dept_reply,file_des_rep";
+  $sql  .=" FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN status_sol s ON s.id = a.doc_sol";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.file_dept_assign";
+  $sql  .=" WHERE a.id_sub='{$id}' AND a.active='1'";
+  $sql  .=" ORDER BY a.first_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+} 
+
+/* ------------Log Vistas------------*/
+function join_Θ_table_log_contr($id){ //Log Vista
+  global $db;
+  $sql  =" SELECT l.last_mov";
+  $sql  .=" FROM z_log_view l";
+  $sql  .=" WHERE l.id_sub='{$id}' AND l.active='1'";
+  $sql  .=" ORDER BY l.first_mov DESC LIMIT 1;";
+  return find_by_sql($sql);
+}
+
+function join_Θ_table_log_View($id){ //Log Vista
+  global $db;
+  $sql  =" SELECT l.id,concat_ws(' ', u.name, u.ap_pat, u.ap_mat) AS 'uslog',d.area_name,l.count_log,l.first_mov,l.last_mov";
+  $sql  .=" FROM z_log_view l";
+  $sql  .=" LEFT JOIN users u ON u.id = l.us_log";
+  $sql  .=" LEFT JOIN user_area d ON d.id = l.dept_log";
+  $sql  .=" WHERE l.id_sub='{$id}' AND l.active='1'";
+  $sql  .=" ORDER BY l.first_mov DESC;";
+  return find_by_sql($sql);
+}
+
+/* ----------Historial de Editado--------------*/
+function insert_data_Θ($data_01,$data_02,$data_03,$data_4,$useradd,$date){
+  global $db;
+  $sql ="INSERT INTO z_sub_cont_doc (";
+  $sql .="dept_reply,dept_des_reply,id_sub,dept_sub_sol,dept_us_attend,first_mov,dept_fech_attend,doc_sol,active";
+  $sql .=") VALUES (";
+  $sql .="'{$data_01}','{$data_02}','{$data_03}','{$data_4}','{$useradd}','{$date}','{$date}','{$data_4}','1'";
+  $sql .=")";  
+  return find_by_sql($sql);
+}
+
+function update_docs_Θ_a_1($id,$data_id_int,$date_turn,$data_1,$data_2,$data_3,$data_4,$data_5,$data_6,$data_7,$data_8,$data_9,$us_edit,$date,$data_10,$data_11,$data_12,$data_13,$data_14,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_21,$data_22,$data_23){
+  global $db;
+  $sql = "UPDATE z_cont_doc SET";
+  $sql .=" data_id_int ='{$data_id_int}',data_turn ='{$date_turn}',name_mod='{$data_1}',file_des='{$data_2}',no_ofi= '{$data_3}',concept='{$data_4}',data_per='{$data_5}',data_name='{$data_6}',data_appat='{$data_7}',data_apmat='{$data_8}',data_position='{$data_9}',active_f='{$data_10}',data_submitted='{$data_11}',no_ofi_dep='{$data_12}',mounth_doc='{$data_13}',year_doc='{$data_14}',data_submitted_sub='{$data_15}',data_per_sub='{$data_16}',data_name_sub='{$data_17}',data_appat_sub='{$data_18}',data_apmat_sub='{$data_19}',data_service_n='{$data_20}',data_depen='{$data_21}',data_check_1='{$data_22}',doc_sol = '6',us_mov = '{$us_edit}',date_mod ='{$date}',last_mov = '{$date}',active = '1',dept_assign= '{$data_23}'";
+  $sql .=" WHERE id ='{$db->escape($id)}' AND file_type_doc='1' AND active = '1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+function update_docs_Θ_a_2($id,$data_1,$data_9,$us_edit,$date,$data_10,$data_12,$data_13,$data_14,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_4){
+  global $db;
+  $sql = "UPDATE z_cont_doc SET";
+  $sql .=" data_type='{$data_1}',concept='{$data_4}',data_position='{$data_9}',active_f='{$data_10}',no_ofi_dep='{$data_12}',mounth_doc='{$data_13}',year_doc='{$data_14}',data_submitted_sub='{$data_15}',data_per_sub='{$data_16}',data_name_sub='{$data_17}',data_appat_sub='{$data_18}',data_apmat_sub='{$data_19}',data_service_n='{$data_20}',doc_sol = '6',us_mov = '{$us_edit}',date_mod ='{$date}',last_mov = '{$date}',active = '1'";
+  $sql .="  WHERE id ='{$db->escape($id)}' AND file_type_doc='1' AND active = '1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+function update_docs_Θ_of_1($id,$data_id_int,$date_turn,$data_1,$data_2,$data_3,$data_4,$data_5,$data_6,$data_7,$data_8,$data_9,$us_edit,$date,$data_10,$data_11,$data_12,$data_13,$data_14,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_21,$data_22,$data_24,$data_25){
+  global $db;
+  $sql = "UPDATE z_cont_doc SET";
+  $sql .=" data_id_int ='{$data_id_int}',data_turn ='{$date_turn}',name_mod='{$data_1}',file_des='{$data_2}',no_ofi= '{$data_3}',concept='{$data_4}',data_per='{$data_5}',data_name='{$data_6}',data_appat='{$data_7}',data_apmat='{$data_8}',data_position='{$data_9}',active_f='{$data_10}',data_submitted='{$data_11}',no_ofi_dep='{$data_12}',mounth_doc='{$data_13}',year_doc='{$data_14}',data_submitted_sub='{$data_15}',data_per_sub='{$data_16}',data_name_sub='{$data_17}',data_appat_sub='{$data_18}',data_apmat_sub='{$data_19}',data_service_n='{$data_20}',data_depen='{$data_21}',data_check_1='{$data_22}',doc_sol = '6',us_mov = '{$us_edit}',date_mod ='{$date}',last_mov = '{$date}',active = '1',cad_01 ='{$data_24}',cad_02 = '{$data_25}'";
+  $sql .=" WHERE id ='{$db->escape($id)}' AND file_type_doc='2' AND active = '1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+function update_docs_Θ_of_2($id,$data_1,$data_9,$us_edit,$date,$data_10,$data_12,$data_13,$data_14,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_4){
+  global $db;
+  $sql = "UPDATE z_cont_doc SET";
+  $sql .=" data_type='{$data_1}',concept='{$data_4}',data_position='{$data_9}',active_f='{$data_10}',no_ofi_dep='{$data_12}',mounth_doc='{$data_13}',year_doc='{$data_14}',data_submitted_sub='{$data_15}',data_per_sub='{$data_16}',data_name_sub='{$data_17}',data_appat_sub='{$data_18}',data_apmat_sub='{$data_19}',data_service_n='{$data_20}',doc_sol = '6',us_mov = '{$us_edit}',date_mod ='{$date}',last_mov = '{$date}',active = '1'";
+  $sql .="  WHERE id ='{$db->escape($id)}' AND file_type_doc='2' AND active = '1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+/* -----------------Log Vista--------------------*/
+function join_Θ_log_table($id,$user,$depto){ //oficios
+  global $db;
+  $id = (int)$id;
+  if(tableExists($table)){
+  $sql = $db->query("SELECT COUNT(*),count_log FROM z_log_view
+  WHERE id_sub='{$id}' AND us_log='{$user}' AND dept_log='{$depto}' AND active='1'
+  ORDER BY id_sub ASC LIMIT 0,1;");
+  if($result = $db->fetch_assoc($sql))
+  return $result;
+  else
+  return null;
+  }
+}
+
+function insert_log_Θ($id,$user,$area,$active,$date_log){
+  global $db;
+  $sql ="INSERT INTO z_log_view (";
+  $sql .="id_sub,us_log,dept_log,active,count_log,first_mov,last_mov";
+  $sql .=") VALUES (";
+  $sql .="'{$id}','{$user}','{$area}','{$active}','1','{$date_log}','{$date_log}'";
+  $sql .=")";  
+  return find_by_sql($sql);
+}
+
+function update_log_Θ($id,$user,$area,$count,$active,$date_log){
+  global $db;
+  $sql = "UPDATE z_log_view SET";
+  $sql .=" count_log = '{$count}',last_mov='{$date_log}',active='{$active}'";
+  $sql .="  WHERE id_sub ='{$db->escape($id)}' AND dept_log='{$area}' AND us_log='{$user}' AND active='1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+function update_log_Θ_b($id,$user,$area,$count,$active,$date_log,$doc_2){
+  global $db;
+  $sql = "UPDATE z_log_view SET";
+  $sql .=" count_log = '{$count}',last_mov='{$date_log}',active='{$active}'";
+  $sql .="  WHERE id_sub ='{$db->escape($id)}' AND dept_log='{$area}' AND us_log='{$user}' AND doc_2_log='{$doc_2}' AND active='1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+/* -------------------Function Buesqueda-1-------------------*/
+function find_data_Θ($sol_name){
+  global $db;
+  $data = remove_junk($db->escape($sol_name));
+  $sql = "SELECT * FROM z_sub_cont_doc a";
+  $sql .= " WHERE a.file_name_int like '%$data%' LIMIT 5";
+  $result = find_by_sql($sql);
+  return $result;
+}
+
+/* ------------------Function Busqueda-2-------------------*/
+function find_all_data_Θ($data_2){
+  global $db;
+  $sql  = "SELECT a.id,a.file_name_int,d.area_name,a.first_mov,a.last_mov,concat_ws(' ', u.name,u.ap_pat,u.ap_mat) AS 'usadd'";
+  $sql .= " FROM z_sub_cont_doc a";
+  $sql  .=" LEFT JOIN users u ON u.id = a.us_add";
+  $sql  .=" LEFT JOIN user_area d ON d.id = a.file_dept_assign";
+  $sql .= " WHERE a.file_name_int ='{$data_2}'";
+  $sql .=" LIMIT 10";
+  return find_by_sql($sql);
+}
+
+function auto_turn_Θ($file_type){
+  global $db;
+  $fecha  = date('Y');
+  $sql    = " SELECT MAX(data_turn) AS 'data_turn' FROM z_cont_doc";
+  $sql   .= " WHERE first_mov BETWEEN '{$fecha}-01-01 00:00:00' AND '{$fecha}-12-31 23:59:59' AND file_type_doc='{$file_type}' AND check_disable='0'";
+  $result = $db->query($sql);
+  return($db->fetch_assoc($result));
+}
+
+function update_process_Θ($id,$us_attend){
+  global $db;
+  $date = make_date();
+  $sql = "UPDATE z_cont_doc SET";
+  $sql .="  doc_sol = '2',us_attend = '{$us_attend}',attend_mov ='{$date}',last_mov = '{$date}',active = '1'";
+  $sql .="  WHERE id ='{$db->escape($id)}' AND file_type_doc='1' AND active = '1'";
+  $result = $db->query($sql);
+  return ($result && $db->affected_rows() === 1 ? true : false);
+}
+
+
+
+
+/* --------Function para encontrar Solicitudes por Nombre fns.php--------*/
+function find_doc_by_control_Θ($sol_name){
+  global $db;
+  $ser_pro = remove_junk($db->escape($sol_name));
+  $sql = "SELECT * ";
+  $sql .= " FROM z_cont_doc a";
+  $sql .= " WHERE a.data_id_int like '%$ser_pro%' AND active='1' LIMIT 5";
+  $result = find_by_sql($sql);
+  return $result;
+}
+
+function find_all_doc_info_by_control_Θ($code){
+  global $db;
+  $sql  = "SELECT * FROM z_cont_doc a WHERE a.data_id_int ='{$code}' AND active='1' LIMIT 10";
+  return find_by_sql($sql);
+}
+
+
+?>

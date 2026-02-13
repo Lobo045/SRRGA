@@ -1,0 +1,110 @@
+<?php
+  $page_title = 'Finalizados';
+  require_once('includes/load.php');
+  page_require_level(9);
+  $user = current_user();
+  $usfix = remove_junk(ucfirst($user['id']));
+  $uaenc = remove_junk(ucfirst($user['user_enc']));
+  $place = $user['pla_us'];
+
+  $place_equip = $_REQUEST['RC'];
+
+?>
+
+<?php include_once('layouts/header.php'); ?>
+
+<div class="row">
+<div  class="col-md-12">
+  <div class="panel panel-default">
+    <div class="panel-headingsolu clearfix">
+    <strong>
+      <span class="glyphicon-panel glyphicon-level-up"></span>
+      <span>Documentos Finalizados</span>
+    </strong>
+    <div class="pull-right">
+      <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+      <a value="Reload Page" onclick="history.go(0)" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-repeat"></span>Recargar Datos</a>
+    </div>
+    </div>   
+
+    <div class="panel-body">
+    <?php
+      $condition		.=	"1"; 
+      $area  = remove_junk(ucfirst($user['user_dept']));
+      //Main query
+      $pages = new Paginator;
+      $pages->default_ipp = 10;
+      $sql_forms = $box_rem = $db->query
+      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+            COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
+            FROM formato_almacen a
+            LEFT JOIN places p ON p.id = a.lugar 
+            GROUP BY a.lugar
+            ORDER BY total_registrados DESC");
+
+      ("SELECT DISTINCT id FROM cierre_formato ORDER BY last_move DESC");
+      $pages->items_total = $sql_forms->num_rows;
+      $pages->mid_range = 9;
+      $pages->paginate();	     
+      $result	=	$db->query
+      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+            COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
+            COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
+            FROM formato_almacen a
+            LEFT JOIN places p ON p.id = a.lugar 
+            GROUP BY a.lugar
+            ORDER BY total_registrados DESC".$pages->limit.""); 
+    ?>
+    <div>
+      <div>
+        <?php if($pages->items_total > 0) { ?>
+        <?php echo $pages->display_pages();?>
+        <?php echo $pages->display_items_per_page();?>
+        <?php echo $pages->display_jump_menu(); ?>
+        <?php }?>
+      </div>
+    </div>
+		<table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+                <th class="text-center" style="width: 1%;">#</th>
+                <th class="text-center" style="width: 5%;">Lugar:</th>
+                <th class="text-center" style="width: 5%;">Formatos Unicos:</th>
+                <th class="text-center" style="width: 5%;">Cancelados Unicos:</th>
+                <th class="text-center" style="width: 5%;">Formatos Homologados:</th>
+                <th class="text-center" style="width: 5%;">Cancelados Homologados:</th>
+                <th class="text-center" style="width: 2%;">Total Registrados:</th>
+                <th class="text-center" style="width: 2%;">Total Restantes:</th>
+          </tr>
+        </thead>
+        <tbody>
+          				<?php 
+          if($pages->items_total>0){
+          $n  =   1;
+          while($alm = $result->fetch_assoc()){ ?>
+
+          <tr>
+                <td class="text-center"> <?php echo $n?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['place']); ?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['unico'])?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['unico_cancel'])?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['homologado'])?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['homologado_cancel'])?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['total_registrados']); ?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['total_restantes']); ?></td>
+          </tr>
+
+
+          				<?php 
+					}
+				}else{?>
+        <tr>
+					<td colspan="13" align="center"><strong>No se Encontraron Resultados!</strong></td>
+				</tr>
+				<?php } ?>
+        </tbody>
+		</table>
+    </div>
+    </div>
+
+  <?php include_once('layouts/footer.php'); ?>

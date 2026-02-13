@@ -1,0 +1,111 @@
+<?php
+  $page_title = 'Log Usuarios';
+  require_once('includes/load.php');
+  // Checkin What level user has permission to view this page
+  page_require_level(3);
+  $user   = current_user();
+  $area   = remove_junk(ucfirst($user['user_dept']));
+  $logs   = log_table_us($condition);
+  $date   = make_date(); //Fecha
+  $date_spec = date("Y-m", strtotime($date));
+?>
+<?php 
+  // Acceso
+    if ($area === '1')  //Sistemas
+    {
+    echo'';
+    }
+    elseif ($area <> '1')
+    {
+      $session->msg('d','No cuenta con el permiso para esta pagina.');
+      redirect('home',false);
+    }
+?>
+
+<?php include_once('layouts/header.php'); ?>
+
+<div class="row"><div class="col-md-12"><div class="panel panel-default">
+  <div class="panel-headingop clearfix">
+    <strong>
+      <span class="glyphicon-panel glyphicon-user"></span>
+      <span>Registro Ingreso de Usuarios del Mes de <?php echo date_mouth($date);?></span>
+    </strong>
+    <div class="pull-right">
+    </div>
+  </div> 
+
+  <div class="panel-body">
+    <hr>
+      <form method="get" action="<?php echo pathinfo($_SERVER['PHP_SELF'], PATHINFO_FILENAME);?>" class="form-inline"><h4>Seleccionar Usuario</h4><select name="RC" onchange="submit()" class="form-control">
+        <option>Seleccionar:</option>
+          <?php
+            $Continentqry   =   $db->query(
+            "SELECT DISTINCT u.username AS user
+            FROM user_log l
+            LEFT JOIN users u ON u.id = l.id_user
+            WHERE l.last_mov BETWEEN '".$date_spec."-01 00:00:00' AND '".$date_spec."-31 23:59:59' 
+            ORDER BY u.username ASC");
+            while($crow = $Continentqry->fetch_assoc()) {
+            echo "<option";
+            if(isset($_REQUEST['RC']) and $_REQUEST['RC']==$crow['user']) echo ' selected="selected"';
+            echo ">{$crow['user']}</option>\n";
+            }
+          ?>
+        </select>
+      </form>
+    </hr>
+		<?php
+      if(isset($_REQUEST['RC'])) {
+        $condition		=	"l.last_mov BETWEEN '{$date_spec}-01 00:00:00' AND '{$date_spec}-31 23:59:59'";
+        if(isset($_GET['RC']) and $_GET['RC']!="")
+        {$condition		.=	"AND u.username ='".$_GET['RC']."'";}
+        //Main query
+        $pages = new Paginator;
+        $pages->default_ipp = 10;
+        $sql_forms = $db->query("SELECT u.username FROM user_log l LEFT JOIN users u ON u.id = l.id_user WHERE ".$condition." ORDER BY u.username DESC");
+        $pages->items_total = $sql_forms->num_rows;
+        $pages->mid_range = 9;
+        $pages->paginate();	     
+        $result	=	$db->query("SELECT l.id,l.log,u.username,o.os_name,b.brow_name,l.ip, l.last_mov FROM user_log l LEFT JOIN users u ON u.id = l.id_user LEFT JOIN os_list o ON o.id = l.os_log LEFT JOIN brow_list b ON b.id = l.bro_log WHERE ".$condition." ORDER BY l.last_mov DESC ".$pages->limit." ");
+      }
+		?>
+    <div>
+    <?php if($pages->items_total > 0) { ?>
+    <?php echo $pages->display_pages();?>
+    <?php echo $pages->display_items_per_page();?>
+    <?php echo $pages->display_jump_menu(); ?>
+    <?php }?>
+  </div>
+		<table class="table table-bordered table-striped">
+			<thead>
+				<tr>
+          <th class="text-center" style="width: 1%;">No:</th>
+          <th class="text-center" style="width: 5%;">Usuario:</th>
+          <th class="text-center" style="width: 10%;">Log:</th>
+          <th class="text-center" style="width: 5%;">Sistema:</th>
+          <th class="text-center" style="width: 3%;">Navegador:</th>
+          <th class="text-center" style="width: 5%;">IP:</th>
+          <th class="text-center" style="width: 5%;">Fecha de Movimiento:</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php if($pages->items_total>0){$n = 1; while($val = $result->fetch_assoc()){ ?>
+          <tr>
+            <td class="text-center"><?php echo count_id();?></td>
+            <td class="text-center"><?php echo mb_strtoupper($val['username']); ?></td>
+            <td class="text-center"><?php echo mb_strtoupper($val['log']); ?></td>
+            <td class="text-center"><?php echo mb_strtoupper($val['os_name']); ?></td>
+            <td class="text-center"><?php echo mb_strtoupper($val['brow_name']); ?></td>
+            <td class="text-center"><?php echo mb_strtoupper($val['ip']); ?></td>
+            <td class="text-center"><?php echo read_date($val['last_mov']); ?></td>
+          </tr>
+				<?php } }else{?>
+          <tr>
+            <td colspan="12" align="center"><strong>No se Encontraron Resultados!</strong></td>
+          </tr>
+				<?php } ?>
+			</tbody>
+		</table> 
+</div></div></div>
+
+<?php include_once('layouts/footer.php'); ?>

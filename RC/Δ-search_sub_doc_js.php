@@ -1,0 +1,86 @@
+<?php
+  require_once('includes/load.php');
+  if (!$session->isUserLoggedIn(true)) { redirect('index.php', false);}
+  $user = current_user();
+  $usfix = remove_junk(ucfirst($user['id']));
+?>
+
+<?php
+ // Auto suggetion
+    $html = '';
+   if(isset($_POST['sugpro_doc']) && strlen($_POST['sugpro_doc']))
+   {
+     $solicitudes = find_doc_by_control($_POST['sugpro_doc']);
+     if($solicitudes){
+        foreach ($solicitudes as $solicitud):
+           $html .= "<li class=\"list-group-item\">";
+           $html .= $solicitud['data_id_int'];
+           $html .= "</li>";
+         endforeach;
+      } else {
+        $html .= '<li onClick=\"fill(\''.addslashes().'\')\" class=\"list-group-item\">';
+        $html .= 'Sin Coincidencias';
+        $html .= "</li>";
+      }
+      echo json_encode($html);
+   }
+ ?>
+
+ <?php
+ // find all product
+  if(isset($_POST['find_code']) && strlen($_POST['find_code']))
+  {
+    $solact_title = remove_junk($db->escape($_POST['find_code']));
+    if($results = find_all_doc_info_by_control($solact_title)){
+      foreach ($results as $result) {
+        $html .= "<tr>";
+        $html .= "<td class=\"text-center\">".count_id()."</td>";
+        $html  .= "<td class=\"text-center\">".$result['data_id_int']."</td>";
+        if ($result['data_type'] === '1')      {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Particular</span></td></td>";}
+        elseif ($result['data_type'] === '2')  {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Dependencia</span></td>";}
+        elseif ($result['data_type'] === '3')  {$html  .= "<td class=\"text-center\"><span class=\"label label-danger\">COVID</span></td></td>";}
+        elseif ($result['data_type'] === '4')  {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Modulos</span></td></td>";}
+        elseif ($result['data_type'] === '5')  {$html  .= "<td class=\"text-center\"><span class=\"label label-warning\">Matrimonios Colectivos</span></td></td>";}
+        elseif ($result['data_type'] === '6')  {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Organizacion Particular</span></td></td>";}
+        $concept = find_concept_Δ($result['concept']); foreach ($concept as $con): $html  .= "<td class=\"text-center\">".$con['con_name']."</td>"; endforeach;
+        $html .= "<td class=\"text-center\">".$result['name_mod']."</td>";
+        $usadd = find_user_Δ($result['us_add']); foreach ($usadd as $usera): $html  .= "<td class=\"text-center\">".$usera['usadd']."</td>"; endforeach;
+      if($vista === 'Si'){
+        $html  .= "<td class=\"text-center\">".read_dateofftime($result['first_mov'])."</td>";
+        $html  .= "<td class=\"text-center\">".read_dateofftime($result['last_mov'])."</td>";
+      }
+
+
+        if ($result['doc_sol'] === '1')      {$html  .= "<td class=\"text-center\"><span class=\"label label-warning\">Pendiente de Liberar</span></td></td>";}
+        elseif ($result['doc_sol'] === '2')  {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Pendiente</span></td>";}
+        elseif ($result['doc_sol'] === '3')  {$html  .= "<td class=\"text-center\"><span class=\"label label-danger\">Error</span></td></td>";}
+        elseif ($result['doc_sol'] === '4')  {$html  .= "<td class=\"text-center\"><span class=\"label label-success\">Finalizado</span></td></td>";}
+        elseif ($result['doc_sol'] === '5')  {$html  .= "<td class=\"text-center\"><span class=\"label label-warning\">(N/A)</span></td></td>";}
+        elseif ($result['doc_sol'] === '6')  {$html  .= "<td class=\"text-center\"><span class=\"label label-info\">Editado y Pendiente de Liberar</span></td></td>";}
+        $html  .= "<td class=\"text-center\">";
+        
+          if($result['doc_sol'] === '2') {
+            if($result['us_add'] <> $usfix) {
+              $html  .= "<a href=\"Δ-view_data?data=".$result['id']."\" class=\"btn btn-info btn-xs\"  title=\"Ver\" data-toggle=\"tooltip\"><span class=\"glyphicon-btn-s glyphicon-search\"></span></a>";
+              $html  .= "<a href=\"Δ-rev_sub_data?data=".$result['id']."\" class=\"btn btn-accept btn-xs\"  title=\"Contestar o Revisar\" data-toggle=\"tooltip\">
+              <span class=\"glyphicon-btn-s glyphicon-flag\"></span>
+              </a>";
+            }
+          }
+          if($result['doc_sol'] <> '2') {
+            if($result['us_add'] <> $usfix) {
+              $html  .= '<a class="btn btn-disabled btn-xs"  title="Esta Peticion no ha sido liberada" data-toggle="tooltip">
+              <span class="glyphicon-btn-s glyphicon-info-sign"></span>
+              </a>';
+            }
+          }
+        $html  .= "</td>";
+
+        $html  .= "</tr>";
+      }
+    } else {
+      $html ='<tr><td class="text-center" colspan = "15">La peticion no se encuentra.</td></tr>';
+    }
+    echo json_encode($html);
+  }
+ ?>

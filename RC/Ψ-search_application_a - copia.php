@@ -1,0 +1,84 @@
+<?php
+  $page_title = 'Filtro de Equipos';
+  require_once('includes/load.php');
+  // Checkin What level user has permission to view this page
+  page_require_level(2);
+?>
+
+<!-- Codigo Revision Final 04/10/2018-->
+<?php include_once('layouts/header.php'); ?>
+<div class="panel-body">
+<div class="row">
+  <div class="col-md-12">
+  <?php echo display_msg($msg); ?>
+  </div>
+</div>
+
+
+<div class="row"><div class="col-md-12"><div class="panel panel-default"><div class="panel-format-neutral clearfix">
+  <strong>
+    <span class="glyphicon-panel glyphicon-list-alt"></span>
+    <span>Busqueda</span>
+  </strong>
+  </div>
+
+<?php
+  if(isset($_POST['validate'])){
+    if(empty($errors)){
+      $data_1    = encri_d_form(remove_junk($db->escape($_POST['data-1'])));
+      if($data_1 === encri_d_form(NULL)){$data_1 = '%';}
+      $data_2    = encri_d_form(remove_junk($db->escape($_POST['data-2'])));
+      if($data_2 === encri_d_form(NULL)){$data_2 = '%';}
+      $data_3    = encri_d_form(remove_junk($db->escape($_POST['data-3'])));
+      if($data_3 === encri_d_form(NULL)){$data_3 = '%';}
+      $session->msg('s',' Busqueda Exitosa.');
+      redirect('Ψ-search_application_b?F1='.$data_1.'&F2='.$data_2.'&F3='.$data_3, false);
+    } else{
+      $session->msg('d',' Fallo en el filtro.');
+      redirect('Ψ-search_application_a.php',false);
+    }
+  }
+?>
+
+
+<form method="post" action="Ψ-search_application_a">
+
+<input hidden type="text" name="validate" value='1'>
+<table class="table">
+  <td class="text-center" style="width: 30%;">
+  
+    <label for="data-1">Nombre:</label>
+    <input onKeyUp="this.value = this.value.toUpperCase();" type="text" class="form-control" name="data-1" placeholder="Ingrese el Nombre" title="Nombre" data-toggle="tooltip" maxlength="40">
+  </td>
+
+  <td class="text-center" style="width: 30%;">
+    <label for="data-2">Apellido Paterno:</label>
+    <input onKeyUp="this.value = this.value.toUpperCase();" type="text" class="form-control" name="data-2" placeholder="Ingrese Apellido Paterno o deje en blanco" title="Apellido M" data-toggle="tooltip" maxlength="40">
+  </td>
+
+  <td class="text-center" style="width: 30%;">
+    <label for="data-3">Apellido Materno:</label>
+    <input onKeyUp="this.value = this.value.toUpperCase();" type="text" class="form-control" name="data-3" placeholder="Ingrese Apellido Materno o deje en blanco" title="Apellido P" data-toggle="tooltip" maxlength="40">
+  </td>
+</table> 
+
+
+  <table class="table">
+    <td class="text-center" style="width: 40%;">
+    </td>
+    <td class="text-center" style="width: 5%;">
+      <a href="control_inventory" class="btn btn-danger"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+    </td>
+
+    <td class="text-center" style="width: 5%;">
+      <button type="submit" class="btn btn-info"><span class="glyphicon-btn-xl glyphicon-search"></span>Buscar</button>
+    </td>
+  </table>
+</form>
+
+</div>
+</div>
+</div>
+</div>
+
+<?php include_once('layouts/footer.php'); ?>

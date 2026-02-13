@@ -1,0 +1,24 @@
+<?php 
+/*
+|--------------------------------------------------------------------------
+| Sistema de Reporte
+|--------------------------------------------------------------------------
+|
+*/
+  define('DB_HOST',$Y6t5R4b8H4G7f2);
+  define('DB_USER',$Y6t5R4b8S4m3J8);
+  define('DB_PASS',$Y6t5R4b8G3h2l3);
+  define('DB_NAME',$Y6t5R4c7X7s6D4);
+  define('DB_HOST_2',$Y6t5R4s5C7s7V4);
+  define('DB_USER_2',$Y6t5R4h6W5b6B5);
+  define('DB_PASS_2',$Y6t5R4b4X9y7T6);
+  define('DB_NAME_2',$Y6t5R4a3B4l3J7);
+  define('CIPV_C',$Y6t5R4a3F6n8P2);
+  define('ENCK_C',$Y6t5R4q1B4w9A9);
+  define('CIPV_C_2',$Y6t6R4a3G6n8P7);
+  define('ENCK_C_2',$Y6t5D5q1N4w9A9);
+  define('CIPV_C_3',$Y6t3R7k5A6n4X4);
+  define('ENCK_C_3',$Y6t4D9m9Q4w7Z6);
+  define('ENCK_C_4',$Y6t8D9s9Q4n7Z6);
+  define('CIPV_C_4',$Y6t7R7k5A3a4X4);
+?>
