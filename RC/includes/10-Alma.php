@@ -1521,10 +1521,11 @@ function secure_rev_ra_2($ra1,$ra2) {
     return find_by_sql($sql);
   }
 
-  function lookup_precio($item_id){
+  function lookup_precio($item_id, $date){
     global $db;
-    $sql  =" SELECT price from price";
-    $sql  .=" where item_id = {$item_id} and valido = 1";
+    $sql  ="  SELECT price from price 
+              WHERE item_id = {$item_id} and valido <= '{$date}' 
+              ORDER BY valido DESC LIMIT 1";
     return(find_by_sql($sql));
   }
 

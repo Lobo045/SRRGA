@@ -39,8 +39,9 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   $fo_homo = intval($_POST['fo_homo']);
   $campo = $_POST['campo'];
   $valor = $_POST['valor'];
+  $date_reg = $_POST['date_reg'] ?? '';
 
-  $check = $db->query("SELECT id FROM formato_almacen WHERE fo_homo = $fo_homo");
+  $check = $db->query("SELECT id, date_reg FROM formato_almacen WHERE fo_homo = $fo_homo");
   if ($check->num_rows > 0) {
     $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
   } else {
@@ -54,9 +55,8 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
   }
   if($campo === 'registro' AND $select_type === '2'){
-    $temp = lookup_precio($valor);
+    $temp = lookup_precio($valor, $date_reg);
     $precio = $temp[0][0];
-    
     $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
   };
   if($campo === 'registro' AND $select_type === '1'){
@@ -201,7 +201,7 @@ while ($r = $result_select->fetch_assoc()) {
             </td>       
             <td>
               
-              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
+              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
                 <option value="">-- Seleccionar --</option>
                 <?php 
                 $n = 1;
@@ -224,7 +224,7 @@ while ($r = $result_select->fetch_assoc()) {
             <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
             <td contenteditable="true" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
             <td>
-              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
+              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" data-date="<?= $fech_dato ?>">
                 <option value="">-- Seleccionar --</option>
                 <?php foreach ($registros_posibles as $op): ?>
                   <option value="<?= $op['id'] ?>" <?= ($dato['registro'] ?? '') == $op['id'] ? 'selected' : '' ?>>
@@ -236,7 +236,7 @@ while ($r = $result_select->fetch_assoc()) {
             <?php endif;?>
 
 
-            <td contenteditable="false" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
+            <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
             <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
             <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
             <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
@@ -325,8 +325,14 @@ $('.registro-select').on('change', function() {
   const valor = select.val();
   const campo = select.data('campo');
   const fo_homo = select.data('reg');
+  const date_reg = select.data('date');
+  
+  console.log(valor)
+  console.log(campo)
+  console.log(fo_homo)
+  console.log(date_reg)
 
-  $.post('', { action: 'save', campo, valor, fo_homo }, function(res) {
+  $.post('', { action: 'save', campo, valor, fo_homo, date_reg }, function(res) {
     if (res.trim() === 'ok') {
       select.css('background', '#d4edda');
       setTimeout(() => select.css('background', '#fff'), 600);
