@@ -101,7 +101,7 @@
             <span class="glyphicon-btn-s glyphicon-new-window"></span>
             </a>
 
-            <a href="Σ-edit_doc?data=<?php echo spec_cha_e($reqop['id_binnacle_rc']);?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip">
+            <a href="Σ-edit_doc_judge?data=<?php echo spec_cha_e($reqop['id_binnacle_rc']);?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip">
               <span class="glyphicon-btn-s glyphicon-pencil"></span>
             </a>
 

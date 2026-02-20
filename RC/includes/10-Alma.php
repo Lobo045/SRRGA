@@ -1515,11 +1515,9 @@ function secure_rev_ra_2($ra1,$ra2) {
 /*--------------------------------------------------------------*/
   function tarifarioSQL(){
     global $db;
-    $sql  =" SELECT price.id, name_doc.Name ,price.price";
-    $sql  .=" FROM price";
-    $sql  .=" LEFT JOIN name_doc";
-    $sql  .=" ON name_doc.id = price.item_id";
-    $sql  .=" where price.valido = 1;";
+    $sql  =" SELECT price.id, name_doc.id, name_doc.Name ,price.price, price.first_mov
+              FROM price LEFT JOIN name_doc ON price.item_id = name_doc.id 
+              WHERE price.valido LIKE '2026-%-%' ORDER BY price.id;";
     return find_by_sql($sql);
   }
 

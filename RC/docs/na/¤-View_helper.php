@@ -180,7 +180,7 @@
 </style>
 
 <div class='body-1' style="padding: 3rem 5rem 3rem 6rem">
-  <p style="text-align: center;"><strong><span style="font-size: 19px;">DIRECCI&Oacute;N GENERAL DEL REGISTRO CIVIL EN EL
+  <p style="text-align: center;"><strong><span style="font-size: 19px;">DIRECCIóN GENERAL DEL REGISTRO CIVIL EN EL
         ESTADO</span></strong></p>
   <p style="text-align: left;"><strong><span style="font-size: 19px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
         ESTADO.</span></strong></p>
@@ -200,8 +200,8 @@
   <p style="text-align: left;"><span style="font-size: 19px;">y con el domicilio en 
     <?php echo $doc_info[0]['domicilio_prom1'] ?> con el debido respeto comparezco y expongo:</span></p>
   <p style="text-align: left;"><span style="font-size: 19px;">&nbsp;Con el presente escrito y copia certificada del Acta
-      del Registro Civil que acompa&ntilde;o, solicito se tramite el Procedimiento de Aclaraci&oacute;n a que &nbsp;se
-      contrae el segundo p&aacute;rrafo del Art&iacute;culo 137 del C&oacute;digo civil vigente en el Estado, respecto del
+      del Registro Civil que acompa&ntilde;o, solicito se tramite el Procedimiento de Aclaración a que &nbsp;se
+      contrae el segundo p&aacute;rrafo del Art&iacute;culo 137 del Código civil vigente en el Estado, respecto del
       Acta(s) del Estado Civil.&nbsp;</span></p>
   <p style="text-align: left; margin-left: 20px;"><span style="font-size: 19px;">Apoyan mi solicitud de los siguientes
       hechos:&nbsp;</span></p>
@@ -218,7 +218,7 @@
   <p><br></p>
   <p><br></p>
   <div style="margin-left: 10%; margin-right: 10%;"><span style="font-size: 19px;">II. En el acta de referencia la
-      informaci&oacute;n correcta debe de ser:&nbsp;</span></div>
+      información correcta debe de ser:&nbsp;</span></div>
   <div class="text_area" style="margin-right:15%; margin-left:10%">
     <div style="font-size:19px; white-space:pre-wrap; "><?php echo htmlspecialchars($doc_info[0]['correction']); ?>
     </div>
@@ -233,8 +233,8 @@
   <p style="text-align: left;"><br></p>
   <p style="text-align: left;"><br></p>
   <p style="text-align: left; font-size: 19px;"> &nbsp; Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
-    reglamento respectivo, solcito se tenga recibida mi promoci&oacute;n con el documento(s) p&uacute;blico(s) que
-    exhibi&oacute; y se dicte la resoluci&oacute;n que corresponda.&nbsp;</p>
+    reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) p&uacute;blico(s) que
+    exhibió y se dicte la resolución que corresponda.&nbsp;</p>
   <p style="text-align: center; font-size: 19px;"><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
   <p style="text-align: center; font-size: 19px;">Monterrey, N.L. a 2 de Diciembre de 2025</p>
   <p style="text-align: center; font-size: 19px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;

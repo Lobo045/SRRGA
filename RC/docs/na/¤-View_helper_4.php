@@ -202,7 +202,7 @@
   <p><br></p>
   <p><br></p>
   <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y forma el
-      C. LIC. ABELARDO GARCIA GONZALES, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
+      C. LIC. ABELARDO GARCIA GONZALEZ, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
   <p><br></p>
   <p style="text-align: right;"><br></p>
   <p style="text-align: right;"><br></p>

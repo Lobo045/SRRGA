@@ -105,6 +105,22 @@ for ($i=0; $i < $count; $i++) {
 $uc = ¤_lookup_user_by_id($doc_info[0]['id_user_reg']);
 $uc_name = "{$uc[0][0]} {$uc[0][1]} {$uc[0][2]} {$uc[0][3]}";
 
+$textarea_content = htmlspecialchars($doc_info[0]['wrong']);
+
+// Count the number of newline characters (\n)
+$line_breaks_count = substr_count($textarea_content, "\n");
+
+// The number of lines is the number of breaks plus one (if there's content)
+// or simply the count of breaks if you only want "skips". 
+// If the text is empty, count should be 0.
+if (trim($textarea_content) === '') {
+    $total_lines = 0;
+} else {
+    // This gives the total number of lines, assuming a final newline might be present or absent
+    $total_lines = count(explode("\n", $textarea_content)); 
+}
+
+
 $palabras = '';
 foreach ($debe as $palabra){
  $palabras .= "<li>{$palabra}</li>";
@@ -117,7 +133,7 @@ foreach ($decir as $palabra){
 
 $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
 
-  if($doc === '1'){
+  if($doc === '1' and $total_lines <= 10){
     $style = "
     html {
       font-family: Arial, sans-serif;;
@@ -194,22 +210,22 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
               hechos:&nbsp;</span></p>
 
 
-          <div style="font-size: 11.5px;">
-            <p style="text-align: center;"><span >H E C H O S:</span></p>
-            <p style="text-align: left; margin-left: 5%; "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
+          <div style="font-size: 11.5px; margin-left: 5%; margin-right: 5%; ">
+            <p style="text-align: center;"><span >H E C H O S:'.$total_lines.'</span></p>
+            <p style="text-align: left;  "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
                   '.$doc_info[0]['oficialia'].', del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEON, en la cual aparecen siguientes errores
                 involuntarios:</span></p>
-            <p style="text-align: left; margin-left: 5%;"><br></p>
-            <div style="text-align: left; margin-left: 5%; ">
+            <p style="text-align: left; "><br></p>
+            <div style="text-align: left; ">
               <div class="text_area">
               <div style="font-size:11.5px; white-space:pre-wrap; ">'.htmlspecialchars($doc_info[0]['wrong']).'</div>
               </div>
             </div>
             <p><br></p>
             <p><br></p>
-            <div style="margin-left: 5%; "><span>II. En el acta de referencia la
+            <div style=" "><span>II. En el acta de referencia la
                 información correcta debe de ser:&nbsp;</span></div>
-            <div style="text-align: left; margin-left: 5%; ">
+            <div style="text-align: left;  ">
               <div class="text_area">
               <div style="font-size:11.5px; white-space:pre-wrap; ">'.htmlspecialchars($doc_info[0]['correction']).'</div>
               </div>
@@ -224,7 +240,7 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
           </div>
 
           <div class="footer">
-          <p style="text-align: left; font-size: 13px;"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
+          <p style="text-align: left; font-size: 13px; margin-left: 5%; margin-right: 5%;"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
             reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) público(s) que
             exhibió y se dicte la resolución que corresponda.&nbsp;</p>
           <p style="text-align: center; font-size: 13px;"><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
@@ -238,6 +254,125 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
       </body>
       </html>
     ';
+  }elseif($doc === '1' and $total_lines > 10){
+    $style = "
+    html {
+      font-family: Arial, sans-serif;;
+      font-style: normal;
+      font-weight: lighter;
+      text-align: justify;
+    }
+
+    .text-center{
+      text-align:center;
+    }
+
+    .text-justify{
+      text-align: justify;
+    }
+
+    hr {
+      height: 1px;
+      border: none;
+      background-color: #333; /* Sets the line color */
+      width: 100%; /* Sets the line width */
+      margin: auto; /* Centers the line */
+    }
+    .text_area {
+      display:inline-block;
+      border: solid 1px #000;
+      min-height:10px;
+      width: 100%;
+    }
+
+
+    @page {
+      size: legal;
+    } 
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 25%; 
+    }
+
+
+    ";
+    $html = '
+      <!doctype html>
+      <html lang="en-US">
+        <head>
+
+      <style>'.$style.'</style>
+
+      </head>
+          <body>
+
+      <div style="padding: 0 1rem 0 3rem">
+          <p style="text-align: center;"><strong><span style="font-size: 13px;">DIRECCIÓN GENERAL DEL REGISTRO CIVIL EN EL
+                ESTADO</span></strong></p>
+          <p style="text-align: left;"><strong><span style="font-size: 13px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
+                ESTADO.</span></strong></p>
+          <div style="font-size: 11px;">
+            <br>'.$name_prot.'<hr>
+            <br><hr>
+          </div>
+          <p style="text-align: left;"><span style="font-size: 13px;">de '. $doc_info[0]["edad"] .' años de edad de Nacionalidad MEXICANA,
+              de Estado Civil '.$all_estado_civil[$doc_info[0]["e_civil"]] .' de profesión u oficio  &nbsp;'.$all_estado_civil[$doc_info[0]["ocupa"]] .'</span></p>
+          <p style="text-align: left;"><span style="font-size: 13px;">y con el domicilio en '.$doc_info[0]["domicilio_prom1"].', con el debido respeto comparezco y expongo:</span></p>
+          <p style="text-align: left;"><span style="font-size: 13px;"> &nbsp; &nbsp; &nbsp; Con el presente escrito y copia certificada del Acta
+              del Registro Civil que acompaño, solicito se tramite el Procedimiento de Aclaración a que &nbsp;se
+              contrae el segundo párrafo del Artículo 137 del Código civil vigente en el Estado, respecto del
+              Acta(s) del Estado Civil.&nbsp;</span></p>
+          <p style="text-align: left; margin-left: 5%; "><span style="font-size: 13px;">Apoyan mi solicitud de los siguientes
+              hechos:&nbsp;</span></p>
+
+
+          <div style="font-size: 11.5px; margin-left: 2.5%; margin-right: 2.5%; ">
+            <p style="text-align: center;"><span >H E C H O S:'.$total_lines.'</span></p>
+            <p style="text-align: left;  "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
+                  '.$doc_info[0]['oficialia'].', del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEON, en la cual aparecen siguientes errores
+                involuntarios:</span></p>
+            <p style="text-align: left; ">
+            <div style="text-align: left; ">
+              <div class="text_area">
+              <div style="font-size:9px; white-space:pre-wrap; ">'.htmlspecialchars($doc_info[0]['wrong']).'</div>
+              </div>
+            </div>
+            <p><br></p>
+            <div style=" "><span>II. En el acta de referencia la
+                información correcta debe de ser:&nbsp;</span></div>
+            <div style="text-align: left;  ">
+              <div class="text_area">
+              <div style="font-size:9px; white-space:pre-wrap; ">'.htmlspecialchars($doc_info[0]['correction']).'</div>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <p style="text-align: center; font-size: 13px; padding:  0 0 0">D E R E C H O S:</p>
+            <p style="text-align: center; margin-left: 15%; margin-right: 15%; font-size: 13px;">Se adjunta(n) a la solicitud los siguentes
+              documentos:</p>
+            <p style="text-align: center; margin-left: 15%; margin-right: 15%; font-size: 13px;">'.$output_types.'</p>
+          </div>
+
+          <div class="footer">
+          <p style="text-align: left; font-size: 13px; margin-left: 5%; margin-right: 5%;"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
+            reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) público(s) que
+            exhibió y se dicte la resolución que corresponda.&nbsp;</p>
+          <p style="text-align: center; font-size: 13px;"><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
+          <p style="text-align: center; font-size: 13px;">Monterrey, N.L. a '.$fecha_hoy.'</p>'.$signature.'
+          <p style="text-align: right;"><span style="font-size: 11px;">ELABORO: '.$uc[0]['username'].'
+                 &nbsp; &nbsp;
+              </span></p>
+              </div>
+        </div>
+
+      </body>
+      </html>
+    ';  
   }elseif($doc === '2'){
     $style = "
     @page {
@@ -576,7 +711,7 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
         <p><br></p>
         <p><br></p>
         <p>Así y con fundamento en el artículo 137 del Código Civil en vigot, lo acordó y forma el
-            C. LIC. ABELARDO GARCIA GONZALES, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
+            C. LIC. ABELARDO GARCIA GONZALEZ, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
         <p><br></p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>
@@ -683,5 +818,5 @@ $dompdf->setPaper('letter', 'portrait');
 // Render the PDF
 $dompdf->render();
 // Stream the file directly for download
-$dompdf->stream($doc_name, ["Attachment" => true]);
+$dompdf->stream($doc_name, ["Attachment" => false]);
 exit;

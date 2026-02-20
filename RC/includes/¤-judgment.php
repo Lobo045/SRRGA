@@ -55,6 +55,12 @@ function ¤_get_all_from_tes_table($id){
   return find_by_sql($sql);
 }
 
+function ¤_get_by_binnacle($id){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio WHERE id_binnacle_rc = {$id};";
+  return find_by_sql($sql);
+}
+
 function get_newst_binnacle_rc(){
   global $db;
   $sql   =" SELECT id FROM s_binnacle_rc ORDER BY id DESC LIMIT 1;";

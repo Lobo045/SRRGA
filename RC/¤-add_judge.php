@@ -29,6 +29,18 @@ defined('SITE_ROOT'); ?>
     $id_decry = $doc_info[0]['id_binnacle_rc'];
     include_once('¤-a-data.php');
 
+$textarea_content = htmlspecialchars($doc_info[0]['debe_decir']);
+
+// Count the number of newline characters (\n)
+$line_breaks_count = substr_count($textarea_content, "\n");
+
+
+if (trim($textarea_content) === '') {
+    $total_lines = 0;
+} else {
+    // This gives the total number of lines, assuming a final newline might be present or absent
+    $total_lines = count(explode("\n", $textarea_content)); 
+}
 
 ?>
 
@@ -914,7 +926,7 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="error-1" placeholder="Sin datos." rows="2" cols="120" maxlength="1500"
+                                      type="text" name="error-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="1500"
                                       autocomplete="off" ><?php print_r($doc_info[0]['wrong']) ?></textarea>
                               </td>
                           </Table>
@@ -939,7 +951,7 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="correction-1" placeholder="Sin datos." rows="2" cols="120" maxlength="1500"
+                                      type="text" name="correction-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="1500"
                                       autocomplete="off" ><?php print_r($doc_info[0]['correction'])?></textarea>
                               </td>
                           </Table>
@@ -963,7 +975,7 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="debedecir-1" placeholder="Sin datos." rows="2" cols="120" maxlength="500"
+                                      type="text" name="debedecir-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
                                       autocomplete="off" ><?php print_r($doc_info[0]['debe_decir'])?></textarea>
                               </td>
                           </Table>
@@ -986,7 +998,7 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="data-2" placeholder="Sin datos." rows="2" cols="120" maxlength="500"
+                                      type="text" name="data-2" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
                                       autocomplete="off" ><?php print_r($doc_info[0]['wrong']) ?></textarea>
                               </td>
                           </Table>
@@ -1002,7 +1014,7 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter2(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter2(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="data-3" placeholder="Sin datos." rows="2" cols="120" maxlength="500"
+                                      type="text" name="data-3" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
                                       autocomplete="off" ><?php print_r($doc_info[0]['correction']) ?></textarea>
                               </td>
                           </Table>
