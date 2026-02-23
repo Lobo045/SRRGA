@@ -41,7 +41,7 @@ if (isset($_POST['download_excel'])) {
         WHERE lugar = {$place}
         AND select_type = {$select_type}
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY date_reg DESC
+      ORDER BY fo_homo DESC
     ";
 
     $result_finalizados = $db->query($query_finalizados);
@@ -93,7 +93,7 @@ if (isset($_POST['download_excel'])) {
         AND select_type = {$select_type}
         AND registro = 22
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY date_reg DESC
+      ORDER BY fo_homo DESC
     ";
 
     $result_cancelados = $db->query($query_cancelados);
@@ -230,7 +230,7 @@ elseif($select_type === '1'){
 
     $query_finalizados = " SELECT * FROM formato_almacen WHERE 
       (select_type = 1 AND lugar = {$place} AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59')
-      ORDER BY date_reg DESC ";
+      ORDER BY fo_homo DESC ";
 
     $result_finalizados = $db->query($query_finalizados);
 
@@ -260,7 +260,7 @@ elseif($select_type === '1'){
         $sheet1->setCellValue('A' . $rowNum, $row['date_reg']);
         $sheet1->setCellValueExplicit('B' . $rowNum, $row['fo_homo'], DataType::TYPE_STRING);
         $sheet1->setCellValueExplicit('C' . $rowNum, $row['fo_sis'], DataType::TYPE_STRING);
-        $sheet1->setCellValueExplicit('D' . $rowNum, $row['fo_uni'], DataType::TYPE_STRING);
+        // $sheet1->setCellValueExplicit('D' . $rowNum, $row['fo_uni'], DataType::TYPE_STRING);
 
         if($row['registro'] === '1'){
             $sheet1->setCellValue('C' . $rowNum, 'FORMATO ÚNICO PAGADO');

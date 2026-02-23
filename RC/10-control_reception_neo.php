@@ -30,8 +30,6 @@
   $data_mes = date_total($user['pla_us'], $select_type, $month);
   $data_mes_unic = date_total_by_unic($user['pla_us'], $select_type, $month);
 
-
-
   $fecha = date('Y-m-d');
   $fecha_mod = date('d/m/Y g:i:s a',strtotime($now.'-0 day,-0 month,-0 Year,-5 hours'));
   $fecha_1 = date('Y-m-d', strtotime($fecha. '-1 day -0 month -0 Year'));
@@ -60,23 +58,14 @@
   $colors = ['#1F6FEB','#3A86F2','#5A9BFF','#7CB0FF','#9EC5FF','#B7D3F2','#A8E0E5','#7FD4C6','#5BC9A8','#3FBD89','#2FB071','#8BC34A','#C8DA4E','#F3E562','#F7D06C','#F8B768','#F89A64','#F57670','#E85B79','#CE4E9F','#A946B8','#803FBF', '#FFFFF', '#7f7f7f'];
 
 function generateRandomHexColor() {
-    // Generate a random number between 0x000000 and 0xFFFFFF (0 and 16777215)
     $random_number = mt_rand(0x000000, 0xFFFFFF); 
 
-    // Convert the random number to a hexadecimal string
     $hex_color = dechex($random_number); 
 
-    // Pad the string with leading zeros if necessary to ensure it's 6 characters long
     $padded_hex = str_pad($hex_color, 6, '0', STR_PAD_LEFT); 
 
-    // Return the full color code with the '#' prefix
     return '#' . $padded_hex; 
 }
-
-// Usage example:
-// echo generateRandomHexColor();
-// Example output: #a4e61d
-
 
 ?>
 <?php include_once('layouts/header.php'); ?>
@@ -353,16 +342,14 @@ function generateRandomHexColor() {
             </thead>
             <tbody>
               <?php foreach ($alma2select as $alm):
-                $nombre_doc = lookup_name_doc($alm['registro']);
-                $precio = lookup_precio($alm['registro']);
-                ?>
+                $nombre_doc = lookup_name_doc($alm['registro']);                ?>
               <tr>
                 <td class="text-center"> <?php echo remove_junk($alm['id'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fo_homo']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fo_sis']); ?></td>
-                <td class="text-center">  <?php print_r($totalDocName[$alm['registro']]['Name']); ?></td>
-                <td class="text-center"> <?php print_r($precio[0][0]); ?></td>
+                <td class="text-center"> <?php print_r($nombre_doc[0][0]); ?></td>
+                <td class="text-center"> <?php echo remove_junk($alm['precio']) ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['banca']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['Ref_Banca']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_dept']); ?></td>
