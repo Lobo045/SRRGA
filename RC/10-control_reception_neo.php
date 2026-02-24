@@ -312,7 +312,7 @@ function generateRandomHexColor() {
         </div>
 <?php elseif($select_type === '2'):; ?>
 
-    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado
+    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado <?php echo sizeof($alma2select) ?>
 
   </strong>
   <div class="pull-right">
@@ -341,6 +341,21 @@ function generateRandomHexColor() {
               </tr>
             </thead>
             <tbody>
+              <?php if(sizeof($alma2select) == 0) : ?>
+              <tr>
+                <td class="text-center"></td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center"> </td>
+                <td class="text-center" <?php //Funcion de Botones?>>
+                </td>
+              </tr>
+              <?php else: ?>
               <?php foreach ($alma2select as $alm):
                 $nombre_doc = lookup_name_doc($alm['registro']);                ?>
               <tr>
@@ -358,6 +373,7 @@ function generateRandomHexColor() {
                 </td>
               </tr>
              <?php endforeach; ?>
+              <?php endif; ?>
             </tbody>
           </table>
 </div>
