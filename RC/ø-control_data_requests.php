@@ -15,7 +15,7 @@ page_require_level(22);
   // $inhumation_c = table_all_ø('D_cont_doc',"4","1","10");
 
   $inhumation_i = table_some2_ø('va_doc',0,9); //control_data_requests select_type=0
-  $inhumation_v = table_some_ø('va_doc',0); //control_data_requests select_type=1,2
+  $inhumation_v = table_some_1_ø('va_doc'); //control_data_requests select_type=1,2
 
   $inhumation_o = table_all_ø('va_doc',1);
   $inhumation_p = table_all_ø('va_doc',2);
@@ -92,11 +92,22 @@ page_require_level(22);
           <?php if($vista === 'Si'):?>
             <td class="text-center">  <?php echo read_date($inhum['first_mov']); ?></td>
           <?php endif;?>
+          <?php if($inhum['ofi_ans'] === '0'):?>
             <td class="text-center">
               <span class="label label-warning">Recien Creado</span>
             </td>
+          <?php elseif($inhum['ofi_ans'] === '2'):?>
+            <td class="text-center">
+              <span class="label label-info">En Revision</span>
+            </td>
+          <?php elseif($inhum['ofi_ans'] === '9'):?>
+            <td class="text-center">
+              <span class="label label-danger">Negado</span>
+            </td>
+          <?php endif;?>
+
             <td class="text-center" <?php //Funcion de Botones?>>
-            <?php if($inhum['id_user'] === $user['id']): ?>
+            <?php if($inhum['id_user'] === $user['id'] && $inhum['ofi_ans'] !== '2'): ?>
               <a href="ø-delete_doc?data=<?php echo (int)$inhum['id'];?>" class="btn btn-danger  btn-xs"title="Borrar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-remove"></span></a>
               <a href="ø-reply_doc_A?id=<?php echo (int)$inhum['id'];?>" class="btn btn-success btn-xs"  title="Validar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-ok"></span></a>
             <?php endif ?>

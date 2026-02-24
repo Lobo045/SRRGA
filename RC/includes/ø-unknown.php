@@ -18,10 +18,18 @@ function table_some_ø($tabla,$id){
   return find_by_sql($sql);
 }
 
-function table_some2_ø($tabla,$id,$id2){
+function table_some_1_ø($tabla){
   global $db;
   $sql   =" SELECT * FROM {$tabla}";
-  $sql  .=" WHERE ofi_ans = {$id} or ofi_ans = {$id2}";
+  $sql  .=" WHERE (ofi_ans <> 10 and select_type = 0)";
+  $sql  .=" ORDER BY fist_mov DESC LIMIT 10;";
+  return find_by_sql($sql);
+}
+
+function table_some2_ø($tabla){
+  global $db;
+  $sql   =" SELECT * FROM {$tabla}";
+  $sql  .=" WHERE ofi_ans <> 10";
   $sql  .=" ORDER BY fist_mov DESC LIMIT 10;";
   return find_by_sql($sql);
 }

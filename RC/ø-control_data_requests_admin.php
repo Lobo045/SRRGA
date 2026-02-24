@@ -100,12 +100,14 @@ page_require_level(22);
             <td class="text-center">
           <?php if($ofi_ans === '0'):?>
               <span class="label label-warning">Recien Creado</span>
+          <?php elseif($ofi_ans === '2'):?>
+              <span class="label label-info">En Revisión</span>
           <?php elseif($ofi_ans === '9'):?>
               <span class="label label-danger">Negado</span>
           <?php endif;?>
             </td>
             <td class="text-center" <?php //Funcion de Botones?>>
-            <?php if($inhum['id_user'] === $user['id']): ?>
+            <?php if($inhum['id_user'] === $user['id'] && $inhum['ofi_ans'] !== '2'): ?>
               <a href="ø-delete_doc?data=<?php echo (int)$inhum['id'];?>" class="btn btn-danger  btn-xs"title="Borrar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-remove"></span></a>
               <a href="ø-reply_doc_A?id=<?php echo (int)$inhum['id'];?>" class="btn btn-success btn-xs"  title="Validar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-ok"></span></a>
             <?php endif ?>
