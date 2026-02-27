@@ -31,6 +31,13 @@ function ¤_view_total_data($id){
   return find_by_sql($sql);
 }
 
+function ¤_view_total_comp($id){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio_compa WHERE id_juico= $id";
+  return find_by_sql($sql);
+}
+
+
 function ¤_lookup_user_by_id($id){
   global $db;
   $sql   =" SELECT username, user_per, name, ap_pat, ap_mat FROM users WHERE id = $id";

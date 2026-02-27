@@ -192,7 +192,7 @@
   <p style="text-align: right;"><br></p>
   <p style="text-align: left;"><br></p>
   <p style="text-align: right;"><br></p>
-  <p>Téngase por recibido el escrito del <?php echo $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] ?> promoviendo Jucio Administrvio
+  <p>Téngase por recibido el escrito del C. <?php echo $comp_answer ?> promoviendo Jucio Administrvio
       de Aclaracion de Acta, mismo que se admite en la via y forma legal propuesta. Fórmese expediente y
       regístrarse como corresponde el libro de gobierno</p>
   <p>Asimismo, en su oportunidad dictase la resolución correspondiente.</p>

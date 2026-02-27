@@ -249,25 +249,7 @@ if (isset($_POST['submit'])) {
                               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor" d="M5.825 22q-.75 0-1.25-.55T4.2 20.175q.425-1.8 1.575-3.225t2.875-2.225q-.8-.725-1.225-1.687T7 11q0-1.35.663-2.5T9.5 6.675q-.25-.375-.375-.8T9 5q0-1.25.875-2.125T12 2t2.125.875T15 5q0 .45-.125.875t-.375.8q1.175.675 1.838 1.825T17 11q0 1.075-.437 2.038t-1.238 1.687q1.725.8 2.875 2.225t1.575 3.225q.175.725-.325 1.275t-1.275.55z"/>
                               </svg>
-                            <span class="text">Documento 1</span>
-                        </a>
-                    </td>
-                    <td class="text-left" style="width: 5%;">
-                        <a id="button2" href="¤-view_doc?select_type=2&id=<?php echo $doc_id ?>"
-                            class="btn btn-primary svg_helper">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20v-2q0-.575.3-1.037t.8-.738L11 13.75V12l-3.475 1.725q-.3.15-.625.225t-.65.075q-.775 0-1.463-.4t-1.062-1.15q-.35-.675-.3-1.437T3.9 9.625L7 5l-.975-1.45q-.35-.5-.05-1.025t.9-.525H11q3.325 0 5.663 2.325T19 10v10q0 .825-.587 1.413T17 22z"/>
-                              </svg>
-                            <span class="text">Documento 2</span>
-                        </a>
-                    </td>
-                    <td class="text-left" style="width: 5%;">
-                        <a id="button3" href="¤-view_doc?select_type=3&id=<?php echo $doc_id ?>"
-                            class="btn btn-primary svg_helper">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M13 22v-8.875q0-.5.038-1.012t.412-.863q1.1-1.05 2.513-1.65T19 9q1.65 0 2.825 1.175T23 13v5q0 1.65-1.175 2.825T19 22zm-8 0q-1.65 0-2.825-1.175T1 18v-5q0-1.65 1.175-2.825T5 9t3.088.625t2.537 1.7q.35.35.363.825t.012.975V22zm7-12.125q-.575-.575-1.237-1.05T9.375 8q.35-.3.763-.513T11 7.15V6H8V4h3V1h2v3h3v2h-3v1.125q.475.125.875.35t.75.525q-.725.35-1.388.825T12 9.875"/>
-                              </svg>
-                            <span class="text">Documento 3</span>
+                            <span class="text">Solicitud</span>
                         </a>
                     </td>
                     <td class="text-left" style="width: 5%;">
@@ -276,16 +258,25 @@ if (isset($_POST['submit'])) {
                               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor" d="M3 22v-4q0-.825.588-1.412T5 16h1.3l.55-4H4v-2h16v2h-2.85l.55 4H19q.825 0 1.413.588T21 18v4zM6.45 8.5L5 2q.825.625 1.7 1.175t1.925.55q1 0 1.838-.513T12 2q.7.7 1.538 1.213t1.837.512q1.05 0 1.925-.55T19 2l-1.425 6.5z"/>
                               </svg>
-                            <span class="text">Documento 4</span>
+                            <span class="text">Radicación</span>
                         </a>
                     </td>
                     <td class="text-left" style="width: 5%;">
-                        <a id="button4" href="¤-view_doc?select_type=5&id=<?php echo $doc_id ?> "
+                        <a id="button2" href="¤-view_doc?select_type=2&id=<?php echo $doc_id ?>"
                             class="btn btn-primary svg_helper">
                               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M3 22v-4q0-.825.588-1.412T5 16h1.3l.55-4H4v-2h16v2h-2.85l.55 4H19q.825 0 1.413.588T21 18v4zM6.45 8.5L5 2q.825.625 1.7 1.175t1.925.55q1 0 1.838-.513T12 2q.7.7 1.538 1.213t1.837.512q1.05 0 1.925-.55T19 2l-1.425 6.5z"/>
+                                <path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20v-2q0-.575.3-1.037t.8-.738L11 13.75V12l-3.475 1.725q-.3.15-.625.225t-.65.075q-.775 0-1.463-.4t-1.062-1.15q-.35-.675-.3-1.437T3.9 9.625L7 5l-.975-1.45q-.35-.5-.05-1.025t.9-.525H11q3.325 0 5.663 2.325T19 10v10q0 .825-.587 1.413T17 22z"/>
                               </svg>
-                            <span class="text">Documento 5</span>
+                            <span class="text">Resolución</span>
+                        </a>
+                    </td>
+                    <td class="text-left" style="width: 5%;">
+                        <a id="button3" href="¤-view_doc?select_type=3&id=<?php echo $doc_id ?>"
+                            class="btn btn-primary svg_helper">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M13 22v-8.875q0-.5.038-1.012t.412-.863q1.1-1.05 2.513-1.65T19 9q1.65 0 2.825 1.175T23 13v5q0 1.65-1.175 2.825T19 22zm-8 0q-1.65 0-2.825-1.175T1 18v-5q0-1.65 1.175-2.825T5 9t3.088.625t2.537 1.7q.35.35.363.825t.012.975V22zm7-12.125q-.575-.575-1.237-1.05T9.375 8q.35-.3.763-.513T11 7.15V6H8V4h3V1h2v3h3v2h-3v1.125q.475.125.875.35t.75.525q-.725.35-1.388.825T12 9.875"/>
+                              </svg>
+                            <span class="text">Marignal</span>
                         </a>
                     </td>
                 </tr>

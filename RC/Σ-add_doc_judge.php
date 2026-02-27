@@ -155,19 +155,16 @@ foreach ($data_acto as $dact):?>
 
               $new_jud = get_newst_judge_rc();
               $id_jud = $new_jud[0]['id'];
+
               global $db;
-              $sql1 = "INSERT INTO rc_jucio_nac( 
-              id_juico, 
-              ap_pat_prom1a, ap_mat_prom1a, nom_prom1a, ap_pat_prom1b, ap_mat_prom1b, nom_prom1b, 
-              ap_pat_prom2a, ap_mat_prom2a, nom_prom2a, ap_pat_prom2b, ap_mat_prom2b, nom_prom2b) VALUES 
-              ('$id_jud',
-              '{$per_ar1a_per1}', '{$per_ap2a_per1}', '{$per_noma_per1}' , '{$per_ar1b_per1}', '{$per_ap2b_per1}', '{$per_nomb_per1}',
-              '{$per_ar1a_per2}', '{$per_ap2a_per2}', '{$per_noma_per2}' , '{$per_ar1b_per2}', '{$per_ap2b_per2}', '{$per_nomb_per2}');";
-              if($db->query($sql1)){
+              $sql = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, ap_mat_prom1 , nom_prom1, edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1) VALUES 
+                        ('{$id_jud}','{$per_ap1}', '{$per_ap2}', '{$per_nom}', '{$edad}', 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio'); ";
+              if($db->query($sql)){
               } else {
                 $session->msg('d','Lo siento, Registro falló.');
                 redirect('¤-main_menu', false);
               }
+
               $pass = 1;
           }
           if($pass != 1){
@@ -220,25 +217,16 @@ foreach ($data_acto as $dact):?>
 
               $new_jud = get_newst_judge_rc();
               $id_jud = $new_jud[0]['id'];
+        
               global $db;
-              $sql1 = "INSERT INTO rc_jucio_nac( 
-              id_juico, 
-              ap_pat_prom1a, ap_mat_prom1a, nom_prom1a, ap_pat_prom1b, ap_mat_prom1b, nom_prom1b, 
-              ap_pat_prom2a, ap_mat_prom2a, nom_prom2a, ap_pat_prom2b, ap_mat_prom2b, nom_prom2b) VALUES 
-              ('$id_jud',
-              '{$per_ar1a_per1}', '{$per_ap2a_per1}', '{$per_noma_per1}' , '{$per_ar1b_per1}', '{$per_ap2b_per1}', '{$per_nomb_per1}',
-              '{$per_ar1a_per2}', '{$per_ap2a_per2}', '{$per_noma_per2}' , '{$per_ar1b_per2}', '{$per_ap2b_per2}', '{$per_nomb_per2}');";
-              $db->query($sql1);
+              $sql1 = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, ap_mat_prom1 , nom_prom1, edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, ap_pat_prom2, ap_mat_prom2 , nom_prom2, edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 
+                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio'); ";
 
-              global $db;
-              $sql2 = "INSERT INTO rc_jucio_testigo( 
-              id_juico, 
-              ap_pat_prom1, ap_mat_prom1, nom_prom1, ap_pat_prom2, ap_mat_prom2, nom_prom2, 
-              ap_pat_prom3, ap_mat_prom3, nom_prom3, ap_pat_prom4, ap_mat_prom4, nom_prom4) VALUES 
-              ('$id_jud',
-              '{$per_ar1_tes1}', '{$per_ap2_tes1}', '{$per_nom_tes1}' , '{$per_ar1_tes2}', '{$per_ap2_tes2}', '{$per_nom_tes2}',
-              '{$per_ar1_tes3}', '{$per_ap2_tes3}', '{$per_nom_tes3}' , '{$per_ar1_tes4}', '{$per_ap2_tes4}', '{$per_nom_tes4}');";
-              $db->query($sql2);
+              if($db->query($sql1)){
+              } else {
+                $session->msg('d','Lo siento, Registro falló.');
+                redirect('¤-main_menu', false);
+              }
 
         }else{
                 $session->msg('d','Lo siento, Registro falló.');
@@ -284,12 +272,14 @@ foreach ($data_acto as $dact):?>
               $new_jud = get_newst_judge_rc();
               $id_jud = $new_jud[0]['id'];
               global $db;
-              $sql2 = "INSERT INTO rc_jucio_testigo( 
-              id_juico, 
-              ap_pat_prom1, ap_mat_prom1, nom_prom1, ap_pat_prom2, ap_mat_prom2, nom_prom2) VALUES 
-              ('$id_jud',
-              '{$per_ar1_tes1}', '{$per_ap2_tes1}', '{$per_nom_tes1}' , '{$per_ar1_tes2}', '{$per_ap2_tes2}', '{$per_nom_tes2}');";
-              $db->query($sql2);
+              $sql1 = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, ap_mat_prom1 , nom_prom1, edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, ap_pat_prom2, ap_mat_prom2 , nom_prom2, edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 
+                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio'); ";
+
+              if($db->query($sql1)){
+              }else {
+                $session->msg('d','Lo siento, Registro falló.');
+                redirect('¤-main_menu', false);
+              }
 
           }else{
             $session->msg('d','Lo siento, Registro falló.');
@@ -320,6 +310,17 @@ foreach ($data_acto as $dact):?>
             '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
             '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
             '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio');";
+
+              global $db;
+              $sql = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, nom_prom1, ap_mat_prom1 ,edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, nom_prom2, ap_mat_prom2 ,edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 
+                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio'); ";
+
+              if($db->query($sql)){
+              } else {
+                $session->msg('d','Lo siento, Registro falló.');
+                redirect('¤-main_menu', false);
+              }
+
 
             if($db->query($sql)){
             } else {

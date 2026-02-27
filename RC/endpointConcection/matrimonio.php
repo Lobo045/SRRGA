@@ -79,6 +79,7 @@ function consumirEndpointJSON(array $payload) {
           ];
       try {
         $resultado = consumirEndpointJSON($payload);
+        $data_curp = $resultado['result'][0]['curp_contrayente2'];
 
         if($resultado['status'] === 'False'){
 
@@ -93,6 +94,7 @@ function consumirEndpointJSON(array $payload) {
             ];
 
           $resultado = consumirEndpointJSON($payload);
+          $data_curp = $resultado['result'][0]['curp_contrayente1'];
 
         }
 

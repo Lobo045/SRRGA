@@ -40,8 +40,6 @@ foreach ($data_acto as $dact):?>
 <?php
 $record   = remove_junk($doc_edit['record']);
   if(isset($_POST['Σ-edit_doc_judge?data='.$data_id.'&select='.$data_select])){
-    $req_fields = array('data-04','data-05','data-06');
-    validate_fields($req_fields);
     if(empty($errors)){
       $id_m = $doc_edit['id'];
       $tpro_m = $doc_edit['tip_process'];
@@ -241,7 +239,10 @@ $record   = remove_junk($doc_edit['record']);
         $data_39 = '1'; //Vista en las ventanas
         $data_40 = '1'; //doc_sol
       }
-      if(update_docs_Σ_a_1($id_m,$data_03_s,$data_03,$data_04,$data_05,$data_06,$data_07,$data_08,$data_09,$data_10,$data_11,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_21,$data_22,$data_23,$data_24,$data_32,$data_35,$data_39,$data_40,$name,$dir_01,$date,$check_name)){$log = log_Σ($id_decry,'2',encri_d_form('Se edita los Datos de la peticion.'),$data_03,$usid,$depto,$date,'1',$tpro_m,$record); $session->msg('s',"Documento Editado exitosamente. "); redirect('Σ-control_data_requests', true);}
+      if(update_docs_Σ_a_1($id_m,$data_03_s,$data_03,$data_04,$data_05,$data_06,$data_07,$data_08,$data_09,$data_10,$data_11,$data_15,$data_16,$data_17,$data_18,$data_19,$data_20,$data_21,$data_22,$data_23,$data_24,$data_32,$data_35,$data_39,$data_40,$name,$dir_01,$date,$check_name)){
+        $log = log_Σ($id_decry,'2',encri_d_form('Se edita los Datos de la peticion.'),$data_03,$usid,$depto,$date,'1',$tpro_m,$record); 
+        $session->msg('s',"Documento Editado exitosamente. "); redirect('Σ-control_data_requests', true);
+        }
       else {$session->msg('d',' Lo siento, registro falló.'); redirect('¤-main_menu', false);}
     }
   }

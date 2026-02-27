@@ -185,20 +185,12 @@
   <p style="text-align: left;"><strong><span style="font-size: 19px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
         ESTADO.</span></strong></p>
   <p style="text-align: left;"><span style="font-size: 19px;"><strong>Presente.-</strong></span></p>
-  <?php if($idlog === "2"): ?>
-  <?php echo remove_junk(decri_d_form($docs_view['nom_reg']).' '.decri_d_form($docs_view['apepat_reg']).' '.decri_d_form($docs_view['apemat_reg'])).' '. $all_dep[$doc_info[0]["prom"]]?><hr>
-  <?php else: ?>
-  <?php echo $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] ?><hr>
-  <?php endif;?>
-
+  <?php echo $comp_answer ?><hr>
   <br>
   <hr>
   <br>
   <hr>
-  <p style="text-align: left;"><span style="font-size: 19px;">de <?php echo $doc_info[0]['edad'] ?> años de edad de Nacionalidad MEXICANA,
-      de Estado Civil <?php echo $all_estado_civil[$doc_info[0]['e_civil']] ?> de profesión u oficio <?php echo $all_estado_civil[$doc_info[0]['ocupa']] ?></span></p>
-  <p style="text-align: left;"><span style="font-size: 19px;">y con el domicilio en 
-    <?php echo $doc_info[0]['domicilio_prom1'] ?> con el debido respeto comparezco y expongo:</span></p>
+    <?php echo $comp_redaccion ?>
   <p style="text-align: left;"><span style="font-size: 19px;">&nbsp;Con el presente escrito y copia certificada del Acta
       del Registro Civil que acompa&ntilde;o, solicito se tramite el Procedimiento de Aclaración a que &nbsp;se
       contrae el segundo p&aacute;rrafo del Art&iacute;culo 137 del Código civil vigente en el Estado, respecto del
@@ -239,13 +231,13 @@
   <p style="text-align: center; font-size: 19px;">Monterrey, N.L. a 2 de Diciembre de 2025</p>
   <p style="text-align: center; font-size: 19px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
     &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
-
-  <?php if($idlog === "2"): ?>
-  <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+      <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
         &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Firma</strong> </span></p>
+
+  <?php if($is_moreThanOne): ?>
   <p style="text-align: center; font-size: 19px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
     &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
   <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;

@@ -16,6 +16,7 @@ defined('SITE_ROOT'); ?>
   $all_brigada = find_all('places');
   $doc_id = $_GET['id'];
   $doc_info = ¤_view_total_data($doc_id);
+  $doc_comp = ¤_view_total_comp($doc_id);
 
   if( $_GET['id'] !== null){
     require_once("endpointConcection/nacimento.php");
@@ -75,41 +76,31 @@ if (isset($_POST['submit'])) {
     }
 
     if($select === "3"){
-        if($doc_info[0]['acto'] === '1'){
+            $ap2_1              = remove_junk($db->escape($_POST['ap2_data1']));
+            $ap1_1              = remove_junk($db->escape($_POST['ap1_data1']));
+            $nom_1              = remove_junk($db->escape($_POST['nom_data1']));
+
             $edad_1             = remove_junk($db->escape($_POST['data-edad-1']));
             $estado_civil_1     = remove_junk($db->escape($_POST['data-estado-ciivl-1']));
+            $nacionalidad1      = remove_junk($db->escape($_POST['nacio_data1']));
             $prof_1             = remove_junk($db->escape($_POST['data-profesion-1']));
             $dom_1              = remove_junk($db->escape($_POST['data-dom-1']));
 
-            global $db;
-                $sql = "UPDATE rc_jucio
-                        SET e_civil = '{$estado_civil_1}', ocupa = '{$prof_1}', domicilio_prom1 = '{$dom_1}'
-                        WHERE id = $doc_id;";
-
-            if($db->query($sql)){
-
-            $session->msg('s', 'Se agrego el concepto');
-                redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
-            } else {
-            $session->msg('d','Lo siento, Registro falló.');
-                redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
-            }
-        }else{
-            $edad_1             = remove_junk($db->escape($_POST['data-edad-1']));
-            $estado_civil_1     = remove_junk($db->escape($_POST['data-estado-ciivl-1']));
-            $prof_1             = remove_junk($db->escape($_POST['data-profesion-1']));
-            $dom_1              = remove_junk($db->escape($_POST['data-dom-1']));
+            $ap2_2              = remove_junk($db->escape($_POST['ap2_data2']));
+            $ap1_2              = remove_junk($db->escape($_POST['ap1_data2']));
+            $nom_2              = remove_junk($db->escape($_POST['nom_data2']));
 
             $edad_2             = remove_junk($db->escape($_POST['data-edad-2']));
             $estado_civil_2     = remove_junk($db->escape($_POST['data-estado-ciivl-2']));
-            $prof_2             = remove_junk($db->escape($_POST['data-profesion-2']));
+            $nacionalidad2      = remove_junk($db->escape($_POST['nacio_data2']));
+            $prof_2             = remove_junk($db->escape($_POST['data-profesion-1']));
             $dom_2              = remove_junk($db->escape($_POST['data-dom-2']));
 
             global $db;
-                $sql = "UPDATE rc_jucio
-                        SET edad_prom1 = '{$edad_1}', e_civil_prom1 = '{$estado_civil_1}', ocupa_prom1 = '{$prof_1}', domicilio_prom1 = '{$dom_1}',
-                            edad_prom2 = '{$edad_2}', e_civil_prom2 = '{$estado_civil_2}', ocupa_prom2 = '{$prof_2}', domicilio_prom2 = '{$dom_2}'
-                        WHERE id = $doc_id;";
+                $sql = "UPDATE rc_jucio_compa
+                        SET ap_pat_prom1 = '{$ap1_1}' ,ap_mat_prom1 = '{$ap2_1}', nom_prom1 = '{$nom_1}', edad_prom1 = '{$edad_1}', ecvil_prom1 = '{$estado_civil_1}', prof_prom1 = '{$prof_1}', nacio_prom1 = '{$nacionalidad1}', domi_prom1 = '{$dom_1}',
+                            ap_pat_prom2 = '{$ap1_2}' ,ap_mat_prom2 = '{$ap2_2}', nom_prom2 = '{$nom_2}', edad_prom2 = '{$edad_2}', ecvil_prom2 = '{$estado_civil_2}', prof_prom2 = '{$prof_2}', nacio_prom2 = '{$nacionalidad2}', domi_prom2 = '{$dom_2}'
+                        WHERE id_juico = $doc_id;";
 
             if($db->query($sql)){
 
@@ -119,7 +110,7 @@ if (isset($_POST['submit'])) {
             $session->msg('d','Lo siento, Registro falló.');
                 redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
             }
-        }
+
     }
 
     if($select === "4"){
@@ -576,7 +567,6 @@ if (isset($_POST['submit'])) {
                   </div>
 
                 <?php elseif($select === '3'): ?>
-                <?php if($doc_info[0]['acto'] === '1'): ?>
                     <div style="padding: 0 3% 3% 3%; ">
 
                         <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
@@ -584,10 +574,28 @@ if (isset($_POST['submit'])) {
                             <table class="table">
                                 <tr>
                                     <td class="text-center" style="width: 100%;">
-                                        <label for="act-ofi" class="control-label">Promovente 1:</label>
-                                        <input value='<?php print_r($doc_info[0]['nom']); echo(' '); print_r($doc_info[0]['ap_pat']); echo(' '); print_r($doc_info[0]['ap_mat']) ?>' 
+                                          <label for="act-ofi" class="control-label" style="font-size: 18px">Promovente 1:</label>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table class="table">
+                                <tr>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['nom_prom1'])?>' 
                                         type="text"
-                                        class="form-control" name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        class="form-control" name="nom_data1" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        autocomplete="off" >
+                                    </td>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['ap_pat_prom1'])?>' 
+                                        type="text"
+                                        class="form-control" name="ap1_data1" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        autocomplete="off" >
+                                    </td>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['ap_mat_prom1']) ?>' 
+                                        type="text"
+                                        class="form-control" name="ap2_data1" placeholder="" min="1800-01-01" max="2050-01-01"
                                         autocomplete="off" >
                                     </td>
                                 </tr>
@@ -596,7 +604,7 @@ if (isset($_POST['submit'])) {
                                 <tr>
                                     <td class="text-center" style="width: 3%;">
                                         <label for="act-ofi" class="control-label">Edad:</label>
-                                        <input value="<?php print_r($doc_info[0]['edad']) ?>" type="text" class="form-control" name="data-edad-1" placeholder="" min="1800-01-01"
+                                        <input value="<?php print_r($doc_comp[0]['edad_prom1']) ?>" type="text" class="form-control" name="data-edad-1" placeholder="" min="1800-01-01"
                                             max="2050-01-01" autocomplete="off" >
 
                                     </td>
@@ -609,7 +617,7 @@ if (isset($_POST['submit'])) {
                                             <?php
                                             $i = 0;
                                                 foreach ($all_estado_civil as $inst):?>
-                                                <?php if((int)$doc_info[0]['e_civil'] === $i):?>
+                                                <?php if((int)$doc_comp[0]['ecvil_prom1'] === $i):?>
                                                 <option value="<?php echo $i ?>" selected>
                                                     <?php echo $inst ?>
                                                 </option>
@@ -631,7 +639,7 @@ if (isset($_POST['submit'])) {
                                             <?php
                                             $i = 0;
                                                 foreach ($all_ocupacion as $inst):?>
-                                                <?php if((int)$doc_info[0]['ocupa'] === $i):?>
+                                                <?php if((int)$doc_comp[0]['prof_prom1'] === $i):?>
                                                 <option value="<?php echo $i ?>" selected>
                                                     <?php echo $inst ?>
                                                 </option>
@@ -652,14 +660,14 @@ if (isset($_POST['submit'])) {
                                 <tr>
                                     <td class="text-center" style="width: 5%;">
                                         <label for="act-ofi" class="control-label">Nacionalidad:</label>
-                                        <input value="MEXICANA" type="text" class="form-control"
-                                            name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
+                                        <input value="<?php print_r($doc_comp[0]['nacio_prom1']); ?>" type="text" class="form-control"
+                                            name="nacio_data1" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
 
                                     </td>
                                     <td class="text-center" style="width: 1%;"></td>
                                     <td class="text-center" style="width: 10%;">
                                         <label for="act-fechreg" class="control-label">Domicilio:</label>
-                                        <input value="<?php print_r($doc_info[0]['domicilio_prom1']); ?>" type="text" class="form-control" name="data-dom-1" placeholder="" min="1800-01-01"
+                                        <input value="<?php print_r($doc_comp[0]['domi_prom1']); ?>" type="text" class="form-control" name="data-dom-1" placeholder="" min="1800-01-01"
                                             max="2050-01-01" autocomplete="off" >
                                     </td>
                                 </tr>
@@ -675,10 +683,28 @@ if (isset($_POST['submit'])) {
                             <table class="table">
                                 <tr>
                                     <td class="text-center" style="width: 100%;">
-                                        <label for="act-ofi" class="control-label">Promovente 2:</label>
-                                        <input value=''
+                                          <label for="act-ofi" class="control-label" style="font-size: 18px">Promovente 2:</label>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table class="table">
+                                <tr>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['nom_prom2'])?>' 
                                         type="text"
-                                        class="form-control" name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        class="form-control" name="nom_data2" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        autocomplete="off" >
+                                    </td>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['ap_pat_prom2'])?>' 
+                                        type="text"
+                                        class="form-control" name="ap1_data2" placeholder="" min="1800-01-01" max="2050-01-01"
+                                        autocomplete="off" >
+                                    </td>
+                                    <td class="text-center" style="width: 33%;">
+                                        <input value='<?php print_r($doc_comp[0]['ap_mat_prom2']) ?>' 
+                                        type="text"
+                                        class="form-control" name="ap2_data2" placeholder="" min="1800-01-01" max="2050-01-01"
                                         autocomplete="off" >
                                     </td>
                                 </tr>
@@ -687,158 +713,7 @@ if (isset($_POST['submit'])) {
                                 <tr>
                                     <td class="text-center" style="width: 3%;">
                                         <label for="act-ofi" class="control-label">Edad:</label>
-                                        <input type="text" class="form-control" name="data-edad-2" placeholder="" min="1800-01-01"
-                                            max="2050-01-01" autocomplete="off" >
-
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 5%;">
-                                        <label for="act-fechreg" class="control-label">Estado Civil:
-                                        </label>
-                                        <input type="text" class="form-control" name="data-estado-ciivl-2" placeholder="" max="200"
-                                         autocomplete="off" >
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 10%;">
-                                        <label for="act-ofi" class="control-label">Profeción u Oficio:</label>
-                                        <input type="text" class="form-control" name="data-profesion-1" placeholder="" min="1800-01-01"
-                                            max="2050-01-01" autocomplete="off" >
-
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 5%;">
-                                        <label for="act-ofi" class="control-label">Nacionalidad:</label>
-                                        <input type="text" class="form-control"
-                                            name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
-
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 10%;">
-                                        <label for="act-fechreg" class="control-label">Domicilio:</label>
-                                        <input type="text" class="form-control" name="data-dom-2" placeholder="" min="1800-01-01"
-                                            max="2050-01-01" autocomplete="off" >
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                    </div>
-                <?php else: ?>
-                    
-                    <div style="padding: 0 3% 3% 3%; ">
-
-                        <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
-
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 100%;">
-                                        <label for="act-ofi" class="control-label">Promovente 1:</label>
-                                        <input value='<?php print_r($doc_info[0]['nom_prom1']); echo(' '); print_r($doc_info[0]['ap_pat_prom1']); echo(' '); print_r($doc_info[0]['ap_mat_prom1']) ?>' 
-                                        type="text"
-                                        class="form-control" name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01"
-                                        autocomplete="off" >
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 3%;">
-                                        <label for="act-ofi" class="control-label">Edad:</label>
-                                        <input value="<?php print_r($doc_info[0]['edad_prom1']) ?>" type="text" class="form-control" name="data-edad-1" placeholder="" min="1800-01-01"
-                                            max="2050-01-01" autocomplete="off" >
-
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 5%;">
-                                        <label for="act-fechreg" class="control-label">Estado Civil:
-                                        </label>
-                                        <select type="number" class="form-control" name="data-estado-ciivl-1" placeholder="Seleccionar Dependencia"
-                                            max="200" autocomplete="off" >
-                                            <?php
-                                            $i = 0;
-                                                foreach ($all_estado_civil as $inst):?>
-                                                <?php if((int)$doc_info[0]['e_civil_prom1'] === $i):?>
-                                                <option value="<?php echo $i ?>" selected>
-                                                    <?php echo $inst ?>
-                                                </option>
-                                                <?php else: ?>  
-                                                <option value="<?php echo $i ?>">
-                                                    <?php echo $inst ?>
-                                                </option>
-                                                <?php                                            
-                                                endif;
-                                            ++$i;   
-                                            endforeach; ?>
-                                        </select>
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 10%;">
-                                        <label for="act-ofi" class="control-label">Profeción u Oficio:</label>
-                                        <select type="number" class="form-control" name="data-profesion-1" placeholder="Seleccionar Dependencia"
-                                            max="200" autocomplete="off" >
-                                            <?php
-                                            $i = 0;
-                                                foreach ($all_ocupacion as $inst):?>
-                                                <?php if((int)$doc_info[0]['ocupa_prom1'] === $i):?>
-                                                <option value="<?php echo $i ?>" selected>
-                                                    <?php echo $inst ?>
-                                                </option>
-                                                <?php else: ?>  
-                                                <option value="<?php echo $i ?>">
-                                                    <?php echo $inst ?>
-                                                </option>
-                                                <?php                                            
-                                                endif;
-                                            ++$i;   
-                                            endforeach; ?>
-                                        </select>
-
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 5%;">
-                                        <label for="act-ofi" class="control-label">Nacionalidad:</label>
-                                        <input value="<?php print_r($doc_info[0]['nacio_prom1']); ?>" type="text" class="form-control"
-                                            name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
-
-                                    </td>
-                                    <td class="text-center" style="width: 1%;"></td>
-                                    <td class="text-center" style="width: 10%;">
-                                        <label for="act-fechreg" class="control-label">Domicilio:</label>
-                                        <input value="<?php print_r($doc_info[0]['domicilio_prom1']); ?>" type="text" class="form-control" name="data-dom-1" placeholder="" min="1800-01-01"
-                                            max="2050-01-01" autocomplete="off" >
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                    </div>
-
-                    <div style="padding: 0 3% 3% 3%; ">
-
-                        <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
-
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 100%;">
-                                        <label for="act-ofi" class="control-label">Promovente 2:</label>
-                                        <input value='<?php print_r($doc_info[0]['nom_prom2']); echo(' '); print_r($doc_info[0]['ap_pat_prom2']); echo(' '); print_r($doc_info[0]['ap_mat_prom2']) ?>'
-                                        type="text"
-                                        class="form-control" name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01"
-                                        autocomplete="off" >
-                                    </td>
-                                </tr>
-                            </table>
-                            <table class="table">
-                                <tr>
-                                    <td class="text-center" style="width: 3%;">
-                                        <label for="act-ofi" class="control-label">Edad:</label>
-                                        <input value="<?php print_r($doc_info[0]['edad_prom2']) ?>" type="text" class="form-control" name="data-edad-2" placeholder="" min="1800-01-01"
+                                        <input value="<?php print_r($doc_comp[0]['edad_prom2']) ?>" type="text" class="form-control" name="data-edad-2" placeholder="" min="1800-01-01"
                                             max="2050-01-01" autocomplete="off" >
 
                                     </td>
@@ -851,7 +726,7 @@ if (isset($_POST['submit'])) {
                                             <?php
                                             $i = 0;
                                                 foreach ($all_estado_civil as $inst):?>
-                                                <?php if((int)$doc_info[0]['e_civil_prom2'] === $i):?>
+                                                <?php if((int)$doc_comp[0]['ecvil_prom2'] === $i):?>
                                                 <option value="<?php echo $i ?>" selected>
                                                     <?php echo $inst ?>
                                                 </option>
@@ -867,13 +742,13 @@ if (isset($_POST['submit'])) {
                                     </td>
                                     <td class="text-center" style="width: 1%;"></td>
                                     <td class="text-center" style="width: 10%;">
-                                        <label for="act-ofi" class="control-label">Profeción u Oficio:</label>
+                                      <label for="act-fechreg" class="control-label">Profeción u Oficio::</label>
                                         <select type="number" class="form-control" name="data-profesion-2" placeholder="Seleccionar Dependencia"
                                             max="200" autocomplete="off" >
                                             <?php
                                             $i = 0;
                                                 foreach ($all_ocupacion as $inst):?>
-                                                <?php if((int)$doc_info[0]['ocupa_prom2'] === $i):?>
+                                                <?php if((int)$doc_comp[0]['prof_prom2'] === $i):?>
                                                 <option value="<?php echo $i ?>" selected>
                                                     <?php echo $inst ?>
                                                 </option>
@@ -894,14 +769,14 @@ if (isset($_POST['submit'])) {
                                 <tr>
                                     <td class="text-center" style="width: 5%;">
                                         <label for="act-ofi" class="control-label">Nacionalidad:</label>
-                                        <input value="<?php print_r($doc_info[0]['nacio_prom1']); ?>" type="text" class="form-control"
-                                            name="brig_dat" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
+                                        <input value="<?php print_r($doc_comp[0]['nacio_prom2']); ?>" type="text" class="form-control"
+                                            name="nacio_data2" placeholder="" min="1800-01-01" max="2050-01-01" autocomplete="off" >
 
                                     </td>
                                     <td class="text-center" style="width: 1%;"></td>
                                     <td class="text-center" style="width: 10%;">
                                         <label for="act-fechreg" class="control-label">Domicilio:</label>
-                                        <input value="<?php print_r($doc_info[0]['domicilio_prom2']); ?>" type="text" class="form-control" name="data-dom-2" placeholder="" min="1800-01-01"
+                                        <input value="<?php print_r($doc_comp[0]['domi_prom2']); ?>" type="text" class="form-control" name="data-dom-2" placeholder="" min="1800-01-01"
                                             max="2050-01-01" autocomplete="off" >
                                     </td>
                                 </tr>
@@ -909,7 +784,7 @@ if (isset($_POST['submit'])) {
                         </div>
 
                     </div>
-                <?php endif ?>
+
                 <?php elseif($select === '4'): ?>
                   <div style="padding: 0 3% 3% 3%; ">
 
@@ -1027,7 +902,7 @@ if (isset($_POST['submit'])) {
     <table class="table">
       <td class="text-center" style="width: 40%;"></td>
         <td class="text-center" style="width: 5%;">
-            <button type="button" onclick="window.location.href='¤-omit_change?id=<?php echo $doc_id ?>'"class="btn btn-warning" data-toggle="modal" ><span class="glyphicon-btn-xl glyphicon-pencil"></span> Errores y Correciones</button>
+            <button type="button" onclick="window.location.href='¤-omit_change_2?select=1&id=<?php echo $doc_id ?>'"class="btn btn-warning" data-toggle="modal" ><span class="glyphicon-btn-xl glyphicon-pencil"></span> Errores y Correciones</button>
         </td>
       <!-- <td class="text-center" style="width: 5%;">
         <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#Modalbutton"><span class="glyphicon-btn-xl glyphicon-pencil"></span> Errores y Correciones</button>

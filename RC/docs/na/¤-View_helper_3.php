@@ -186,8 +186,8 @@
             CIVIL</strong></span></p>
 <p style="text-align: center;"><strong><span style="font-size: 12px;">MARGINAL DE ACLARACIÓN</span></strong></p>
 <p style="text-align: left;"><span style="font-size: 14px;">Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
-        Director General del Registro Civil en el Estado, en el Exp. No. 4735/2025, de fecha <?php echo $fecha_hoy ?>,
-        referente al jucio Administrativo de ACLARACION, promovido por <?php echo $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] ?> en
+        Director General del Registro Civil en el Estado, en el Exp. No. <?php echo $doc_info[0]["no_exp"]?>, de fecha <?php echo $fecha_hoy ?>,
+        referente al jucio Administrativo de ACLARACION, promovido por <?php echo $comp_answer ?> en
         cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de <?php echo $actos[$doc_info[0]['acto']] ?> a nombre de <?php echo $doc_info[0]['municipio'] ?> inscrita bajo
         el No. <?php echo $doc_info[0]['acta'] ?> de fecha de <?php echo $dateArray ?>; levanta por el C. Oficial <?php echo $doc_info[0]['oficialia'] ?> 
         del Registro Civil de <?php echo $doc_info[0]['municipio'] ?>, N.L. a fin de que se asiente como sigue:&nbsp;</span></p>
@@ -222,8 +222,8 @@
   <p style="text-align: left;"><br></p>
   <hr>
 <p style="text-align: left;"><span style="font-size: 14px;">Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
-        Director General del Registro Civil en el Estado, en el Exp. No. 4735/2025, de fecha <?php echo $fecha_hoy ?>,
-        referente al jucio Administrativo de ACLARACION, promovido por <?php echo $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]]  ?> en
+        Director General del Registro Civil en el Estado, en el Exp. No. <?php echo $doc_info[0]["no_exp"]?>, de fecha <?php echo $fecha_hoy ?>,
+        referente al jucio Administrativo de ACLARACION, promovido por <?php echo $comp_answer ?> en
         cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de <?php echo $actos[$doc_info[0]['acto']] ?> a nombre de <?php echo $doc_info[0]['municipio'] ?> inscrita bajo
         el No. <?php echo $doc_info[0]['acta'] ?> de fecha de <?php echo $dateArray ?>; levanta por el C. Oficial <?php echo $doc_info[0]['oficialia'] ?> 
         del Registro Civil de <?php echo $doc_info[0]['municipio'] ?>, N.L. a fin de que se asiente como sigue:&nbsp;</span></p>

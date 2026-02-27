@@ -183,10 +183,12 @@
   <p style="text-align: center;"><strong>ESTADO DE NUEVO LEÓN</strong></p>
   <p style="text-align: center;"><strong><span style="font-size: 15px;">DIRECCIÓN GENERAL DEL REGISTRO CIVIL EN EL
         ESTADO</span></strong></p>
+  <p style="text-align: right;"><strong>EXPEDIENTE No. <?php echo $doc_info[0]["no_exp"]?></strong></p>
   <p style="text-align: right;"><br></p>
   <p style="text-align: right;"><span style="font-size: 19px;">Monterrey, N. L., a <?php echo $fecha_hoy ?></span></p>
-  <p style="text-align: left;"><br></p>
-  Con el anteriro escrito y certificación del acta de registro civil que acompaña se tiene a <?php echo $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] ?>
+  
+  <p style="text-align: left;"><br></p><u>
+  Con el anteriro escrito y certificación del acta de registro civil que acompaña se tiene a <?php echo $comp_answer ?></u>
   <hr><br>
   <hr><br>
   <hr><br>

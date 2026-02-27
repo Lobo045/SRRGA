@@ -26,18 +26,54 @@ $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)"]
 
 $output_types = $doc_info[0]['pruebas'];
 
-if($idlog === "2"){
+  $doc_comp = ¤_view_total_comp($doc_id);
+  if( $doc_comp[0]['nom_prom2'] === NULL ||  $doc_comp[0]['nom_prom2'] === '' ||  $doc_comp[0]['nom_prom2'] === '0'){
+    $is_moreThanOne = FALSE;
+      $comp_name1 = "{$doc_comp[0]['nom_prom1']} {$doc_comp[0]['ap_pat_prom1']} {$doc_comp[0]['ap_mat_prom1']}";
+      $comp_final_name = $comp_name1;
+      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' años de edad de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y con el domicilio en '.$doc_comp[0]["domi_prom1"].' con el debido respeto comparezco y expongo:</span></p>';
+  }else{
+    $is_moreThanOne = TRUE;
+      $comp_name1 = "{$doc_comp[0]['nom_prom1']} {$doc_comp[0]['ap_pat_prom1']} {$doc_comp[0]['ap_mat_prom1']}";
+      $comp_name2 = "{$doc_comp[0]['nom_prom2']} {$doc_comp[0]['ap_pat_prom2']} {$doc_comp[0]['ap_mat_prom2']}";
+      $comp_final_name = $comp_name1.' y '.$comp_name2;
+      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' y '.$doc_comp[0]['edad_prom2'].' años de edad respectivamente de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' y '.$doc_comp[0]['nacio_prom2'].' 
+                          respectivamente de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' y '.$all_estado_civil[$doc_comp[0]['ecvil_prom2']].' respectivamente de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y '.$all_ocupacion[$doc_comp[0]['prof_prom2']].' respectivamente y con el domicilio en '.$doc_comp[0]["domi_prom1"].' y '.$doc_comp[0]["domi_prom2"].' 
+                          respectivamente con el debido respeto comparezco y expongo:</span></p>';
+  }
+    if($idlog === "1"){
+      $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+    }
+    else if($idlog === "2"){
+      $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }
+    else if($idlog === "3"){
+      $comp_answer = $comp_final_name.' por poder de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }
+    else if($idlog === "4"){
+      $comp_answer = $comp_final_name.' conyuge supersite de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }
+    else if($idlog === "5"){
+      $comp_answer = $comp_final_name.' como presunto(s) heredero(s) de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }
+    else if($idlog === "6"){
+      $comp_answer = $comp_final_name.' En reprecentación de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }else if($idlog === "7"){
+      $comp_answer = $comp_final_name.' como albacea de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+    }
+if($is_moreThanOne){ 
   $id_decry = $doc_info[0]['id_binnacle_rc'];
   $docs_view    = find_by_id('s_binnacle_rc',$id_decry);
-  $name_prot = remove_junk(decri_d_form($docs_view['nom_reg']).' '.decri_d_form($docs_view['apepat_reg']).' '.decri_d_form($docs_view['apemat_reg'])).' '. $all_dep[$doc_info[0]["prom"]];
 
-  $signature = '<p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+  $signature = '<p style="text-align: right;"><br></p>
+        <p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
               &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
             <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                   &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Firma</strong> </span></p>
+        <p style="text-align: right;"><br></p>
             <p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
               &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
             <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
@@ -46,9 +82,8 @@ if($idlog === "2"){
                   &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Firma</strong> </span></p>';
 }else{
-    $name_prot = $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]];
-
-    $signature = '<p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+    $signature = '<p style="text-align: right;"><br></p>
+              <p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                 &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
               <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
                     &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
@@ -60,7 +95,6 @@ if($idlog === "2"){
 $Day            = date('d');
 $Month          = (int)date('m');
 $Year           = date('Y');
-
 $montday = $meses[$Month];
 
 
@@ -189,19 +223,16 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
       </head>
           <body>
 
-      <div style="padding: 0 1rem 0 3rem">
+      <div style="padding: 1rem 1rem 0 4rem">
           <p style="text-align: center;"><strong><span style="font-size: 13px;">DIRECCIÓN GENERAL DEL REGISTRO CIVIL EN EL
                 ESTADO</span></strong></p>
           <p style="text-align: left;"><strong><span style="font-size: 13px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
                 ESTADO.</span></strong></p>
           <div style="font-size: 11px;">
-            <br>'.$name_prot.'<hr>
+            <br><u>'.$comp_answer.'</u><hr>
             <br><hr>
             <br><hr>
-          </div>
-          <p style="text-align: left;"><span style="font-size: 13px;">de '. $doc_info[0]["edad"] .' años de edad de Nacionalidad MEXICANA,
-              de Estado Civil '.$all_estado_civil[$doc_info[0]["e_civil"]] .' de profesión u oficio  &nbsp;'.$all_estado_civil[$doc_info[0]["ocupa"]] .'</span></p>
-          <p style="text-align: left;"><span style="font-size: 13px;">y con el domicilio en '.$doc_info[0]["domicilio_prom1"].', con el debido respeto comparezco y expongo:</span></p>
+          </div>'.$comp_redaccion.'
           <p style="text-align: left;"><span style="font-size: 13px;"> &nbsp; &nbsp; &nbsp; Con el presente escrito y copia certificada del Acta
               del Registro Civil que acompaño, solicito se tramite el Procedimiento de Aclaración a que &nbsp;se
               contrae el segundo párrafo del Artículo 137 del Código civil vigente en el Estado, respecto del
@@ -211,7 +242,7 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
 
 
           <div style="font-size: 11.5px; margin-left: 5%; margin-right: 5%; ">
-            <p style="text-align: center;"><span >H E C H O S:'.$total_lines.'</span></p>
+            <p style="text-align: center;"><span > H E C H O S: </span></p>
             <p style="text-align: left;  "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
                   '.$doc_info[0]['oficialia'].', del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEON, en la cual aparecen siguientes errores
                 involuntarios:</span></p>
@@ -310,18 +341,15 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
       </head>
           <body>
 
-      <div style="padding: 0 1rem 0 3rem">
+      <div style="padding: 1rem 1rem 0 4rem">
           <p style="text-align: center;"><strong><span style="font-size: 13px;">DIRECCIÓN GENERAL DEL REGISTRO CIVIL EN EL
                 ESTADO</span></strong></p>
           <p style="text-align: left;"><strong><span style="font-size: 13px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
                 ESTADO.</span></strong></p>
           <div style="font-size: 11px;">
-            <br>'.$name_prot.'<hr>
+            <br><u>'.$comp_answer.'</u><hr>
             <br><hr>
-          </div>
-          <p style="text-align: left;"><span style="font-size: 13px;">de '. $doc_info[0]["edad"] .' años de edad de Nacionalidad MEXICANA,
-              de Estado Civil '.$all_estado_civil[$doc_info[0]["e_civil"]] .' de profesión u oficio  &nbsp;'.$all_estado_civil[$doc_info[0]["ocupa"]] .'</span></p>
-          <p style="text-align: left;"><span style="font-size: 13px;">y con el domicilio en '.$doc_info[0]["domicilio_prom1"].', con el debido respeto comparezco y expongo:</span></p>
+          </div>'.$comp_redaccion.'
           <p style="text-align: left;"><span style="font-size: 13px;"> &nbsp; &nbsp; &nbsp; Con el presente escrito y copia certificada del Acta
               del Registro Civil que acompaño, solicito se tramite el Procedimiento de Aclaración a que &nbsp;se
               contrae el segundo párrafo del Artículo 137 del Código civil vigente en el Estado, respecto del
@@ -430,16 +458,17 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
       </head>
           <body>
 
-      <div style="padding: 0 8% 0 8%">
+      <div style="padding: 1rem 8% 0 8%">
         <p style="text-align: center;"><strong><span style="font-size: 15px;">E S T A D O S &nbsp;U N I D O S &nbsp;M E X I C A
               N O S</span></strong></p>
         <p style="text-align: center;"><span style="font-size: 13px;"><strong>ESTADO DE NUEVO LEÓN</strong></span></p>
         <p style="text-align: center;"><span style="font-size: 13px;"><strong>DIRECCIÓN GENERAL DEL REGISTRO CIVIL</span></strong></span></p>
+        <p style="text-align: right; font-size: 11px"><strong>EXPEDIENTE No. '.$doc_info[0]["no_exp"].'</strong></p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><span style="font-size: 13px;">Monterrey, N. L., a '.$fecha_hoy.'</span></p>
         <div style="font-size: 11px">
         <br>
-        <u>Con el anteriro escrito y certificación del acta de registro civil que acompaña se tiene a '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .'</u>
+        <u>Con el anteriror escrito y certificación del acta de registro civil que acompaña se tiene a '. $comp_answer .'</u>
         <hr><br>
         <hr><br>
         <hr>
@@ -597,7 +626,7 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
           </div>
           <hr>
         <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
-                Director General del Registro Civil en el Estado, en el Exp. No. 4735/2025, de fecha de '.$fecha_hoy.',
+                Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
                 referente al jucio Administrativo de ACLARACION, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
                 el No. '.$doc_info[0]['acta'].', de fecha '.$fecha_hoy.'; levanta por el C. Oficial '.$dateArray.' del Registro Civil de Monterrey, N.L. a
@@ -701,7 +730,7 @@ $doc_name = $uc[0]['username'].$doc_info[0]['id'].$doc;
         <p style="text-align: right;"><br></p>
         <p style="text-align: left;"><br></p>
         <p style="text-align: right;"><br></p>
-        <p>tengase por recibido el escrito del C. '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' por sus Propios Derechso promoviendo Jucio Administrvio
+        <p>Tengase por recibido el escrito del C. '.$comp_answer.' por sus Propios Derechso promoviendo Jucio Administrvio
             de Aclaracion de Acta, Mismo que se admite en la via y forma legal propuesta. Fórmese expediente y
             regístrarse como corresponde el libro de gobierno</p>
         <p>Asimismo, en su oportunidad dictase la resolución correspondiente.</p>
