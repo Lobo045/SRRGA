@@ -11,11 +11,22 @@
   $doc_id = $_GET['id'];
   $doc_info = ¤_view_total_data($doc_id);
 
+  $nombre_doc = ["","SOLICITUD","RADICACIÓN","RESOLUCIÓN","MARGINALES"];
   $actos = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
   $all_dep = ["Seleccionar Dependencia","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
   $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
   $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)"];
   
+  $textarea_content = htmlspecialchars($doc_info[0]['wrong']);
+
+  $line_breaks_count = substr_count($textarea_content, "\n");
+
+
+  if (trim($textarea_content) === '') {
+      $total_lines = 0;
+  } else {
+      $total_lines = count(explode("\n", $textarea_content)); 
+  }
 
   $dateArray='';
   if($doc_info[0]['acto'] === '1'){
@@ -128,7 +139,7 @@
   <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
       <div class="panel-heading">
         <!-- <strong><span class="glyphicon glyphicon-link"></span><span>Visor de Documentos</span></strong> -->
-        <strong><span class="glyphicon glyphicon-link"></span><span>Visor de Documentos <?php print_r($comp_name2) ?></span></strong>
+        <strong><span class="glyphicon glyphicon-link" style="font-size: 24px"></span><span style="font-size: 24px"> <?php echo $nombre_doc[$select_type] ?></span></strong>
 
         <div class="pull-right">
         <a id="downloadBtn" data-toggle="modal" data-target="#loadingModal" class="btn btn-success"><span class="glyphicon-btn-xl glyphicon-download"></span>Descargar</a>
@@ -179,22 +190,18 @@
                     </td>
                 </tr>
             </table>
-
-
         <div class="pdfhtml-view-div">
-
         <?php
         if($select_type === '1'){
-          include ('docs\na\¤-View_helper.php');
+        include ('docs\na\¤-View_helper_total_1.php');
         }elseif($select_type === '2'){
-          include ('docs\na\¤-View_helper_2.php');
+          include ('docs\na\¤-View_helper_total_2.php');
         }elseif($select_type === '3'){
-          include ('docs\na\¤-View_helper_3.php');
+          include ('docs\na\¤-View_helper_total_3.php');
         }elseif($select_type === '4'){
-          include ('docs\na\¤-View_helper_4.php');
-        }elseif($select_type === '5'){
-          include ('docs\na\¤-View_helper_5.php');
-        }
+          include ('docs\na\¤-View_helper_total_4.php');
+        }   
+        echo $doc_total
         ?>
         </div>
 
@@ -223,19 +230,11 @@
 </div>
 <script>
     document.getElementById("downloadBtn").addEventListener("click", function() {
-        // Show the modal
-        document.getElementById("loadingModal").style.display = "flex";
-
         // Embed PHP variable into JS correctly
         var selectType = "<?php echo $select_type; ?>";
         var doc_id = "<?php echo $doc_id; ?>";
 
         window.location.href = "¤-generate_helper.php?selectType=" + selectType + "&id=" + doc_id;
-
-        // Hide modal after a few seconds (optional fallback)
-        setTimeout(() => {
-            $('#loadingModal').modal('hide');
-        }, 10000); // hides after 10s if download dialog appears
     });
 
 </script>

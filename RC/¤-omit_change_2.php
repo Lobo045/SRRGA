@@ -158,19 +158,12 @@ Ejecutar
 --------------------------*/
 
 if ($db->query($sql)) {
-
-    echo "<script>console.log('UPDATE OK');</script>";
-
     $session->msg('s', 'Se agregó el concepto');
-            redirect('¤-add_judge?select=5&id='.$doc_id, false);
+            redirect('¤-omit_change_2?select='.$select_type.'&id='.$doc_id, false);
 
 } else {
-
-    echo "<script>console.log('ERROR MYSQL');</script>";
-    echo "<script>console.log(" . json_encode($db->error) . ");</script>";
-
     $session->msg('d', 'Lo siento, el registro falló.');
-            redirect('¤-add_judge?select=5&id='.$doc_id, false);
+            redirect('¤-omit_change_2?select='.$select_type.'&id='.$doc_id, false);
 }
 }
 

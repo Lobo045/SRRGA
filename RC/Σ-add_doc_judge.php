@@ -389,7 +389,7 @@ foreach ($data_acto as $dact):?>
 
       $log = log_Σ($id_decry,'1',encri_d_form('Se agrega la peticion.'),$data_03,$usid,$depto,$date,'1',$select_decry,encri_d_form($rec_add));
       $session->msg('s',"Agregado exitosamente.");
-      redirect( '¤-main_menu', false);
+      redirect( '¤-add_judge?select=1&id='.$id_jud, false);
     } else {
       $session->msg('d',' Lo siento, registro falló.');
       //$session->msg('d',' Lo siento, registro falló. '.join($docs->errors).' ');
