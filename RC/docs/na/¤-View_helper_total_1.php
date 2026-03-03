@@ -253,7 +253,7 @@ $doc_total =
       reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) p&uacute;blico(s) que
       exhibió y se dicte la resolución que corresponda.</p>
     <p style='text-align: center; font-size: 19px;'><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
-    <p style='text-align: center; font-size: 19px;'>Monterrey, N.L. a ".$fecha_hoy."</p>
+    <p style='text-align: center; font-size: 19px;'>Monterrey, N.L. a ".$doc_fecha_hoy."</p>
     <p style='text-align: center; font-size: 19px;'>__________________________________       
          __________________________________</p>
         <p style='text-align: center;'><span style='font-size: 11px;'><strong>Nombre     

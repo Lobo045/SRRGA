@@ -199,7 +199,7 @@ $doc_total =
     <p>DIRECCIÓN GENERAL DEL REGISTRO CIVIL</p>
     <p style='text-align: right;'><strong>EXPEDIENTE No. ".$doc_info[0]['no_exp']."</strong></p>
     <p style='text-align: right;'><br></p>
-    <p style='text-align: right;'>Monterrey, N.L., a ".$fecha_hoy ."</p>
+    <p style='text-align: right;'>Monterrey, N.L., a ".$doc_fecha_hoy ."</p>
     <p style='text-align: right;'><br></p>
     <p style='text-align: right;'><br></p>
     <p style='text-align: right;'><br></p>
@@ -293,7 +293,7 @@ $doc_total =
         <p>DIRECCIÓN GENERAL DEL REGISTRO CIVIL</p>
         <p style="text-align: right;"><strong>EXPEDIENTE No. '.$doc_info[0]["no_exp"].'</strong></p>
         <p style="text-align: right;"><br></p>
-        <p style="text-align: right;">'.$fecha_hoy.'</p>
+        <p style="text-align: right;">'.$doc_fecha_hoy.'</p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>

@@ -100,6 +100,17 @@ $montday = $meses[$Month];
 
 $fecha_hoy = $Day.' de '.$montday.' de '.$Year;
 
+$temp_fecha = substr($doc_info[0]['last_move'],0,10);
+$fechaArray = explode("-", $temp_fecha);
+
+$doc_year = $fechaArray[0];
+$doc_month = (int)$fechaArray[1];
+$doc_day = $fechaArray[2];
+
+$doc_montday = $meses[$doc_month];
+
+$doc_fecha_hoy = $doc_day.' de '.$doc_montday.' de '.$doc_year;
+
 $dateArray='';
 if($doc_info[0]['acto'] === '1'){
   $date = $doc_info[0]['fech_reg'];

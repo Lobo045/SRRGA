@@ -369,7 +369,7 @@ $doc_total =
           ESTADO</span></strong></p>
     <p style='text-align: right;'><strong>EXPEDIENTE No. ".$doc_info[0]['no_exp']."</strong></p>
     <p style='text-align: right;'><br></p>
-    <p style='text-align: right;'><span style='font-size: 19px;'>Monterrey, N. L., a ".$fecha_hoy ."</span></p>
+    <p style='text-align: right;'><span style='font-size: 19px;'>Monterrey, N. L., a ".$doc_fecha_hoy ."</span></p>
     
     <p style='text-align: left;'><br></p>
     <span class='under' >Con el anteriro escrito y certificación del acta de Registro Civil que acompaña se tiene a ".$comp_answer ."</span>
@@ -492,7 +492,7 @@ $doc_total =
         <p style="text-align: center;"><span style="font-size: '.$font.';"><strong>DIRECCIÓN GENERAL DEL Registro Civil</span></strong></span></p>
         <p style="text-align: right; font-size: 11px"><strong>EXPEDIENTE No. '.$doc_info[0]["no_exp"].'</strong></p>
         <p style="text-align: right;"><br></p>
-        <p style="text-align: right;"><span style="font-size: '.$font.';">Monterrey, N. L., a '.$fecha_hoy.'</span></p>
+        <p style="text-align: right;"><span style="font-size: '.$font.';">Monterrey, N. L., a '.$doc_fecha_hoy.'</span></p>
         <div style="font-size: 11px">
         <br>
         <span class="under"> Con el anteriror escrito y certificación del acta de Registro Civil que acompaña se tiene a '. $comp_answer .'</span>

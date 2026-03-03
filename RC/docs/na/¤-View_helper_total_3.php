@@ -332,7 +332,7 @@ $doc_total =
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
                 referente al jucio Administrativo de ACLARACION, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
-                el No. '.$doc_info[0]['acta'].', de fecha '.$fecha_hoy.'; levanta por el C. Oficial '.$dateArray.' del Registro Civil de Monterrey, N.L. a
+                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
                 <br>
         <table style="width: 100%; font-size: 8px;">
@@ -363,7 +363,7 @@ $doc_total =
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
                 referente al jucio Administrativo de ACLARACION, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
-                el No. '.$doc_info[0]['acta'].', de fecha '.$fecha_hoy.'; levanta por el C. Oficial '.$dateArray.' del Registro Civil de Monterrey, N.L. a
+                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
                 <br>
         <table style="width: 100%; font-size: 8px;">
