@@ -73,8 +73,21 @@ function get_newst_binnacle_rc(){
   $sql   =" SELECT id FROM s_binnacle_rc ORDER BY id DESC LIMIT 1;";
   return find_by_sql($sql);
 
-}function get_newst_judge_rc(){
+}
+function get_newst_judge_rc(){
   global $db;
   $sql   =" SELECT id FROM rc_jucio ORDER BY id DESC LIMIT 1;";
+  return find_by_sql($sql);
+}
+
+function ¤_correcion_by_ids($doc_id, $s_type){
+  global $db;
+  $sql   =" SELECT id_juico, s_type, colum,tipo, quedo, error, decir, correcion  FROM rc_jucio_corr WHERE id_juico = {$doc_id} AND s_type = {$s_type};";
+  return find_by_sql($sql);
+}
+
+function ¤_get_correcion($doc_id){
+  global $db;
+  $sql   =" SELECT id, id_juico, s_type, colum,tipo, quedo, error, decir, correcion  FROM rc_jucio_corr WHERE id_juico = {$doc_id}";
   return find_by_sql($sql);
 }

@@ -128,6 +128,7 @@ foreach ($data_acto as $dact):?>
 
             include_once("endpointConcection/nacimentoMapper.php");
             $data_acto = '1';
+
             
               global $db;
               $sql = "INSERT INTO rc_jucio( 
@@ -135,13 +136,15 @@ foreach ($data_acto as $dact):?>
               acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
               ap_pat, ap_mat, nom, fech_reg, nacn, edad,
               ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
-              ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2) VALUES 
+              ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
+              director) VALUES 
               (
               0, $userid,
               $data_acto, '{$per_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
               '{$per_ap1}', '{$per_ap2}', '{$per_nom}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
               '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
-              '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio');";
+              '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
+              'LIC. ABELARDO GARCIA GONZALEZ');";
 
               if($db->query($sql)){
               } else {
@@ -196,13 +199,15 @@ foreach ($data_acto as $dact):?>
           acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis, 
           ap_pat, ap_mat, nom, fech_reg, nacn, edad,
           ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
-          ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2) VALUES 
+          ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
+          director) VALUES 
           (
           0, $userid,
           $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
           '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
           '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
-          '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio');";
+          '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
+          'LIC. ABELARDO GARCIA GONZALEZ');";
 
 
             if($db->query($sql)){
@@ -256,13 +261,15 @@ foreach ($data_acto as $dact):?>
             acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
             ap_pat, ap_mat, nom, fech_reg, nacn, edad,
             ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
-            ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2) VALUES 
+            ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
+            director) VALUES 
             (
             0, $userid,
             $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
             '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
             '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
-            '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio');";
+            '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
+            'LIC. ABELARDO GARCIA GONZALEZ');";
             if($db->query($sql)){
             } else {
               $session->msg('d','Lo siento, Registro falló.');
@@ -303,13 +310,15 @@ foreach ($data_acto as $dact):?>
             acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
             ap_pat, ap_mat, nom, fech_reg, nacn, edad,
             ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
-            ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2) VALUES 
+            ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2
+            director) VALUES 
             (
             0, $userid,
             $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
             '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
             '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
-            '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio');";
+            '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
+            'LIC. ABELARDO GARCIA GONZALEZ');";
 
               global $db;
               $sql = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, nom_prom1, ap_mat_prom1 ,edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, nom_prom2, ap_mat_prom2 ,edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 

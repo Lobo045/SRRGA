@@ -221,7 +221,7 @@ $doc_total =
       ".$comp_redaccion."
     <p style='text-align: left;'><span style='font-size: 19px;'>Con el presente escrito y copia certificada del Acta
         del Registro Civil que acompa&ntilde;o, solicito se tramite el Procedimiento de Aclaración a que se
-        contrae el segundo p&aacute;rrafo del Art&iacute;culo 137 del Código civil vigente en el Estado, respecto del
+        contrae el segundo p&aacute;rrafo del Art&iacute;culo 137 del Código Civil vigente en el Estado, respecto del
         Acta(s) del Estado Civil.</span></p>
     <p style='text-align: left; margin-left: 20px;'><span style='font-size: 19px;'>Apoyan mi solicitud de los siguientes
         hechos:</span></p>
@@ -232,13 +232,13 @@ $doc_total =
         involuntarios:</span></p>
     <p style='text-align: left; margin-left: 10%;'><br></p>
     <div class='text_area' style='margin-right:15%; margin-left:10%'>
-      <div style='font-size:19px; white-space:pre-wrap; '>".($doc_info[0]['wrong'])."</div>
+      <div style='font-size:19px; white-space:pre-wrap; '>".($wrong)."</div>
     </div>
     <p><br></p>
     <p><br></p>
     <div style='margin-left: 10%; margin-right: 10%;'><span style='font-size: 19px;'>II. En el acta de referencia la información correcta debe de ser:</span></div>
     <div class='text_area' style='margin-right:15%; margin-left:10%'>
-      <div style='font-size:19px; white-space:pre-wrap; '>".($doc_info[0]['correction'])."</div>
+      <div style='font-size:19px; white-space:pre-wrap; '>".($correcion)."</div>
     </div>
     <p style='text-align: center; font-size: 19px;'>D E R E C H O S:</p>
     <p style='text-align: center; margin-left: 15%; margin-right: 15%; font-size: 19px;'>Se adjunta(n) a la solicitud los siguentes
@@ -250,7 +250,7 @@ $doc_total =
     <p style='text-align: left;'><br></p>
     <p style='text-align: left;'><br></p>
     <p style='text-align: left; font-size: 19px;'>  Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
-      reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) p&uacute;blico(s) que
+      reglamento respectivo, soilcito se tenga recibida mi promoción con el documento(s) p&uacute;blico(s) que
       exhibió y se dicte la resolución que corresponda.</p>
     <p style='text-align: center; font-size: 19px;'><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
     <p style='text-align: center; font-size: 19px;'>Monterrey, N.L. a ".$doc_fecha_hoy."</p>
@@ -355,7 +355,7 @@ $doc_total =
           </div>'.$comp_redaccion.'
           <p style="text-align: left;"><span style="font-size: 13px;">    Con el presente escrito y copia certificada del Acta
               del Registro Civil que acompaño, solicito se tramite el Procedimiento de Aclaración a que se
-              contrae el segundo párrafo del Artículo 137 del Código civil vigente en el Estado, respecto del
+              contrae el segundo párrafo del Artículo 137 del Código Civil vigente en el Estado, respecto del
               Acta(s) del Estado Civil.</span></p>
           <p style="text-align: left; margin-left: 5%; "><span style="font-size: 13px;">Apoyan mi solicitud de los siguientes
               hechos:</span></p>
@@ -369,14 +369,14 @@ $doc_total =
             <p style="text-align: left; ">
             <div style="text-align: left; ">
               <div class="text_area">
-              <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.($doc_info[0]['wrong']).'</div>
+              <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.$wrong.'</div>
               </div>
             </div>
             <p><br></p>
             <div style=" "><span>II. En el acta de referencia la información correcta debe de ser:</span></div>
             <div style="text-align: left;  ">
               <div class="text_area">
-              <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.($doc_info[0]['correction']).'</div>
+              <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.$correcion.'</div>
               </div>
             </div>
           </div>
@@ -389,7 +389,7 @@ $doc_total =
 
           <div class="footer">
           <p style="text-align: left; font-size: 13px; margin-left: 5%; margin-right: 5%;">      Con fundamento en el precepto legal invocado y en las disposiciones conducentes del
-            reglamento respectivo, solcito se tenga recibida mi promoción con el documento(s) público(s) que
+            reglamento respectivo, soilcito se tenga recibida mi promoción con el documento(s) público(s) que
             exhibió y se dicte la resolución que corresponda.</p>
           <p style="text-align: center; font-size: 13px;"><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
           <p style="text-align: center; font-size: 13px;">Monterrey, N.L. a '.$fecha_hoy.'</p>'.$signature.'

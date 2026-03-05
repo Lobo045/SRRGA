@@ -28,39 +28,15 @@ $output_types = $doc_info[0]['pruebas'];
 
   $doc_comp = ¤_view_total_comp($doc_id);
   if( $doc_comp[0]['nom_prom2'] === NULL ||  $doc_comp[0]['nom_prom2'] === '' ||  $doc_comp[0]['nom_prom2'] === '0'){
-    $is_moreThanOne = FALSE;
-      $comp_name1 = "{$doc_comp[0]['nom_prom1']} {$doc_comp[0]['ap_pat_prom1']} {$doc_comp[0]['ap_mat_prom1']}";
-      $comp_final_name = $comp_name1;
-      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' años de edad de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y con el domicilio en '.$doc_comp[0]["domi_prom1"].' con el debido respeto comparezco y expongo:</span></p>';
+    $is_moreThanOne = FALSE;  
+      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13;">de '.$doc_comp[0]['edad_prom1'].' años de edad de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y con el domicilio en '.$doc_comp[0]["domi_prom1"].' con el debido respeto comparezco y expongo:</span></p>';
   }else{
     $is_moreThanOne = TRUE;
-      $comp_name1 = "{$doc_comp[0]['nom_prom1']} {$doc_comp[0]['ap_pat_prom1']} {$doc_comp[0]['ap_mat_prom1']}";
-      $comp_name2 = "{$doc_comp[0]['nom_prom2']} {$doc_comp[0]['ap_pat_prom2']} {$doc_comp[0]['ap_mat_prom2']}";
-      $comp_final_name = $comp_name1.' y '.$comp_name2;
       $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' y '.$doc_comp[0]['edad_prom2'].' años de edad respectivamente de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' y '.$doc_comp[0]['nacio_prom2'].' 
                           respectivamente de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' y '.$all_estado_civil[$doc_comp[0]['ecvil_prom2']].' respectivamente de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y '.$all_ocupacion[$doc_comp[0]['prof_prom2']].' respectivamente y con el domicilio en '.$doc_comp[0]["domi_prom1"].' y '.$doc_comp[0]["domi_prom2"].' 
                           respectivamente con el debido respeto comparezco y expongo:</span></p>';
   }
-    if($idlog === "1"){
-      $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
-    }
-    else if($idlog === "2"){
-      $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }
-    else if($idlog === "3"){
-      $comp_answer = $comp_final_name.' por poder de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }
-    else if($idlog === "4"){
-      $comp_answer = $comp_final_name.' conyuge supersite de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }
-    else if($idlog === "5"){
-      $comp_answer = $comp_final_name.' como presunto(s) heredero(s) de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }
-    else if($idlog === "6"){
-      $comp_answer = $comp_final_name.' En reprecentación de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }else if($idlog === "7"){
-      $comp_answer = $comp_final_name.' como albacea de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
-    }
+  $comp_answer = $doc_info[0]['promueve'];
 if($is_moreThanOne){ 
   $id_decry = $doc_info[0]['id_binnacle_rc'];
   $docs_view    = find_by_id('s_binnacle_rc',$id_decry);
@@ -124,27 +100,6 @@ if($doc_info[0]['acto'] === '1'){
   $dateArray = $fechaArray[2].' de '. $meses[(int)$fechaArray[1]].' del '. $fechaArray[0];
 }
 
-//Codigo de "debe decir"
-$decir = explode("\n", $doc_info[0]['debe_decir']);
-
-$debe = explode("\n", $doc_info[0]['wrong']);
-
-$count = substr_count($doc_info[0]['wrong'], "\n");
-
-$debe_decir = $doc_info[0]['wrong'];
-
-for ($i=0; $i < $count; $i++) { 
-  $search = "\n";
-  $replace = " el cual debe decir '{$decir[$i]}'. ";
-
-  $debe_decir = preg_replace('/' . preg_quote($search, '/') . '/', $replace, $debe_decir, 1);
-}
-  $search = ";";
-  $replace = " el cual debe decir '{$decir[$i]}'";
-
-  $debe_decir = preg_replace('/' . preg_quote($search, '/') . '/', $replace, $debe_decir, 1);
-
-
 
 //User id reg
 $uc = ¤_lookup_user_by_id($doc_info[0]['id_user_reg']);
@@ -161,6 +116,30 @@ if (trim($textarea_content) === '') {
     $total_lines = count(explode("\n", $textarea_content)); 
 }
 
+//Codigo de "debe decir"
+$doc_correciones = ¤_get_correcion($doc_id);
+$lenght = count($doc_correciones);
+$total_lines = $lenght;
+for ($i = 0; $i < $lenght; $i++){
+    $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'];
+    $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
+    $correcion .= $doc_correciones[$i]['tipo']." debe decir ".$doc_correciones[$i]['correcion'];
+    $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+    $debe_decir .= $doc_correciones[$i]['correcion'];
+
+    if($i === $lenght-1){
+    }else{
+        $wrong .= "\n";
+        $correcion .= "\n";
+        $debe_decir .= "\n";
+    }
+};
+
+$count = $lenght;
+
+$decir = explode("\n", $debe_decir);
+
+$debe = explode("\n", $wrong);
 
 $palabras = '';
 foreach ($debe as $palabra){
@@ -168,7 +147,7 @@ foreach ($debe as $palabra){
 };
 
 $palabras_1 = '';
-foreach ($decir as $palabra){
+foreach ($wrong as $palabra){
  $palabras_1 .= "<li>{$palabra}</li>";
 };
 

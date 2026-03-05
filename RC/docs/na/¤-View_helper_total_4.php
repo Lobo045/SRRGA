@@ -216,7 +216,7 @@ $doc_total =
     <p><br></p>
     <p><br></p>
     <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y forma el
-        C. LIC. ABELARDO GARCIA GONZALEZ, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
+        ".$doc_info[0]['director'].", DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
     <p><br></p>
     <p style='text-align: right;'><br></p>
     <p style='text-align: right;'><br></p>
@@ -310,7 +310,7 @@ $doc_total =
         <p><br></p>
         <p><br></p>
         <p>Así y con fundamento en el artículo 137 del Código Civil en vigot, lo acordó y forma el
-            C. LIC. ABELARDO GARCIA GONZALEZ, DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
+            '.$doc_info[0]['director'].', DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
         <p><br></p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>

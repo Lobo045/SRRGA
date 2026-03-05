@@ -11,6 +11,8 @@ defined('SITE_ROOT'); ?>
   $muncipios = mostrar_municipios();
     // $actos = ["NACIMIENTO","MATRIMONIO","DIVORCIO","DEFUNCION","RECONOCIMIENTO"];
     $actos = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
+    $TituloS = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
+
 
 
   $all_brigada = find_all('places');
@@ -39,10 +41,26 @@ $line_breaks_count = substr_count($textarea_content, "\n");
 if (trim($textarea_content) === '') {
     $total_lines = 0;
 } else {
-    // This gives the total number of lines, assuming a final newline might be present or absent
-    $total_lines = count(explode("\n", $textarea_content)); 
+        $total_lines = count(explode("\n", $textarea_content)); 
 }
 
+$doc_correciones = ¤_get_correcion($doc_id);
+$lenght = count($doc_correciones);
+$total_lines = $lenght;
+for ($i = 0; $i < $lenght; $i++){
+    $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'];
+    $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
+    $correcion .= $doc_correciones[$i]['tipo']." debe decir ".$doc_correciones[$i]['correcion'];
+    $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+    $debe_decir .= $doc_correciones[$i]['correcion'];
+
+    if($i === $lenght-1){
+    }else{
+        $wrong .= "\n";
+        $correcion .= "\n";
+        $debe_decir .= "\n";
+    }
+};
 ?>
 
 <?php
@@ -104,8 +122,44 @@ if (isset($_POST['submit'])) {
 
             if($db->query($sql)){
 
-            $session->msg('s', 'Se agrego el concepto');
-                redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
+                if( $nom_2 === NULL ||  $nom_2 === '' ||  $nom_2 === '0'){
+                    $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+                    $comp_final_name = $comp_name1;
+                }else{
+                    $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+                    $comp_name2 = "{$nom_2} {$ap1_2} {$ap2_2}";
+                    $comp_final_name = $comp_name1.' y '.$comp_name2;
+                }
+                if($idlog === "1"){
+                $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+                }
+                else if($idlog === "2"){
+                $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "3"){
+                $comp_answer = $comp_final_name.' por poder de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "4"){
+                $comp_answer = $comp_final_name.' conyuge supersite de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "5"){
+                $comp_answer = $comp_final_name.' como presunto(s) heredero(s) de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "6"){
+                $comp_answer = $comp_final_name.' En reprecentación de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }else if($idlog === "7"){
+                $comp_answer = $comp_final_name.' como albacea de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                    echo "<script>console.log('idlog:".$idlog."')</script>";
+                    echo "<script>console.log('comp_answer:".$comp_answer."')</script>";
+                    echo "<script>console.log('comp_final_name:".$comp_final_name."')</script>";
+
+                global $db;
+                $sql1 = "UPDATE rc_jucio SET promueve = '{$comp_answer}' WHERE id = $doc_id;";
+                $db->query($sql1);
+
+            // $session->msg('s', 'Se agrego el concepto');
+            //     redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
             } else {
             $session->msg('d','Lo siento, Registro falló.');
                 redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
@@ -114,28 +168,97 @@ if (isset($_POST['submit'])) {
     }
 
     if($select === "4"){
-        $error_data        = remove_junk($db->escape($_POST['error-1']));
-        global $db;
-            $sql = "UPDATE rc_jucio
-                    SET wrong = '{$error_data}'
-                    WHERE id = $doc_id;";
+        if(isset($_POST['submit']) && isset($_POST['tableData'])) {
 
-        if($db->query($sql)){
+            global $db;
 
-        $session->msg('s', 'Se agrego el concepto');
-            redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
-        } else {
-        $session->msg('d','Lo siento, Registro falló.');
+            $data = json_decode($_POST['tableData'], true);
+
+
+            foreach ($data as $row) {
+            // echo "<script>console.log('row:".$row."')</script>";
+
+                $id    = (int)$row['id'];
+                $tipo  = $db->escape($row['tipo']);
+                $quedo = $db->escape($row['quedo']);
+                $error = $db->escape($row['error']);
+
+                $sql = "UPDATE rc_jucio_corr 
+                        SET tipo = '{$tipo}',
+                            quedo = '{$quedo}',
+                            error = '{$error}'
+                        WHERE id = {$id};";
+
+                $db->query($sql);
+            }
+
+            $session->msg('s', 'Datos actualizados correctamente');
             redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
         }
     }
 
     if($select === "5"){
-        $correction_data        = remove_junk($db->escape($_POST['correction-1']));
+        if(isset($_POST['submit']) && isset($_POST['tableData'])) {
+
+            global $db;
+
+            $data = json_decode($_POST['tableData'], true);
+
+
+            foreach ($data as $row) {
+            // echo "<script>console.log('row:".$row."')</script>";
+
+                $id    = (int)$row['id'];
+                $tipo  = $db->escape($row['tipo']);
+                $decir = $db->escape($row['decir']);
+                $correcion = $db->escape($row['correcion']);
+
+                $sql = "UPDATE rc_jucio_corr 
+                        SET tipo = '{$tipo}',
+                            decir = '{$decir}',
+                            correcion = '{$correcion}'
+                        WHERE id = {$id}";
+
+                $db->query($sql);
+            }
+
+            $session->msg('s', 'Datos actualizados correctamente');
+            redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
+        }
+    }
+
+    if($select === "6"){
+        if(isset($_POST['submit']) && isset($_POST['tableData'])) {
+
+            global $db;
+
+            $data = json_decode($_POST['tableData'], true);
+
+
+            foreach ($data as $row) {
+            // echo "<script>console.log('row:".$row."')</script>";
+
+                $id    = (int)$row['id'];
+                $correcion = $db->escape($row['correcion']);
+
+                $sql = "UPDATE rc_jucio_corr 
+                        SET correcion = '{$correcion}'
+                        WHERE id = {$id}";
+
+                $db->query($sql);
+            }
+
+            $session->msg('s', 'Datos actualizados correctamente');
+            redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
+        }
+    }
+
+    if($select === "7"){
+        $error_data = remove_junk($db->escape($_POST['error-1']));
+        $correcion_data = remove_junk($db->escape($_POST['correcion-1']));
+
         global $db;
-            $sql = "UPDATE rc_jucio
-                    SET correction = '{$correction_data}'
-                    WHERE id = $doc_id;";
+            $sql = "UPDATE rc_jucio SET wrong = '{$error_data}', correction = '{$correcion_data}' WHERE id = $doc_id;";
 
         if($db->query($sql)){
 
@@ -146,13 +269,11 @@ if (isset($_POST['submit'])) {
             redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
         }
     }
-
-    if($select === "6"){
-        $debedecir_data        = remove_junk($db->escape($_POST['debedecir-1']));
+    if($select === "8"){
+        $promovente_data = remove_junk($db->escape($_POST['promovente-1']));
+        $director_data =  remove_junk($db->escape($_POST['data-director']));
         global $db;
-            $sql = "UPDATE rc_jucio
-                    SET debe_decir = '{$debedecir_data}'
-                    WHERE id = $doc_id;";
+            $sql = "UPDATE rc_jucio SET promueve = '{$promovente_data}', director = '{$director_data}' WHERE id = $doc_id;";
 
         if($db->query($sql)){
 
@@ -164,39 +285,9 @@ if (isset($_POST['submit'])) {
         }
     }
 }
-
 ?>
 
-<script>
-  function setMunicipios(){
-  const state = document.getElementById('state');
-  const select = document.getElementById('oficialias');
-  // console.log(state.value)
-  // municipio.disabled  = false 
-    select.innerHTML = "";
-
-  let listMun = <?php echo json_encode($all_brigada); ?>;
-
-  ofi = "ofi"
-  let filtered = listMun.filter(item => item.pla_mun_id === state.value);
-  console.log(filtered[0].place)
-
-  filtered.forEach(item => {
-    const option = document.createElement("option");
-    option.value = item.id;      
-    option.textContent = item.place;
-    select.appendChild(option);
-  });
-  }
-  function setMuni(){
-  const select = document.getElementById('oficialias');
-  // console.log(select.value)
-
-  }
-</script>
-
 <?php include_once('layouts/header.php'); ?>
-
 <div class="panel-body">
     <div class="row">
         <div class="col-md-12">
@@ -204,7 +295,6 @@ if (isset($_POST['submit'])) {
         </div>
     </div>
 </div>
-
 <div class="row">
     <div class="col-md-12">
         <div class="panel panel-default">
@@ -299,6 +389,16 @@ if (isset($_POST['submit'])) {
                                     d="M2 20V4h8l2 2h10v14zm10.2-6l-1.625 1.625l1.4 1.4L16 13l-4.025-4.025l-1.4 1.4L12.2 12H8v2z" />
                             </svg>
                             <span class="text">Resolución</span>
+                        </a>
+                    </td>
+                    <td class="text-left" style="width: 5%;">
+                        <a id="button3" href="¤-add_judge?select=8&id=<?php echo $doc_id ?>"
+                            class="btn btn-primary svg_helper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                                <path fill="currentColor"
+                                    d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h8.925l-2 2H5v14h14v-6.95l2-2V19q0 .825-.587 1.413T19 21zm4-6v-4.25l9.175-9.175q.3-.3.675-.45t.75-.15q.4 0 .763.15t.662.45L22.425 3q.275.3.425.663T23 4.4t-.137.738t-.438.662L13.25 15zM21.025 4.4l-1.4-1.4zM11 13h1.4l5.8-5.8l-.7-.7l-.725-.7L11 11.575zm6.5-6.5l-.725-.7zl.7.7z" />
+                            </svg>
+                            <span class="text">Extras</span>
                         </a>
                     </td>
                 </tr>
@@ -790,10 +890,49 @@ if (isset($_POST['submit'])) {
 
                       <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
 
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 1%;">  </th>
+                                    <th style="width: 15%;"> Tipo de Dato </th>
+                                    <th style="width: 20%;"> Quedo Inscrito </th>
+                                    <th style="width: 14%;"> Error </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php for ($i = 0; $i < count($doc_correciones); $i++): ?>
+                                    <tr>
+                                        <td class="text-center">
+                                            <a style="color:#e66465; font-size:10px;" href="¤-cancel_decir?id=<?php echo $doc_correciones[$i]['id'] ?>&doc_id=<?php echo $doc_id ?>&select=<?php echo $select ?>" class="btn btn-wrong btn-xs"title="Borrar" data-toggle="tooltip">
+                                                <span class="glyphicon-btn-s glyphicon-remove"></span>
+                                            </a>
+                                        </td>
+                                        <td contenteditable="true"
+                                            data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                            data-campo="tipo">
+                                            <?php echo $doc_correciones[$i]['tipo'] ?>
+                                        </td>
+
+                                        <td contenteditable="true"
+                                            data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                            data-campo="quedo">
+                                            <?php echo $doc_correciones[$i]['quedo'] ?>
+                                        </td>
+
+                                        <td contenteditable="true"
+                                            data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                            data-campo="error">
+                                            <?php echo $doc_correciones[$i]['error'] ?>
+                                        </td>
+                                    </tr>                            
+                                <?php endfor; ?>
+                            </tbody>
+                        </table>
+                    <input type="hidden" name="tableData" id="tableData">
+
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Errores:</b> <span id="counted">(Maximo 500 Caracteres):
-                                          Conteo</span></th>
+                                  <th class="control-label text-center"> <b>Errores:</b> <span id="counted">(Caracteres): Conteo</span></th>
                               </tr>
                           </table>
                           <Table class="table">
@@ -802,7 +941,7 @@ if (isset($_POST['submit'])) {
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       type="text" name="error-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="1500"
-                                      autocomplete="off" ><?php print_r($doc_info[0]['wrong']) ?></textarea>
+                                      autocomplete="off" ><?php echo $wrong ?></textarea>
                               </td>
                           </Table>
 
@@ -814,10 +953,49 @@ if (isset($_POST['submit'])) {
                   <div style="padding: 0 3% 3% 3%; ">
 
                       <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width: 1%;">  </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
+                                <th style="width: 20%;"> Debe Decir </th>
+                                <th style="width: 14%;"> Correcion </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php for ($i = 0; $i < count($doc_correciones); $i++): ?>
+                                <tr>
+                                    <td class="text-center">
+                                        <a style="color:#e66465; font-size:10px;" href="¤-cancel_decir?id=<?php echo $doc_correciones[$i]['id'] ?>&doc_id=<?php echo $doc_id ?>&select=<?php echo $select ?>" class="btn btn-wrong btn-xs"title="Borrar" data-toggle="tooltip">
+                                            <span class="glyphicon-btn-s glyphicon-remove"></span>
+                                        </a>
+                                    </td>     
+                                    <td contenteditable="true"
+                                        data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                        data-campo="tipo">
+                                        <?php echo $doc_correciones[$i]['tipo'] ?>
+                                    </td>
+
+                                    <td contenteditable="true"
+                                        data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                        data-campo="decir">
+                                        <?php echo $doc_correciones[$i]['decir'] ?>
+                                    </td>
+
+                                    <td contenteditable="true"
+                                        data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                        data-campo="correcion">
+                                        <?php echo $doc_correciones[$i]['correcion'] ?>
+                                    </td>
+                                </tr>                            
+                            <?php endfor; ?>
+                        </tbody>
+                    </table>
+                    <input type="hidden" name="tableData" id="tableData">
 
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Correciones:</b> <span id="counted">(Maximo 500 Caracteres):
+                                  <th class="control-label text-center"> <b>Correciones:</b> <span id="counted">(Caracteres):
                                           Conteo</span></th>
                               </tr>
                           </table>
@@ -826,8 +1004,8 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="correction-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="1500"
-                                      autocomplete="off" ><?php print_r($doc_info[0]['correction'])?></textarea>
+                                      type="text" name="correction-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120"
+                                      autocomplete="off" ><?php echo $correcion ?></textarea>
                               </td>
                           </Table>
                       </div>
@@ -839,9 +1017,34 @@ if (isset($_POST['submit'])) {
 
                       <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
 
+                                              <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 1%;">  </th>
+                                    <th style="width: 15%;"> Correcion </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php for ($i = 0; $i < count($doc_correciones); $i++): ?>
+                                    <tr>
+                                        <td class="text-center">
+                                            <a style="color:#e66465; font-size:10px;" href="¤-cancel_decir?id=<?php echo $doc_correciones[$i]['id'] ?>&doc_id=<?php echo $doc_id ?>&select=<?php echo $select ?>" class="btn btn-wrong btn-xs"title="Borrar" data-toggle="tooltip">
+                                                <span class="glyphicon-btn-s glyphicon-remove"></span>
+                                            </a>
+                                        </td>
+                                        <td contenteditable="true"
+                                            data-id="<?php echo $doc_correciones[$i]['id'] ?>"
+                                            data-campo="tipo">
+                                            <?php echo $doc_correciones[$i]['correcion'] ?>
+                                        </td>
+                                    </tr>                            
+                                <?php endfor; ?>
+                            </tbody>
+                        </table>
+
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Debe Decir:</b> <span id="counted">(Maximo 500 Caracteres):
+                                  <th class="control-label text-center"> <b>Debe Decir:</b> <span id="counted">(Caracteres):
                                           Conteo</span></th>
                               </tr>
                           </table>
@@ -850,8 +1053,8 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="debedecir-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
-                                      autocomplete="off" ><?php print_r($doc_info[0]['debe_decir'])?></textarea>
+                                      type="text" name="debedecir-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120"
+                                      autocomplete="off" ><?php print_r($debe_decir)?></textarea>
                               </td>
                           </Table>
                       </div>
@@ -864,8 +1067,7 @@ if (isset($_POST['submit'])) {
 
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Error:</b> <span id="counted">(Maximo 500 Caracteres):
-                                          Conteo</span></th>
+                                  <th class="control-label text-center"> <b>Error:</b> <span id="counted">(Caracteres): Conteo</span></th>
                               </tr>
                           </table>
                           <Table class="table">
@@ -873,15 +1075,20 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="data-2" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
+                                      type="text" name="error-1" placeholder="Sin datos." rows="<?php echo $total_lines/2 ?>" cols="120"
                                       autocomplete="off" ><?php print_r($doc_info[0]['wrong']) ?></textarea>
                               </td>
                           </Table>
+                            <Table class="table">
+                                <td class="text-center" style="width: 50%;"></td>
+                                <td class="text-center" style="width: 5%;">
+                                    <a class="btn btn-success" data-toggle="modal" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=1'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
+                                </td>
+                            </Table>
 
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Correción:</b> <span id="counted2">(Maximo 500 Caracteres):
-                                          Conteo</span></th>
+                                  <th class="control-label text-center"> <b>Correción:</b> <span id="counted2">(Caracteres): Conteo</span></th>
                               </tr>
                           </table>
                           <Table class="table">
@@ -889,14 +1096,51 @@ if (isset($_POST['submit'])) {
                                   <textarea
                                       onkeyup="wordcounter2(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter2(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
-                                      type="text" name="data-3" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="500"
+                                      type="text" name="correcion-1" placeholder="Sin datos." rows="<?php echo $total_lines/2 ?>" cols="120"
                                       autocomplete="off" ><?php print_r($doc_info[0]['correction']) ?></textarea>
                               </td>
                           </Table>
+                            <Table class="table">
+                                <td class="text-center" style="width: 50%;"></td>
+                                <td class="text-center" style="width: 5%;">
+                                    <a class="btn btn-success" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=2'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
+                                </td>
+                            </Table>
                       </div>
 
                   </div>
+                <?php elseif($select === '8'): ?>
+                  <div style="padding: 0 3% 3% 3%; ">
 
+                      <div style="padding: 5px 10px 15px 20px; border: 2px solid gray;">
+
+                          <table class="table">
+                              <tr>
+                                  <th class="control-label text-center"> <b>Se promuve por:</b> <span id="counted">(Caracteres): Limite de 500</span></th>
+                              </tr>
+                          </table>
+                          <Table class="table">
+                              <td class="text-center" style="width: 40%;">
+                                  <textarea
+                                      onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
+                                      onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
+                                      type="text" name="promovente-1" placeholder="Sin datos." rows="<?php echo $total_lines/2 ?>" cols="120" maxlength="500"
+                                      autocomplete="off" ><?php print_r($doc_info[0]['promueve']) ?></textarea>
+                              </td>
+                          </Table>
+                          <table class="table">
+                              <tr>
+                                  <td class="text-center" style="width: 5%;">
+                                      <label for="act-fechreg" class="control-label">Director:</label>
+                                      <input value='<?php print_r($doc_info[0]['director']) ?>' type="text"
+                                      class="form-control" name="data-director" placeholder="" min="1800-01-01"
+                                      max="2050-01-01" autocomplete="off" >
+                                  </td>
+                              </tr>
+                          </table>
+                      </div>
+
+                  </div>
                 <?php endif ?>
 
     <table class="table">
@@ -1241,36 +1485,24 @@ if (isset($_POST['submit'])) {
 <?php //Fin Modal ?>
 
 <?php include_once('layouts/footer.php'); ?>
-      <script>
-    const fullURL = window.location.href;
-      // console.log(fullURL)
-    if(fullURL.includes("select=1")){
-      const button = document.getElementById('button1')
-      console.log(button)
-      button.classList.add('active')
-    }else if(fullURL.includes("select=2")){
-      const button = document.getElementById('button2')
-      button.classList.add('active')
-    }else if(fullURL.includes("select=3")){
-      const button = document.getElementById('button3')
-      button.classList.add('active')
-    }else if(fullURL.includes("select=4")){
-      const button = document.getElementById('button4')
-      button.classList.add('active')
-    }else if(fullURL.includes("select=5")){
-      const button = document.getElementById('button5')
-      button.classList.add('active')
-    }else if(fullURL.includes("select=6")){
-      const button = document.getElementById('button6')
-      button.classList.add('active')
-    }else if(fullURL.includes("select=7")){
-      const button = document.getElementById('button7')
-      button.classList.add('active')
-    }else{
-      //       button = getElementById('button1')
-      // button.classList.add('active')
-    }
-      const municipio = document.getElementById('municipio');
-      console.log(municipio)
-      municipio.disabled  = true
-  </script>
+<script>
+document.querySelector('.btn-accept').addEventListener('click', function(e) {
+
+    let data = [];
+
+    document.querySelectorAll('tbody tr').forEach(row => {
+
+        let rowData = {};
+
+        row.querySelectorAll('[contenteditable=true]').forEach(cell => {
+            rowData['id'] = cell.dataset.id;
+            rowData[cell.dataset.campo] = cell.innerText.trim();
+        });
+
+        data.push(rowData);
+    });
+
+    document.getElementById('tableData').value = JSON.stringify(data);
+    console.log("data:",data)
+});
+</script>

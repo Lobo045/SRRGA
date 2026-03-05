@@ -51,43 +51,6 @@ defined('SITE_ROOT'); ?>
 <?php
 if (isset($_POST['submit'])) {
 
-//     global $db;
-
-//     if (!isset($_POST['comparisons_json']) || empty($_POST['comparisons_json'])) {
-//         die("comparisons_json vacío");
-//     }
-// echo "console.log(" . json_encode($_POST) . ");";
-
-//     $comparisons = json_decode($_POST['comparisons_json'], true);
-
-//     if (!$comparisons) {
-//         die("Error decoding JSON");
-//     }
-    
-//     $wrong = $doc_info[0]['wrong'];
-//     $correction = $doc_info[0]['correction'];
-//     $debe_decir = $doc_info[0]['debe_decir'];
-
-//     $modal_name_c = $_POST['modal-input'] ?? '';
-
-//     foreach ($comparisons as $item) {
-
-//         if ($item['new'] !== $item['old']) {
-
-//             if ($wrong !== '') {
-//                 $wrong      .= "\n";
-//                 $correction .= "\n";
-//                 $debe_decir .= "\n";
-//             }
-
-//             $wrong      .= "{$item['label']} {$item['queda']} '{$item['old']}'.";
-//             $correction .= "{$item['label']} {$item['debe']} '{$item['new']}'.";
-//             $debe_decir .= $item['new'];
-
-//         }
-
-//     }
-
 global $db;
 
 /* -------------------------
@@ -98,10 +61,15 @@ $wrong = $doc_info[0]['wrong'];
 $correction = $doc_info[0]['correction'];
 $debe_decir = $doc_info[0]['debe_decir'];
 
+$e_wrong = $doc_info[0]['wrong'];
+$e_correcion = $doc_info[0]['correction'];
+
 $comparisons = json_decode($_POST['comparisons_json'], true);
+
 
 foreach ($comparisons as $item) {
 
+    $num = $item['num'];
     $label = $item['label'];
     $old   = $item['old'];
     $queda   = $item['queda'];
@@ -133,31 +101,55 @@ $doc_id      = (int)$doc_id;
 Debug
 --------------------------*/
 
-echo "<script>";
-echo "console.log(" . json_encode($wrong) . ");";
-echo "console.log(" . json_encode($correction) . ");";
-echo "console.log(" . json_encode($debe_decir) . ");";
-echo "console.log(" . json_encode($doc_id) . ");";
-echo "</script>";
+// echo "<script>";
+// echo "console.log(" . json_encode($wrong) . ");";
+// echo "console.log(" . json_encode($correction) . ");";
+// echo "console.log(" . json_encode($debe_decir) . ");";
+// echo "console.log(" . json_encode($doc_id) . ");";
+// echo "</script>";
 
 /* -------------------------
 Query
 --------------------------*/
 
-$sql = "
-UPDATE rc_jucio
-SET 
-    correction = '{$correction}',
-    debe_decir = '{$debe_decir}',
-    wrong = '{$wrong}'
-WHERE id = {$doc_id}
-";
+$sql = "INSERT INTO rc_jucio_corr(id_juico, s_type, colum, tipo, quedo , error, decir , correcion) VALUES ";
 
-/* -------------------------
-Ejecutar
---------------------------*/
+$lenght = count($comparisons); 
+$i = 0; 
+
+echo "<script> console.log('lenght:" . $lenght . "') </script>";
+
+while ($lenght > $i) { 
+    $num    = $comparisons[$i]['num'];
+    $label  = $comparisons[$i]['label'];
+    $old    = $comparisons[$i]['old'];
+    $queda  = $comparisons[$i]['queda'];
+    $debe   = $comparisons[$i]['debe'];
+    $new    = $comparisons[$i]['new'];
+        echo "<script> console.log('label:" . $label . "') </script>";
+
+    if($i === $lenght-1){
+        echo "<script> console.log('I:" . $i . "') </script>";
+
+    $sql .= " ($doc_id,$select_type,$num, '{$label}','{$queda}', '{$old}', '{$debe}', '{$new}'); ";
+    }else{
+    $sql .= " ($doc_id,$select_type,$num, '{$label}','{$queda}', '{$old}', '{$debe}', '{$new}'), ";
+    }
+
+    $e_correcion .= $comparisons[$i]['label']." ".$comparisons[$i]['debe']." ".$comparisons[$i]['new']." en lugar de ".$comparisons[$i]['old'].". ";
+    $e_wrong .= $comparisons[$i]['label']." ".$comparisons[$i]['queda']." ".$comparisons[$i]['old']." ".$comparisons[$i]['debe']." ".$comparisons[$i]['new'].'. ';
+
+    $i++;
+}
 
 if ($db->query($sql)) {
+    global $db;
+    $sql2 = "UPDATE rc_jucio
+            SET wrong = '{$e_wrong}', correction = '{$e_correcion}'
+            WHERE id = $doc_id;";
+
+    $db->query($sql2);
+
     $session->msg('s', 'Se agregó el concepto');
             redirect('¤-omit_change_2?select='.$select_type.'&id='.$doc_id, false);
 
@@ -188,15 +180,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (cols.length >= 5) {
 
-                let label = cols[0].innerText.trim();
-                let quedI = cols[1].innerText.trim();
-                let oldVal = cols[2].innerText.trim();
-                let debeD = cols[3].innerText.trim();
-                let newVal = cols[4].innerText.trim();
+                let num = cols[0].innerText.trim();
+                let label = cols[1].innerText.trim();
+                let quedI = cols[2].innerText.trim();
+                let oldVal = cols[3].innerText.trim();
+                let debeD = cols[4].innerText.trim();
+                let newVal = cols[5].innerText.trim();
 
-                if (newVal !== "" && newVal !== 'Ella Padres' && newVal !== 'Otros Datos') {
+                if (newVal !== "" && newVal !== 'Ella Padres' && newVal !== 'Otros Datos' && newVal !== 'Testigos') {
 
                     comparisons.push({
+                        num: num,
                         label: label,
                         queda: quedI,
                         old: oldVal,
@@ -349,7 +343,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -358,74 +353,84 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="nom_reg"> Entidad De Registro </td>
-                                <td contenteditable="true" data-campo="nom_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom"><?= $ENTIDAD ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_ans"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">La Entidad De Registro </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= $ENTIDAD ?? '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_reg"> Municipo de Registro </td>
-                                <td contenteditable="true" data-campo="ap_pat_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat"><?= $MUNICIPIO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_ans"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">El Municipo de Registro </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= $MUNICIPIO ?? '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_reg"> Oficialia </td>
-                                <td contenteditable="true" data-campo="ap_mat_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_nom"><?= $MUNICIPIO_REGI .' '. $OFICIALIA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_ans"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">La Oficialia </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?= $MUNICIPIO_REGI .' '. $OFICIALIA ?? '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="curp_reg"> Nombre del Oficial </td>
-                                <td contenteditable="true" data-campo="curp_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="curp"><?= $NombreOficial ?? '' ?></td>
-                                <td contenteditable="true" data-campo="curp_db">debe decir</td>
-                                <td contenteditable="true" data-campo="curp_ans"><?= '' ?></td>
+                                <td>4</td>
+                                <td contenteditable="true" data-campo="4">El Nombre del Oficial </td>
+                                <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="4"><?= $NombreOficial ?? '' ?></td>
+                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> Libro </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $LIBRO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>5</td>
+                                <td contenteditable="true" data-campo="5"> Libro </td>
+                                <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="5"><?= $LIBRO ?? '' ?></td>
+                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> TOMO </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $TOMO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>6</td>
+                                <td contenteditable="true" data-campo="6"> TOMO </td>
+                                <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="6"><?= $TOMO ?? '' ?></td>
+                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> ACTA </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $ACTA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>7</td>
+                                <td contenteditable="true" data-campo="7"> ACTA </td>
+                                <td contenteditable="true" data-campo="7">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="7"><?= $ACTA ?? '' ?></td>
+                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> BIS </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $BIS ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>8</td>
+                                <td contenteditable="true" data-campo="8"> BIS </td>
+                                <td contenteditable="true" data-campo="8">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="8"><?= $BIS ?? '' ?></td>
+                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> FOJA </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $FOJA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>9</td>
+                                <td contenteditable="true" data-campo="9"> FOJA </td>
+                                <td contenteditable="true" data-campo="9">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="9"><?= $FOJA ?? '' ?></td>
+                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="municipio_reg"> Fecha de Registro </td>
-                                <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="municipio"><?= $FECHA_REGI ?? '' ?></td>
-                                <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                                <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                                <td>10</td>
+                                <td contenteditable="true" data-campo="10">La Fecha de Registro </td>
+                                <td contenteditable="true" data-campo="10">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="10"><?= $FECHA_REGI ?? '' ?></td>
+                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -444,7 +449,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                     <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -453,95 +459,108 @@ document.addEventListener("DOMContentLoaded", function () {
                     </thead>
                     <tbody>
                         <tr>
-                            <td contenteditable="true" data-campo="nom_reg"> Nombre del Registrado(a) </td>
-                            <td contenteditable="true" data-campo="nom_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="nom"><?= $NOMBRE ?? '' ?></td>
-                            <td contenteditable="true" data-campo="nom_db">debe decir</td>
-                            <td contenteditable="true" data-campo="nom_ans"><?= '' ?></td>
+                            <td>1</td>
+                            <td contenteditable="true" data-campo="1">El Nombre del Registrado(a) </td>
+                            <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="1"><?= $NOMBRE ?? '' ?></td>
+                            <td contenteditable="true" data-campo="1">debe decir</td>
+                            <td contenteditable="true" data-campo="1"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="ap_pat_reg"> Apellido Paterno del Registrado(a) </td>
-                            <td contenteditable="true" data-campo="ap_pat_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="ap_pat"><?= $PRIMER_APELLIDO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="ap_pat_db">debe decir</td>
-                            <td contenteditable="true" data-campo="ap_pat_ans"><?= '' ?></td>
+                            <td>2</td>
+                            <td contenteditable="true" data-campo="2">El Apellido Paterno del Registrado(a) </td>
+                            <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO ?? '' ?></td>
+                            <td contenteditable="true" data-campo="2">debe decir</td>
+                            <td contenteditable="true" data-campo="2"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="ap_mat_reg"> Apellido Materno del Registrado(a) </td>
-                            <td contenteditable="true" data-campo="ap_mat_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="ap_mat_nom"><?= $SEGUNDO_APELLIDO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="ap_mat_db">debe decir</td>
-                            <td contenteditable="true" data-campo="ap_mat_ans"><?= '' ?></td>
+                            <td>3</td>
+                            <td contenteditable="true" data-campo="3">El Apellido Materno del Registrado(a) </td>
+                            <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO ?? '' ?></td>
+                            <td contenteditable="true" data-campo="3">debe decir</td>
+                            <td contenteditable="true" data-campo="3"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="curp_reg"> El CURP del Registrado(a) </td>
-                            <td contenteditable="true" data-campo="curp_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="curp"><?= $CURP ?? '' ?></td>
-                            <td contenteditable="true" data-campo="curp_db">debe decir</td>
-                            <td contenteditable="true" data-campo="curp_ans"><?= '' ?></td>
+                            <td>4</td>
+                            <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
+                            <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="4"><?= $CURP ?? '' ?></td>
+                            <td contenteditable="true" data-campo="4">debe decir</td>
+                            <td contenteditable="true" data-campo="4"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> Pais del Nacimiento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>5</td>
+                            <td contenteditable="true" data-campo="5">El Pais del Nacimiento </td>
+                            <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="5"><?= '' ?></td>
+                            <td contenteditable="true" data-campo="5">debe decir</td>
+                            <td contenteditable="true" data-campo="5"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> El Lugar de Nacimento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $MUNICIPIO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>6</td>
+                            <td contenteditable="true" data-campo="6">El Lugar de Nacimento </td>
+                            <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="6"><?= $MUNICIPIO ?? '' ?></td>
+                            <td contenteditable="true" data-campo="6">debe decir</td>
+                            <td contenteditable="true" data-campo="6"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> Entidad de Nacimento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $ENTIDAD_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>7</td>
+                            <td contenteditable="true" data-campo="7">La Entidad de Nacimento </td>
+                            <td contenteditable="true" data-campo="7">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="7"><?= $ENTIDAD_NACI ?? '' ?></td>
+                            <td contenteditable="true" data-campo="7">debe decir</td>
+                            <td contenteditable="true" data-campo="7"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg">Fecha de Nacimiento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $FECHA_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>8</td>
+                            <td contenteditable="true" data-campo="8">La Fecha de Nacimiento </td>
+                            <td contenteditable="true" data-campo="8">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="8"><?= $FECHA_NACI ?? '' ?></td>
+                            <td contenteditable="true" data-campo="8">debe decir</td>
+                            <td contenteditable="true" data-campo="8"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg">Hora de Nacimiento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $HORA_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>9</td>
+                            <td contenteditable="true" data-campo="9">La Hora de Nacimiento </td>
+                            <td contenteditable="true" data-campo="9">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="9"><?= $HORA_NACI ?? '' ?></td>
+                            <td contenteditable="true" data-campo="9">debe decir</td>
+                            <td contenteditable="true" data-campo="9"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg">Minuto de Nacimiento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $MINUTO_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>10</td>
+                            <td contenteditable="true" data-campo="10">El Minuto de Nacimiento </td>
+                            <td contenteditable="true" data-campo="10">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="10"><?= $MINUTO_NACI ?? '' ?></td>
+                            <td contenteditable="true" data-campo="10">debe decir</td>
+                            <td contenteditable="true" data-campo="10"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> Sexo del Registrado(a) </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $SEXO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>11</td>
+                            <td contenteditable="true" data-campo="11">El Sexo del Registrado(a) </td>
+                            <td contenteditable="true" data-campo="11">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="11"><?= $SEXO ?? '' ?></td>
+                            <td contenteditable="true" data-campo="11">debe decir</td>
+                            <td contenteditable="true" data-campo="11"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> Comparece </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $COMPARECE ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>12</td>
+                            <td contenteditable="true" data-campo="12">Comparece </td>
+                            <td contenteditable="true" data-campo="12">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="12"><?= $COMPARECE ?? '' ?></td>
+                            <td contenteditable="true" data-campo="12">debe decir</td>
+                            <td contenteditable="true" data-campo="12"><?= '' ?></td>
                         </tr>
                         <tr>
-                            <td contenteditable="true" data-campo="municipio_reg"> Certificado De Nacimiento </td>
-                            <td contenteditable="true" data-campo="municipio_ins">quedó inscrito como</td>
-                            <td contenteditable="true" data-campo="municipio"><?= $NACIMIENTO_CERTIFICADO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="municipio_db">debe decir</td>
-                            <td contenteditable="true" data-campo="municipio_ans"><?= '' ?></td>
+                            <td>13</td>
+                            <td contenteditable="true" data-campo="13">el Certificado De Nacimiento </td>
+                            <td contenteditable="true" data-campo="13">quedó inscrito como</td>
+                            <td contenteditable="true" data-campo="13"><?= $NACIMIENTO_CERTIFICADO ?? '' ?></td>
+                            <td contenteditable="true" data-campo="13">debe decir</td>
+                            <td contenteditable="true" data-campo="13"><?= '' ?></td>
                         </tr>
                     </tbody>
                     </table>
@@ -559,7 +578,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -568,74 +588,84 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="nom_prom1_reg"> Nombre del Promovente 1 </td>
-                                <td contenteditable="true" data-campo="nom_prom1_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom_prom1"><?= $NOMBRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_prom1_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_prom1_ans"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">El Nombre del Promovente 1 </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= $NOMBRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1_reg"> Apellido Paterno del Promovente 1 </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1"><?= $PRIMER_APELLIDO_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1_ans"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">El Apellido Paterno del Promovente 1 </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_reg"> Apellido Materno del Promovente 1 </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1"><?= $SEGUNDO_APELLIDO_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_ans"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">El Apellido Materno del Promovente 1 </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_reg"> Edad del Promovente 1 </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a"><?= $EDAD_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ans"><?= '' ?></td>
+                                <td>4</td>
+                                <td contenteditable="true" data-campo="4">La Edad del Promovente 1 </td>
+                                <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="4"><?= $EDAD_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_reg"> Nacionalidad del Promovente 1 </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a"><?= $NACIONALIDAD_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ans"><?= '' ?></td>
+                                <td>5</td>
+                                <td contenteditable="true" data-campo="5">La Nacionalidad del Promovente 1 </td>
+                                <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="5"><?= $NACIONALIDAD_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nombre del Promovente 2 </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= $NOMBRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>6</td>
+                                <td contenteditable="true" data-campo="6">El Nombre del Promovente 2 </td>
+                                <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="6"><?= $NOMBRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Apellido Paterno del Promovente 2 </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= $PRIMER_APELLIDO_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>7</td>
+                                <td contenteditable="true" data-campo="7">El Apellido Paterno del Promovente 2 </td>
+                                <td contenteditable="true" data-campo="7">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="7"><?= $PRIMER_APELLIDO_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Apellido Materno del Promovente 2 </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= $SEGUNDO_APELLIDO_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>8</td>
+                                <td contenteditable="true" data-campo="8">El Apellido Materno del Promovente 2 </td>
+                                <td contenteditable="true" data-campo="8">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="8"><?= $SEGUNDO_APELLIDO_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_reg"> Edad del Promovente 2 </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a"><?= $EDAD_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ans"><?= '' ?></td>
+                                <td>9</td>
+                                <td contenteditable="true" data-campo="9">La Edad del Promovente 2 </td>
+                                <td contenteditable="true" data-campo="9">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="9"><?= $EDAD_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1_reg"> Nacionalidad del Promovente 2 </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a"><?= $NACIONALIDAD_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ans"><?= '' ?></td>
+                                <td>10</td>
+                                <td contenteditable="true" data-campo="10">El Nacionalidad del Promovente 2 </td>
+                                <td contenteditable="true" data-campo="10">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="10"><?= $NACIONALIDAD_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
 
                         </tbody>
@@ -653,7 +683,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -662,47 +693,53 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="nom_prom1a_reg"> Nombre del abuelo </td>
-                                <td contenteditable="true" data-campo="nom_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom_prom1a"><?= $NOMBRE_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_prom1a_ans"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">El Nombre del abuelo </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= $NOMBRE_PADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_reg"> Apellido Paterno del abuelo </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ans"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">El Apellido Paterno del abuelo </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_reg"> Apellido Materno del abuelo </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ans"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">El Apellido Materno del abuelo </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
                             <tr>
-                                <td contenteditable="true" data-campo="nom_prom1b_reg"> Nombre de la Abuela </td>
-                                <td contenteditable="true" data-campo="nom_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom_prom1b"><?= $NOMBRE_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_prom1b_ans"><?= '' ?></td>
+                                <td>4</td>
+                                <td contenteditable="true" data-campo="4">El Nombre de la Abuela </td>
+                                <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="4"><?= $NOMBRE_MADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_reg"> Apellido Paterno de la abuela </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_ans"><?= '' ?></td>
+                                <td>5</td>
+                                <td contenteditable="true" data-campo="5">El Apellido Paterno de la abuela </td>
+                                <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="5"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_reg"> Apellido Materno de la abuela </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_ans"><?= '' ?></td>
+                                <td>6</td>
+                                <td contenteditable="true" data-campo="6">El Apellido Materno de la abuela </td>
+                                <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="6"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
 
                             
@@ -721,7 +758,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -730,47 +768,53 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="nom_prom1a_reg"> Nombre del abuelo </td>
-                                <td contenteditable="true" data-campo="nom_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom_prom1a"><?= $NOMBRE_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_prom1a_ans"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">El Nombre del abuelo </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= $NOMBRE_PADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_reg"> Apellido Paterno del abuelo </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1a_ans"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">El Apellido Paterno del abuelo </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_reg"> Apellido Materno del abuelo </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1a_ans"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">El Apellido Materno del abuelo </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
                             <tr>
-                                <td contenteditable="true" data-campo="nom_prom1b_reg"> Nombre de la Abuela </td>
-                                <td contenteditable="true" data-campo="nom_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="nom_prom1b"><?= $NOMBRE_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="nom_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="nom_prom1b_ans"><?= '' ?></td>
+                                <td>4</td>
+                                <td contenteditable="true" data-campo="4">El Nombre de la Abuela </td>
+                                <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="4"><?= $NOMBRE_MADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_reg"> Apellido Paterno de la abuela </td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_pat_prom1b_ans"><?= '' ?></td>
+                                <td>5</td>
+                                <td contenteditable="true" data-campo="5">El Apellido Paterno de la abuela </td>
+                                <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="5"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_reg"> Apellido Materno de la abuela </td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_ins">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_db">debe decir</td>
-                                <td contenteditable="true" data-campo="ap_mat_prom1b_ans"><?= '' ?></td>
+                                <td>6</td>
+                                <td contenteditable="true" data-campo="6">El Apellido Materno de la abuela </td>
+                                <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="6"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
 
                         </tbody>
@@ -787,7 +831,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -796,47 +841,53 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nombre del Primer Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">El Nombre del Primer Testigo </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Edad Del Primer Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">La Edad Del Primer Testigo </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nacionalidad del Primer Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">La Nacionalidad del Primer Testigo </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?=  '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nombre del Segundo Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>4</td>
+                                <td contenteditable="true" data-campo="4">El Nombre del Segundo Testigo </td>
+                                <td contenteditable="true" data-campo="4">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Edad Del Segundo Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>5</td>
+                                <td contenteditable="true" data-campo="5">La Edad Del Segundo Testigo </td>
+                                <td contenteditable="true" data-campo="5">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nacionalidad del Segundo Testigo </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>6</td>
+                                <td contenteditable="true" data-campo="6">La Nacionalidad del Segundo Testigo </td>
+                                <td contenteditable="true" data-campo="6">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="6"><?=  '' ?></td>
+                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -852,7 +903,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th style="width: 16%;"> Tipo de Dato </th>
+                                <th style="width: 1%;"> # </th>
+                                <th style="width: 15%;"> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%;"> Error </th>
                                 <th style="width: 20%;"> Debe decir </th>
@@ -861,25 +913,28 @@ document.addEventListener("DOMContentLoaded", function () {
                         </thead>
                         <tbody>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Nombre de Persona distinita a los padres </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>1</td>
+                                <td contenteditable="true" data-campo="1">El Nombre de Persona distinita a los padres </td>
+                                <td contenteditable="true" data-campo="1">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Edad de Persona distinita a los padres </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>2</td>
+                                <td contenteditable="true" data-campo="2">La Edad de Persona distinita a los padres </td>
+                                <td contenteditable="true" data-campo="2">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
+                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
-                                <td contenteditable="true" data-campo="fo_sis"> Parentesco de Persona distinita a los padres </td>
-                                <td contenteditable="true" data-campo="fo_uni">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="fo_uni">debe decir</td>
-                                <td contenteditable="true" data-campo="fo_sis"><?= '' ?></td>
+                                <td>3</td>
+                                <td contenteditable="true" data-campo="3">El Parentesco de Persona distinita a los padres </td>
+                                <td contenteditable="true" data-campo="3">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="3"><?=  '' ?></td>
+                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3    "><?= '' ?></td>
                             </tr>
 
                         </tbody>

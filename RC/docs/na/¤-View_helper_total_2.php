@@ -377,31 +377,30 @@ $doc_total =
     <hr><br>
       
     <p><span style='font-size: 19px;'>instaurando el Procedimiento Administrativo de Aclaración, cuyo expediente se
-        cita al rubro, a que se centrae el segundo párrafo del articulo 137 del Código Civil vigente en el
-        Estado, respecto del acta de ".$actos[$doc_info[0]['acto']] ." numero ".$doc_info[0]['acta'] .", levantada con fecha de ".$dateArray .", 
+        cita al rubro, a que se centrae el segundo párrafo del artículo 137 del Código Civil vigente en el
+        Estado, respecto del acta de ".$actos[$doc_info[0]['acto']] ." número ".$doc_info[0]['acta'] .", levantada con fecha de ".$dateArray .", 
         ante el C. Oficial ".$doc_info[0]['oficialia'] ."
         del Registro Civil del Municipio de ".$doc_info[0]['municipio'] .", NUEVO LEÓN.</span></p> 
     <p style='text-align: center;'><span style='font-size: 19px;'><strong>C O N S I D E R A N D O</strong></span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'><strong>PRIMERO:</strong>En primer término, de
         autos se advierte que la parte promovente acredita su legitimidad para promover el presente juicio de
-        aclaración, con el acta cuya enmienda solicita, al tenor del articulo 136 del Código Civil y articulo
+        aclaración, con el acta cuya enmienda solicita, al tenor del artículo 136 del Código Civil y artículo
         9 del código de procedimientos Civiles, ambos en vigor en el estado.</span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'><strong>SEGUNDO:</strong>De conformidad con lo
-        dispuesto por el segundo párrafo del articulo 137 del Código Civil vigente en el Estado, articulos 11, en especial las fracciones:
-        VI y VII, 45.46.47.48,49 y demas relativos de la ley de Registro Civil en el estado de Nuevo León, 
+        dispuesto por el segundo párrafo del artículo 137 del Código Civil vigente en el Estado, artículos 11, en especial las fracciones:
+        VI y VII, 45.46.47.48,49 y demásrelativos de la ley de Registro Civil en el estado de Nuevo León, 
         aclaración de las Actas del Registro Civil procede cuando en la inscripción respectiva existan errores
         mecanográficos u ortográficos manifiestos, entendiéndose por estos los que se desprendan
         fehacientemente de la sola lectura de la inscripción correspondiente, para cuyo efecto dichos casos se
         tramitan ante esta Dirección General del Registro Civil.</span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'><strong>TERCERO:</strong> En la especie, el promovente
         solicita la aclaración del acta mencionada, aduciendo:</span></p>
-    <p style='text-align: left;'><span style='font-size: 19px;'>".$debe_decir .";para lo cual acompaña(ron)
+    <p style='text-align: left;'><span style='font-size: 19px;'>".$doc_info[0]['wrong'].";para lo cual acompaña(ron)
         las siguientes pruebas:</span></p>
-        
-        <span style='font-size: 19px;'>".$doc_info[0]['pruebas'].".-</span></p>
+        <span style='font-size: 19px;'>".$doc_info[0]['pruebas']."</span></p>
 
         <p><span style='font-size: 19px;;'>Que a fin de resolver lo anterior se trajo a la vista el
-            documento publico base de la acción y de su lectura se observa la irregularidad que se discute, en efecto
+            documento público base de la acción y de su lectura se observa la irregularidad que se discute, en efecto
             debe de estresarse a la magnificación de la parte interesada que se considera de buena fe, puesto que
             solamente al interesado(s) compete la correcta estructuración de ducha acta y mientras no exista prueba en
             contrario, así debe concederse la aclaración solicitada, por lo que es de resolverse y se
@@ -409,19 +408,19 @@ $doc_total =
     <p style='text-align: left;'><span style='font-size: 19px;'>Procede la aclaración de acta del estado civil
         solicitada por el compareciente.</span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'><strong>SEGUNDO</strong>: Aclárese el acta de
-        ".$actos[$doc_info[0]['acto']] ." numero ".$doc_info[0]['acta'] .", de fecha de ".$dateArray .", 
+        ".$actos[$doc_info[0]['acto']] ." número ".$doc_info[0]['acta'] .", de fecha de ".$dateArray .", 
         levantada ante la fe del C. Oficial ".$doc_info[0]['oficialia'] ." del
-        Registro Civil del Municipio de '".$doc_info[0]['municipio'] .", NUEVO LEÓN' a fin de que en la misma se asiente:
-        ".$debe_decir .", como aparece actualmente.</span></p>
-    <p style='text-align: left;'><span style='font-size: 19px;'><strong>TERCERO</strong>: Remítase copia de esta resolición al
-        C. Oficial del Registo Civil mencionado, a fin que la cumpla en sus términos, procediéndose
-        además, a la aclaración en el ejemplar del área de aricho a carco de esta Dirección
-        General, como funadmento en la dispuesto por artículo 138 del Código Civil del Estado en
+        Registro Civil del Municipio de '".$doc_info[0]['municipio'].", NUEVO LEÓN' a fin de que en la misma se asiente:
+        ".$doc_info[0]['correction'].", como aparece actualmente.</span></p>
+    <p style='text-align: left;'><span style='font-size: 19px;'><strong>TERCERO</strong>: Remítase copia de esta resolución al
+        C. Oficial del Registro Civil mencionado, a fin que la cumpla en sus términos, procediéndose
+        además, a la aclaración en el ejemplar del área de archivo a cargo de esta Dirección
+        General, como fundamento en lo dispuesto por el artículo 138 del Código Civil del Estado en
         vigor.</span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'>CUARTO: Así lo resolvió y firma el C. DIRECTOR
-        GENERAL DEL Registro Civil EN EL ESTADO, DOY FE.</span></p>
+        GENERAL DEL REGISTRO CIVIL EN EL ESTADO, DOY FE.</span></p>
     <p style='text-align: left;'><br></p>
-    <p style='text-align: center;'><span style='font-size: 19px;'>LIC. ABELARDO GARICA GONZALEZ</span></p>
+    <p style='text-align: center;'><span style='font-size: 19px;'>".$doc_info[0]['director']."</span></p>
     <p style='text-align: right;'><span style='font-size: 10px;'>ELABORO: ". $uc[0][0]."2026</span></p>
   </div>
   ";
@@ -500,29 +499,29 @@ $doc_total =
         <hr>
         </div>
         <p><span style="font-size: '.$font.';">instaurado el Procedimiento Administrativo de Aclaración, cuyo expediente se
-            cita al rubro, a que se centrae el segundo párrafo del articulo 137 del Código Civil vigente en el
-            Estado , respecto del acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada con fecha '.$dateArray.',
+            cita al rubro, a que se centrae el segundo párrafo del artículo 137 del Código Civil vigente en el
+            Estado , respecto del acta de '.$actos[$doc_info[0]['acto']].' número '.$doc_info[0]['acta'].', levantada con fecha '.$dateArray.',
             ante el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEÓN.</span></p>
             
         <p style="text-align: center;"><span style="font-size: '.$font.';"><strong>C O N S I D E R A N D O</strong></span></p>
 
         <p style="margin"><span style="font-size: '.$font.';">  <strong style="padding-left: 10px">PRIMERO:</strong>En primer término, de
             autos se advierte que la parte promovente acredita su legitimidad para promover el presente juicio de
-            aclaración, con el acta cuya enmienda solicita, al tenor del articulo 136 del Código Civil y articulo
+            aclaración, con el acta cuya enmienda solicita, al tenor del artículo 136 del Código Civil y artículo
             9 del código de procedimientos Civiles, ambos en vigor en el Estado.<br>
 
             <strong style="padding-left: 10px">SEGUNDO:</strong> De conformidad con lo
-            dispuesto por el segundo párrafo del articulo 137 del Código Civil vigente en el Estado, articulos 11, en especial las fracciones:
-            VI y VII, 45.46.47.48,49 y demas relativos de la ley de Registro Civil en el estado de Nuevo León, la
+            dispuesto por el segundo párrafo del artículo 137 del Código Civil vigente en el Estado, artículos 11, en especial las fracciones:
+            VI y VII, 45.46.47.48,49 y demásrelativos de la ley de Registro Civil en el estado de Nuevo León, la
             aclaración de las Actas del Registro Civil procede cuando en la inscripción respectiva existan errores
             mecanográficos u ortográficos manifiestos, entendiéndose por estos los que se desprendan
             fehacientemente de la sola lectura de la inscripción correspondiente, para cuyo efecto dichos casos se
             tramitan ante esta Dirección General del Registro Civil.<br><br>
             <strong style="padding-left: 10px">TERCERO:</strong> En la especie, el promovente solicita la aclaración del acta mencionada, aduciendo:<br>
-            '. $debe_decir .'; para lo cual acompaña(ron) las siguientes pruebas:<br>
-            '.$doc_info[0]['pruebas'].'.-<br><br>
+            '. $doc_info[0]['wrong'] .'; para lo cual acompaña(ron) las siguientes pruebas:<br>
+            '.$doc_info[0]['pruebas'].'<br><br>
             Que a fin de resolver lo anterior se trajo a la vista el
-            documento publico base de la acción y de su lectura se observa la irregularidad que se discute, en efecto
+            documento público base de la acción y de su lectura se observa la irregularidad que se discute, en efecto
             debe de estresarse a la magnificación de la parte interesada que se considera de buena fe, puesto que
             solamente al interesado(s) compete la correcta estructuración de ducha acta y mientras no exista prueba en
             contrario, así debe concederse la aclaración solicitada, por lo que es de resolverse y se
@@ -532,20 +531,20 @@ $doc_total =
             solicitada por el compareciente.</span><br></p>
 
         <p><span style="font-size: '.$font.';"><strong>SEGUNDO</strong>:  <span style="padding-left: 10px">Aclárese el acta de
-            '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', de fecha '.$dateArray.',
+            '.$actos[$doc_info[0]['acto']].' número '.$doc_info[0]['acta'].', de fecha '.$dateArray.',
             levantada ante la fe del C. Oficial '.$doc_info[0]['oficialia'].' del
             Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEÓN a fin de que en la misma se asiente:
-            '.$debe_decir.' como aparece actualmente.</span></span><br>
+            '.$doc_info[0]['correction'].' como aparece actualmente.</span></span><br>
 
-        <span style="font-size: '.$font.';"><strong>TERCERO</strong>:  <span style="padding-left: 10px">Remítase copia de esta resolición al
-            C. Oficial del Registo Civil mencionado, a fin que la cumpla en sus términos, procediéndose
-            además, a la aclaración en el ejemplar del área de aricho a carco de esta Dirección
-            General, como funadmento en la dispuesto por artículo 138 del Código Civil del Estado en
+        <span style="font-size: '.$font.';"><strong>TERCERO</strong>:  <span style="padding-left: 10px">Remítase copia de esta resolución al
+            C. Oficial del Registro Civil mencionado, a fin que la cumpla en sus términos, procediéndose
+            además, a la aclaración en el ejemplar del área de archivo a cargo de esta Dirección
+            General, como fundamento en lo dispuesto por el artículo 138 del Código Civil del Estado en
             vigor.</span></span><br></p>
-            <span style="font-size: '.$font.';"><strong>CUATRO</strong>:   <span style="padding-left: 10px">Así lo resolvió y firma el C. DIRECTOR
-            GENERAL DEL Registro Civil EN EL ESTADO, DOY FE.</span></span></p>
+            <span style="font-size: '.$font.';"><strong>CUARTO</strong>:   <span style="padding-left: 10px">Así lo resolvió y firma el C. DIRECTOR
+            GENERAL DEL REGISTRO CIVIL EN EL ESTADO, DOY FE.</span></span></p>
         <p style="text-align: left;"><br></p>
-        <p style="text-align: center;"><span style="font-size: '.$font.';">LIC. ABELARDO GARICA GONZALEZ</span></p>
+        <p style="text-align: center;"><span style="font-size: '.$font.';">'.$doc_info[0]['director'].'</span></p>
         <p style="text-align: right;"><span style="font-size: 8px;">ELABORO: '. $uc[0][0].'2026</span></p>
       </div>
 

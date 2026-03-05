@@ -208,9 +208,9 @@ $doc_total =
 <p style='text-align: center;'><span style='font-size: 14px;'><strong>DIRECCIÓN GENERAL DEL REGISTRO
             CIVIL</strong></span></p>
 <p style='text-align: center;'><strong><span style='font-size: 12px;'>MARGINAL DE ACLARACIÓN</span></strong></p>
-<p style='text-align: left;'><span style='font-size: 14px;'>Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
+<p style='text-align: left;'><span style='font-size: 14px;'>Por resolución del ".$doc_info[0]['director']."
         Director General del Registro Civil en el Estado, en el Exp. No. ".$doc_info[0]['no_exp'].", de fecha ".$fecha_hoy .",
-        referente al jucio Administrativo de ACLARACION, promovido por ".$comp_answer ." en
+        referente al jucio Administrativo de ACLARACIÓN, promovido por ".$comp_answer ." en
         cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de ".$actos[$doc_info[0]['acto']] ." a nombre de ".$doc_info[0]['municipio'] ." inscrita bajo
         el No. ".$doc_info[0]['acta'] ." de fecha de ".$dateArray ."; levanta por el C. Oficial ".$doc_info[0]['oficialia'] ." 
         del Registro Civil de ".$doc_info[0]['municipio'] .", N.L. a fin de que se asiente como sigue:&nbsp;</span></p>
@@ -228,16 +228,16 @@ $doc_total =
     </tbody>
 </table>
   <p style='text-align: right;'><span style='font-size: 11px;'>Monterrey N.L. ".$fecha_hoy ."</span></p>
-  <p style='text-align: right;'><span style='font-size: 11px;'>LIC. ABELARDO GARICA GONZALEZ</span></p>
+  <p style='text-align: right;'><span style='font-size: 11px;'>".$doc_info[0]['director']."</span></p>
   <p style='text-align: right;'><span style='font-size: 11px;'>DIRECTOR GENERAL DEL REGISTRO CIVIL</span></p>
   <p style='text-align: right;'><span style='font-size: 11px;'>DIRECCION</span></p>
   <p style='text-align: right;'><br></p>
   <p style='text-align: left;'><span style='font-size: 11px;'>ELABORO: ". $uc[0][0]."2026</span></p>
   <p style='text-align: left;'><br></p>
   <hr>
-<p style='text-align: left;'><span style='font-size: 14px;'>Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
+<p style='text-align: left;'><span style='font-size: 14px;'>Por resolución del ".$doc_info[0]['director']."
         Director General del Registro Civil en el Estado, en el Exp. No. ".$doc_info[0]['no_exp'].", de fecha ".$fecha_hoy .",
-        referente al jucio Administrativo de ACLARACION, promovido por ".$comp_answer ." en
+        referente al jucio Administrativo de ACLARACIÓN, promovido por ".$comp_answer ." en
         cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de ".$actos[$doc_info[0]['acto']] ." a nombre de ".$doc_info[0]['municipio'] ." inscrita bajo
         el No. ".$doc_info[0]['acta'] ." de fecha de ".$dateArray ."; levanta por el C. Oficial ".$doc_info[0]['oficialia'] ." 
         del Registro Civil de ".$doc_info[0]['municipio'] .", N.L. a fin de que se asiente como sigue:&nbsp;</span></p>
@@ -260,7 +260,7 @@ $doc_total =
     </tbody>
 </table>
   <p style='text-align: right;'><span style='font-size: 11px;'>Monterrey N.L. ".$fecha_hoy ."</span></p>
-  <p style='text-align: right;'><span style='font-size: 11px;'>LIC. ABELARDO GARICA GONZALEZ</span></p>
+  <p style='text-align: right;'><span style='font-size: 11px;'>".$doc_info[0]['director']."</span></p>
   <p style='text-align: right;'><span style='font-size: 11px;'>DIRECTOR GENERAL DEL REGISTRO CIVIL</span></p>
   <p style='text-align: right;'><span style='font-size: 11px;'>DIRECCION</span></p>
   <p style='text-align: right;'><br></p>
@@ -328,9 +328,9 @@ $doc_total =
         <p style="text-align: center;"><span style="font-size: 12px;"><strong>DIRECCIÓN GENERAL DEL REGISTRO
                     CIVIL</strong></span></p>
         <p style="text-align: center; text-align: CENTER;"><strong><span style="font-size: 12px;">MARGINAL DE ACLARACIÓN</span></strong></p>
-        <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
+        <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
-                referente al jucio Administrativo de ACLARACION, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
+                referente al jucio Administrativo de ACLARACIÓN, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
                 el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
@@ -351,7 +351,7 @@ $doc_total =
             <p style="text-align: left;">Se hace la presente Anotación Marginal de conformidad con 
             el Artículo 138 del Código Civil del Estado de Nuevo León en vigor. DOY FÉ</p>
             <p style="text-align: right;">Monterrey N.L. '.$fecha_hoy.'</p>
-            <p style="text-align: right;">LIC. ABELARDO GARICA GONZALEZ</p>
+            <p style="text-align: right;">'.$doc_info[0]['director'].'</p>
             <p style="text-align: right;">DIRECTOR GENERAL DEL REGISTRO CIVIL</p>
             <p style="text-align: right;">DIRECCIÓN</p>
             <p style="text-align: right;"><br></p>
@@ -359,9 +359,9 @@ $doc_total =
             <p style="text-align: left;"><br></p>
           </div>
           <hr>
-        <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del C. LIC. ABELARDO GARICA GONZALEZ
+        <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
-                referente al jucio Administrativo de ACLARACION, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
+                referente al jucio Administrativo de ACLARACIÓN, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
                 el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
@@ -382,7 +382,7 @@ $doc_total =
             <p style="text-align: left;">Se hace la presente Anotación Marginal de conformidad con 
             el Artículo 138 del Código Civil del Estado de Nuevo León en vigor. DOY FÉ</p>
             <p style="text-align: right;">Monterrey N.L. '.$fecha_hoy.'</p>
-            <p style="text-align: right;">LIC. ABELARDO GARICA GONZALEZ</p>
+            <p style="text-align: right;">'.$doc_info[0]['director'].'</p>
             <p style="text-align: right;">DIRECTOR GENERAL DEL REGISTRO CIVIL</p>
             <p style="text-align: right;">LIBRO</p>
             <p style="text-align: right;"><br></p>
