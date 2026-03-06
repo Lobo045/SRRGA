@@ -50,7 +50,7 @@ $total_lines = $lenght;
 for ($i = 0; $i < $lenght; $i++){
     $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'];
     $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
-    $correcion .= $doc_correciones[$i]['tipo']." debe decir ".$doc_correciones[$i]['correcion'];
+    $correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'];
     $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
     $debe_decir .= $doc_correciones[$i]['correcion'];
 
@@ -941,7 +941,7 @@ if (isset($_POST['submit'])) {
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       type="text" name="error-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120" maxlength="1500"
-                                      autocomplete="off" ><?php echo $wrong ?></textarea>
+                                      autocomplete="off" disabled><?php echo $wrong ?></textarea>
                               </td>
                           </Table>
 
@@ -1005,7 +1005,7 @@ if (isset($_POST['submit'])) {
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       type="text" name="correction-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120"
-                                      autocomplete="off" ><?php echo $correcion ?></textarea>
+                                      autocomplete="off" disabled><?php echo $correcion ?></textarea>
                               </td>
                           </Table>
                       </div>
@@ -1044,8 +1044,7 @@ if (isset($_POST['submit'])) {
 
                           <table class="table">
                               <tr>
-                                  <th class="control-label text-center"> <b>Debe Decir:</b> <span id="counted">(Caracteres):
-                                          Conteo</span></th>
+                                  <th class="control-label text-center"> <b>Debe Decir:</b> <span id="counted">(Caracteres): Conteo</span></th>
                               </tr>
                           </table>
                           <Table class="table">
@@ -1054,7 +1053,7 @@ if (isset($_POST['submit'])) {
                                       onkeyup="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       onfocus="wordcounter(this); document.getElementById(&#39;instructions&#39;).style.display=&#39;none&#39;"
                                       type="text" name="debedecir-1" placeholder="Sin datos." rows="<?php echo $total_lines ?>" cols="120"
-                                      autocomplete="off" ><?php print_r($debe_decir)?></textarea>
+                                      autocomplete="off" disabled><?php print_r($debe_decir)?></textarea>
                               </td>
                           </Table>
                       </div>

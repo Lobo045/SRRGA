@@ -31,6 +31,12 @@ function ¤_view_total_data($id){
   return find_by_sql($sql);
 }
 
+function ¤_table_all($stance){
+  global $db;
+  $sql   =" SELECT * FROM rc_jucio WHERE time_type = $stance;";
+  return find_by_sql($sql);
+}
+
 function ¤_view_total_comp($id){
   global $db;
   $sql   =" SELECT * FROM rc_jucio_compa WHERE id_juico= $id";

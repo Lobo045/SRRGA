@@ -7,7 +7,7 @@
   $uaenc = remove_junk(ucfirst($user['user_enc']));
 
   $place_equip = $_REQUEST['RC'];
-  $inhumation_f = ¤_table_all('rc_jucio',1);
+  $inhumation_f = ¤_table_all(1);
 
 ?>
 
