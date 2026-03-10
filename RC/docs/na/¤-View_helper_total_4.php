@@ -300,7 +300,7 @@ $doc_total =
         <p style="text-align: right;"><br></p>
         <p style="text-align: left;"><br></p>
         <p style="text-align: right;"><br></p>
-        <p>Tengase por recibido el escrito del C. '.$comp_answer.' por sus Propios Derechso promoviendo Jucio Administrvio
+        <p>Téngase por recibido el anterior escrito del C. '.$comp_answer.' promoviendo Jucio Administrvio
             de Aclaracion de Acta, Mismo que se admite en la via y forma legal propuesta. Fórmese expediente y
             regístrarse como corresponde el libro de gobierno.</p>
         <p>Asimismo, en su oportunidad dictase la resolución correspondiente.</p>
@@ -309,7 +309,7 @@ $doc_total =
         <p><br></p>
         <p><br></p>
         <p><br></p>
-        <p>Así y con fundamento en el artículo 137 del Código Civil en vigot, lo acordó y forma el
+        <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y forma el
             '.$doc_info[0]['director'].', DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
         <p><br></p>
         <p style="text-align: right;"><br></p>

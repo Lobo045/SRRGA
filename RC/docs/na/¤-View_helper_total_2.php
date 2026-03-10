@@ -498,7 +498,7 @@ $doc_total =
         <hr><br>
         <hr>
         </div>
-        <p><span style="font-size: '.$font.';">instaurado el Procedimiento Administrativo de Aclaración, cuyo expediente se
+        <p><span style="font-size: '.$font.';">insaturando el Procedimiento Administrativo de Aclaración, cuyo expediente se
             cita al rubro, a que se centrae el segundo párrafo del artículo 137 del Código Civil vigente en el
             Estado , respecto del acta de '.$actos[$doc_info[0]['acto']].' número '.$doc_info[0]['acta'].', levantada con fecha '.$dateArray.',
             ante el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEÓN.</span></p>

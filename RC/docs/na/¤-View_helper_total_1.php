@@ -226,7 +226,7 @@ $doc_total =
     <p style='text-align: left; margin-left: 20px;'><span style='font-size: 19px;'>Apoyan mi solicitud de los siguientes
         hechos:</span></p>
     <p style='text-align: center;'><span style='font-size: 19px;'>H E C H O S:</span></p>
-    <p style='text-align: left; margin-left: 10%; margin-right: 10%;'><span style='font-size: 19px;'>I. Con fecha 
+    <p style='text-align: left; margin-left: 20px;'><span style='font-size: 19px;'>I. Con fecha 
         ".$dateArray.", queda inscrita el acta de ".$actos[$doc_info[0]['acto']]." numero ".$doc_info[0]['acta'].", levantada por el oficial
           ".$doc_info[0]['oficialia'].", del Registro Civil del Municipio de ".$doc_info[0]['municipio'].", NUEVO LEON, en la cual aparecen siguientes errores
         involuntarios:</span></p>
@@ -349,7 +349,9 @@ $doc_total =
                 ESTADO</span></strong></p>
           <p style="text-align: left;"><strong><span style="font-size: 13px;">C. DIRECTOR GENERAL DEL REGISTRO CIVIL EN EL
                 ESTADO.</span></strong></p>
-          <div style="font-size: 11px;">
+          <p style="text-align: left;"><strong><span style="font-size: 13px;">Presente .-</span></strong></p>
+
+          <div style="font-size: 13px;">
             <span class="under">'.$comp_answer.'</span><hr>
             <br><hr>
           </div>'.$comp_redaccion.'
@@ -357,24 +359,25 @@ $doc_total =
               del Registro Civil que acompaño, solicito se tramite el Procedimiento de Aclaración a que se
               contrae el segundo párrafo del Artículo 137 del Código Civil vigente en el Estado, respecto del
               Acta(s) del Estado Civil.</span></p>
-          <p style="text-align: left; margin-left: 5%; "><span style="font-size: 13px;">Apoyan mi solicitud de los siguientes
-              hechos:</span></p>
+          <p style="text-align: left; margin-left: 5%; "><span style="font-size: 13px;">Apoyan mi solicitud de los siguientes hechos:</span></p>
 
 
           <div style="font-size: 11.5px; margin-left: 2.5%; margin-right: 2.5%; ">
             <p style="text-align: center;"><span >H E C H O S:</span></p>
-            <p style="text-align: left;  "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
+            <p style="text-align: left; margin-left: 5%; "><span >I. Con fecha '.$dateArray.', queda incrita el acta de '.$actos[$doc_info[0]['acto']].' numero '.$doc_info[0]['acta'].', levantada por el oficial
                   '.$doc_info[0]['oficialia'].', del Registro Civil del Municipio de '.$doc_info[0]['municipio'].', NUEVO LEON, en la cual aparecen siguientes errores
                 involuntarios:</span></p>
-            <p style="text-align: left; ">
-            <div style="text-align: left; ">
+            <p style="text-align: left; margin-left: 5%;">
+            <div style="text-align: left; margin-left: 5%;">
+            <p><br></p>
               <div class="text_area">
               <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.$wrong.'</div>
               </div>
             </div>
             <p><br></p>
-            <div style=" "><span>II. En el acta de referencia la información correcta debe de ser:</span></div>
-            <div style="text-align: left;  ">
+            <p><br></p>
+            <div style="text-align: left; margin-left: 5%;"><span>II. En el acta de referencia la información correcta debe de ser:</span></div>
+            <div style="text-align: left; margin-left: 5%; ">
               <div class="text_area">
               <div style="font-size:'.$font.'; white-space:pre-wrap; ">'.$correcion.'</div>
               </div>

@@ -100,8 +100,8 @@ $total_lines = $lenght;
 for ($i = 0; $i < $lenght; $i++){
     $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'].". ";
     $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
-    $correcion .= $doc_correciones[$i]['tipo']." debe decir ".$doc_correciones[$i]['correcion'].". ";
-    $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+    $correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].". ";
+    $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'].". ";
     $debe_decir .= $doc_correciones[$i]['correcion'];
 
     if($i === $lenght-1){
@@ -183,7 +183,7 @@ $debe = explode("\n", $wrong);
                     </td>
                 </tr>
             </table>
-        <div class="pdfhtml-view-div">
+        <!-- <div class="pdfhtml-view-div">
         <?php
         if($select_type === '1'){
         include ('docs\na\¤-View_helper_total_1.php');
@@ -196,7 +196,12 @@ $debe = explode("\n", $wrong);
         }   
         echo $doc_total
         ?>
+        </div> -->
+      <table class="table">
+        <div class="pdf-view-div">
+          <embed src= "¤-generate_helper.php?selectType=<?php echo $select_type; ?>&id=<?php echo $doc_id; ?>">
         </div>
+      </table>
 
       </div>
   </div></div></div></div>
