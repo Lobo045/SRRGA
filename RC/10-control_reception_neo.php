@@ -312,7 +312,7 @@ function generateRandomHexColor() {
         </div>
 <?php elseif($select_type === '2'):; ?>
 
-    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado <?php echo sizeof($alma2select) ?>
+    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado <?php echo($select_type) ?>
 
   </strong>
   <div class="pull-right">
@@ -352,7 +352,7 @@ function generateRandomHexColor() {
                 <td class="text-center"> </td>
                 <td class="text-center"> </td>
                 <td class="text-center"> </td>
-                <td class="text-center" <?php //Funcion de Botones?>>
+                <td class="text-center" <?php //Funcion de Botones?>> 
                 </td>
               </tr>
               <?php else: ?>

@@ -1521,7 +1521,15 @@ function secure_rev_ra_2($ra1,$ra2) {
     return find_by_sql($sql);
   }
 
-  function lookup_precio($item_id, $date){
+  function lookup_precio_homo($item_id, $date){
+    global $db;
+    $sql  ="  SELECT price from price 
+              WHERE item_id = {$item_id} and valido <= '{$date}' 
+              ORDER BY valido DESC LIMIT 1";
+    return(find_by_sql($sql));
+  }
+
+    function lookup_precio_unic($item_id, $date){
     global $db;
     $sql  ="  SELECT price from price 
               WHERE item_id = {$item_id} and valido <= '{$date}' 
@@ -1836,6 +1844,13 @@ $sql  ="  SELECT id FROM format_key
           AND select_type = {$select}
           AND pla_ent = {$place}
           AND process = 0;";
+    return find_by_sql($sql);
+}
+
+function search_fromKeyFormat($place, $select, $id_ref){
+$sql  ="  SELECT id FROM format_key 
+          WHERE pla_ent = $place AND select_type = $select
+          AND id_fo_pro <= $id_ref";
     return find_by_sql($sql);
 }
 

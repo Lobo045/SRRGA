@@ -16,6 +16,8 @@
   $formatoHomologado = get_name_doc();
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
+  $formatoUnicoPrecio = ["",70, NULL, 113];
+
 
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
   $noFolio = (int)$unic_info[0]['ra2_entr'] - (int)$unic_info[0]['restantes'] + 1;
@@ -51,6 +53,7 @@
 
     $total = $data_12 - $data_1 + 1;
     $constData_1 = (int)$data_1;
+    $noFolioUnic = (int)$data_3;
     $i = 1;
 
     ?>
@@ -65,6 +68,8 @@
     </script>
     <?php
 
+    $precio = $formatoUnicoPrecio[$data_23];
+
     if($data_16 != ''){
       if(lookUp_keyValue($select_type, $place, $data_1, $data_12)){
 
@@ -73,11 +78,12 @@
         $sql .= " ) VALUES ";  
 
         while($i < $total){
-        $sql .= " ('{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$data_3}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
+        $sql .= " ('{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
         $i = $i + 1; 
+        $noFolioUnic = $data_3 + $i;
         $constData_1 = $constData_1 + 1; 
         } 
-        $sql .= "( '{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$data_3}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
+        $sql .= "( '{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
 
         $db->query($sql);
 
@@ -106,11 +112,12 @@
         $sql .= " ) VALUES ";  
 
         while($i < $total){
-        $sql .= " ('{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$data_3}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
+        $sql .= " ('{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
         $i = $i + 1; 
+        $noFolioUnic = $data_3 + $i;
         $constData_1 = $constData_1 + 1; 
         } 
-        $sql .= "( '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$data_3}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
+        $sql .= "( '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
 
         $db->query($sql);
 

@@ -55,19 +55,27 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
   }
   if($campo === 'registro' AND $select_type === '2'){
-    $temp = lookup_precio($valor, $date_reg);
+    $temp = lookup_precio_homo($valor, $date_reg);
     $precio = $temp[0][0];
-    $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    if($valor === '22'){
+      $db->query("UPDATE formato_almacen SET precio = NUll, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    }else{
+      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    }
   };
   if($campo === 'registro' AND $select_type === '1'){
     $precio = 0;
     if($valor === '1'){
-      $precio = 68;
+      $precio = 70;
     }if($valor === '3'){
       $precio = 113;
     }
-
-    $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    if($valor === '2'){
+      $db->query("UPDATE formato_almacen SET precio = NUll, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    }else{
+      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    }
+    
   };
   echo "ok";
   exit;
@@ -193,57 +201,118 @@ while ($r = $result_select->fetch_assoc()) {
             <td contenteditable="false" data-campo="fo_homo" data-reg="<?= $i ?>"><?= $i ?? '' ?></td>
             <!-- <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td> -->
 
-            <?php if($select_type === '1'): 
+            <?php if($select_type === '1' && $dato['registro'] != '2'): 
               $fech_dato = substr( $dato['date_reg'], 0, 10);
               ?>
-            <td>
-              <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-            </td>       
-            <td>
-              
-              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
-                <option value="">-- Seleccionar --</option>
-                <?php 
-                $n = 1;
-                foreach ($unic_format as $op): ?>
-                  <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n? 'selected' : '' ?>>
-                    <?= htmlspecialchars($op) ?>
-                  </option>
-                <?php 
-                $n = $n + 1;
-              endforeach; ?>
-              </select>
-            </td>
-            
-            <?php elseif($select_type === '2'): 
+              <td>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>       
+              <td>
+                
+                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php 
+                  $n = 1;
+                  foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n? 'selected' : '' ?>>
+                      <?= htmlspecialchars($op) ?>
+                    </option>
+                  <?php 
+                  $n = $n + 1;
+                endforeach; ?>
+                </select>
+                </td>
+                <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
+                <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
+                <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
+                <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
+                <td>
+                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                </td>
+                </tr>
+            <?php elseif($select_type === '1' && $dato['registro'] === '2'):
               $fech_dato = substr( $dato['date_reg'], 0, 10);
               ?>
-            <td>
-              <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-            </td>            
-            <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
-            <td contenteditable="true" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
-            <td>
-              <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" data-date="<?= $fech_dato ?>">
-                <option value="">-- Seleccionar --</option>
-                <?php foreach ($registros_posibles as $op): ?>
-                  <option value="<?= $op['id'] ?>" <?= ($dato['registro'] ?? '') == $op['id'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($op['Name']) ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-            </td>
+              <td>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>       
+              <td>
+                
+                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php 
+                  $n = 1;
+                  foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n? 'selected' : '' ?>>
+                      <?= htmlspecialchars($op) ?>
+                    </option>
+                  <?php 
+                  $n = $n + 1;
+                endforeach; ?>
+                </select>
+                </td>
+                <td contenteditable="false" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
+                <td contenteditable="false" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
+                <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
+                <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
+                <td>
+                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                </td>
+                </tr>
             <?php endif;?>
 
-
-            <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
-            <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
-            <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
-            <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
-            <td>
-              <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-            </td>
-          </tr>
+            <?php if($select_type === '2' && $dato['registro'] != '22'): 
+                $fech_dato = substr( $dato['date_reg'], 0, 10);
+                ?>
+              <td>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>            
+              <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
+              <td contenteditable="true" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
+              <td>
+                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" data-date="<?= $fech_dato ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php foreach ($registros_posibles as $op): ?>
+                    <option value="<?= $op['id'] ?>" <?= ($dato['registro'] ?? '') == $op['id'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars($op['Name']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </td>
+              <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
+              <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
+              <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
+              <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
+              <td>
+                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>
+              </tr>
+            <?php elseif($select_type === '2' && $dato['registro'] == '22'): ?>
+              <!-- else for cancaled -->
+              <td>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>            
+              <td contenteditable="false" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
+              <td contenteditable="false" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
+              <td>
+                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" data-date="<?= $fech_dato ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php foreach ($registros_posibles as $op): ?>
+                    <option value="<?= $op['id'] ?>" <?= ($dato['registro'] ?? '') == $op['id'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars($op['Name']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </td>
+              <td contenteditable="false" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
+              <td contenteditable="false" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
+              <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
+              <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
+              <td>
+                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>
+              </tr>
+            <?php endif;?>
         <?php endfor; ?>
       </tbody>
     </table>

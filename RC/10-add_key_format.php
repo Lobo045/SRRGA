@@ -43,12 +43,18 @@
 
     $secondaryQuerry = search_betweenKeyFormat_pt2($place, $data_2, $id_fo_pro);
 
+    $tercaryQuerry = search_fromKeyFormat($place, $data_2, $id_fo_pro);
+    
+    foreach ($tercaryQuerry as $query) {
+      echo "<script>console.log('".$query['id']."')</script>";
+      $id_query = $query['id'];
+      global $db;
+      $sql3  = "UPDATE format_key SET process = 1, restantes = 0 WHERE id = {$id_query};";
+      $db->query($sql3);
+    }
+
     if($secondaryQuerry != NULL){
       $getdata = get_format_key($place, $data_2, $data_1);
-      //Que el formato con el id solo se le agregen los restantes 
-      
-
-      //Que todos los formatos con numero de folios menor a data_1 se marquen como usados
     }
 
 
@@ -91,7 +97,7 @@
           <table class="table">
 
             <td class="text-center" style="width: 50%;">
-              <label for="data-1">Numeo de folio en el que vas:</label>
+              <label for="data-1">Numero de folio en el que vas:</label>
               <input type="text" class="form-control form-number text-center" name="data-1" minlength="0" maxlength="100" value="<?php echo remove_junk($data_i['menu_name']);?>">
             </td>
             <input type="hidden" class="form-control form-number text-center" name="data-2" minlength="0" maxlength="100" value="<?php echo $select;?>">
