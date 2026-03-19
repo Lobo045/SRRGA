@@ -29,7 +29,7 @@
         <a href="Ξ-control_type" class="btn btn-info"><span class="glyphicon-btn-xl glyphicon-list-alt"></span>Tipo Mantenimiento</a>
         <a href="Ξ-control_time" class="btn btn-info"><span class="glyphicon-btn-xl glyphicon-list-alt"></span>Tipo Tiempo</a>
       </div>
-      <?PHP //div panel body?>
+      <?PHP ///div panel body?>
     </div>
 </div>
 

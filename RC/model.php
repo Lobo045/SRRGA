@@ -146,10 +146,10 @@ $model_files = find_all('model');
                 <td class="text-center"> <?php echo read_date($model_file['first_mov']); ?></td>
                 <td class="text-center">
                     <div class="btn-group">
-                    <a href="view_model.php?id=<?php echo (int)$model_file['id'];?>" class="btn btn-info btn-xs"  title="Ver" data-toggle="tooltip">
+                    <a href="Ξ-view_model.php?id=<?php echo (int)$model_file['id'];?>" class="btn btn-info btn-xs"  title="Ver" data-toggle="tooltip">
                     <img class="img-minbot" src=".\libs\css\img\W\magni.png">
                     </a>
-                    <a href="edit_model.php?id=<?php echo (int)$model_file['id'];?>" class="btn btn-warning btn-xs"  title="Editar" data-toggle="tooltip">
+                    <a href="Ξ-edit_model.php?id=<?php echo (int)$model_file['id'];?>" class="btn btn-warning btn-xs"  title="Editar" data-toggle="tooltip">
                     <img class="img-minbot" src=".\libs\css\img\W\edit.png">
                     </a>
 

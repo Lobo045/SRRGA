@@ -9,7 +9,7 @@
 
   <div class="row"><div class="col-md-12"><div class="panel panel-default">
     <div class="panel-format-neutral clearfix">
-      <strong><span class="glyphicon-panel glyphicon-search"></span><span>Vista</span></strong>
+      <strong><span class="glyphicon-panel glyphicon-search"></span><span>vista</span></strong>
         <div class="pull-right">
           <a class="btn btn-danger" href="Ξ-control_model"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
         </div>

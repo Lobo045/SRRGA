@@ -23,7 +23,8 @@
   $data_info = search_keyFormat($user['pla_us'], $select_type);
 
   $data_total = search_keyFormat_total($user['pla_us'], $select_type);
-
+  
+  $doc_names = get_name_doc();
 
   // $homo_total = total_keyFormat($user['pla_us'], $select_type);
 
@@ -312,7 +313,7 @@ function generateRandomHexColor() {
         </div>
 <?php elseif($select_type === '2'):; ?>
 
-    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado <?php echo($select_type) ?>
+    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado 
 
   </strong>
   <div class="pull-right">
@@ -356,14 +357,15 @@ function generateRandomHexColor() {
                 </td>
               </tr>
               <?php else: ?>
-              <?php foreach ($alma2select as $alm):
-                $nombre_doc = lookup_name_doc($alm['registro']);                ?>
+              <?php foreach ($alma2select as $alm): 
+                $nombre_doc = $doc_names[$alm['registro']]['Name'];
+              ?>
               <tr>
                 <td class="text-center"> <?php echo remove_junk($alm['id'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fo_homo']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fo_sis']); ?></td>
-                <td class="text-center"> <?php print_r($nombre_doc[0][0]); ?></td>
+                <td class="text-center"> <?php echo remove_junk($nombre_doc); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['precio']) ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['banca']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['Ref_Banca']); ?></td>

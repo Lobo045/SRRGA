@@ -35,7 +35,7 @@ if($select_decry === '1'){
       elseif (strlen($_POST['data-03']) > 500){
         $session->msg('d',"Error.");
         redirect('Ξ-control_model', false);
-      }
+      } 
       elseif (strlen($_POST['data-04']) > 1){
         $session->msg('d',"Error");
         redirect('Ξ-control_model', false);
