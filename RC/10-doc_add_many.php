@@ -10,6 +10,7 @@ $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
 $unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+$fecha = date('Y/m/d');
 
 
 
@@ -39,7 +40,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   $fo_homo = intval($_POST['fo_homo']);
   $campo = $_POST['campo'];
   $valor = $_POST['valor'];
-  $date_reg = $_POST['date_reg'] ?? '';
+  $date_reg = $_POST['date_reg'];
 
   $check = $db->query("SELECT id, date_reg FROM formato_almacen WHERE fo_homo = $fo_homo");
   if ($check->num_rows > 0) {
@@ -47,8 +48,8 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   } else {
     ?>
     <script>
-    console.log("<?php echo $campo ?>")
-    console.log("<?php echo $valor ?>")
+    console.log("CAMPO: <?php echo $campo ?>")
+    console.log("valor: <?php echo $valor ?>")
     </script>
     <?php
     $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg, $campo) VALUES ($fo_homo, $select_type, $place, CURRENT_TIMESTAMP, '{$db->escape($valor)}')");
@@ -68,7 +69,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     if($valor === '1'){
       $precio = 70;
     }if($valor === '3'){
-      $precio = 113;
+      $precio = 117;
     }
     if($valor === '2'){
       $db->query("UPDATE formato_almacen SET precio = NUll, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
@@ -106,7 +107,6 @@ $datos = [];
 $result = $db->query("SELECT * FROM formato_almacen WHERE fo_homo BETWEEN $inicio_rango AND $fin_rango AND (select_type = $select_type AND lugar = $place)");
 while ($r = $result->fetch_assoc()) $datos[$r['fo_homo']] = $r;
 
-// ====== SELECT para tipo_doc ======
 $registros_posibles = [];
 $result_select = $db->query("SELECT id, Name FROM name_doc WHERE id > 0");
 while ($r = $result_select->fetch_assoc()) {
@@ -151,7 +151,7 @@ while ($r = $result_select->fetch_assoc()) {
 
         <?php endif ?>
 
-          <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>" class="btn btn-danger"><span class='glyphicon glyphicon-circle-arrow-left'></span>Regresar</a>
+        <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>" class="btn btn-danger"><span class='glyphicon glyphicon-circle-arrow-left'></span> Regresar </a>
         <a href="10-doc_add_many?select_type=<?php echo $select_type ?>" class="btn btn-success"><span class='glyphicon glyphicon-save'></span> Guardar </a>
       </div>
     </div>
@@ -174,7 +174,6 @@ while ($r = $result_select->fetch_assoc()) {
           <?php if($select_type === '1'): ?>
           <th>Numero de Folio</th>
           <th>Fecha de Registro</th>
-          <!-- <th> No. Cadena de acta:</th> -->
           <th>Tipo de Formato</th>
           <th>Precio</th>
           <th>Banca</th>

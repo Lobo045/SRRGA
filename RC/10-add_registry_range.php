@@ -16,7 +16,7 @@
   $formatoHomologado = get_name_doc();
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
-  $formatoUnicoPrecio = ["",70, NULL, 113];
+  $formatoUnicoPrecio = ["",70, NULL, 117];
 
 
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
@@ -46,7 +46,7 @@
     $data_6 = remove_junk($db->escape($_POST['data-6'])); //  Fecha de Deposito:
 
     $data_23 = remove_junk($db->escape($_POST['data-23']));//Registro
-    $data_16 = remove_junk($db->escape($_POST['data-16'])); // FOLIO SISTEMA: 
+    $data_16 = remove_junk($db->escape($_POST['data-16'])); // Fecha de Registro
 
     $place = $user['pla_us'];
     $precio = 0;
@@ -70,75 +70,77 @@
 
     $precio = $formatoUnicoPrecio[$data_23];
 
-    if($data_16 != ''){
-      if(lookUp_keyValue($select_type, $place, $data_1, $data_12)){
+    redirect('10-bulk_registry_range?select_type=1&inicio='.$data_1.'&fin='.$data_12.'&data_2='.$data_2.'&data_3='.$data_3.'&data_4='.$data_4.'&data_5='.$data_5.'&data_6='.$data_6.'&data_23='.$data_23.'&data_16='.$data_16);
 
-        global $db;
-        $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel ,fo_homo,fo_sis,fo_uni,registro,precio,banca,Ref_Banca, date_dept";
-        $sql .= " ) VALUES ";  
+    // if($data_16 != ''){
+    //   if(lookUp_keyValue($select_type, $place, $data_1, $data_12)){
 
-        while($i < $total){
-        $sql .= " ('{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
-        $i = $i + 1; 
-        $noFolioUnic = $data_3 + $i;
-        $constData_1 = $constData_1 + 1; 
-        } 
-        $sql .= "( '{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
+    //     global $db;
+    //     $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel ,fo_homo,fo_sis,fo_uni,registro,precio,banca,Ref_Banca, date_dept";
+    //     $sql .= " ) VALUES ";  
 
-        $db->query($sql);
+    //     while($i < $total){
+    //     $sql .= " ('{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
+    //     $i = $i + 1; 
+    //     $noFolioUnic = $data_3 + $i;
+    //     $constData_1 = $constData_1 + 1; 
+    //     } 
+    //     $sql .= "( '{$select_type}', '{$place}', '{$data_16} 00:00:00', CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
 
-        $newTotal = $newNum - $total;
+    //     $db->query($sql);
 
-          $sql1  = "UPDATE format_key";
-          $sql1 .=" SET restantes = {$newTotal}";  
-          $sql1 .=" WHERE id = {$idFormatKey};";
-          $db->query($sql1);
+    //     $newTotal = $newNum - $total;
 
-
-
-        $session->msg("s", "Agregado Correcto");
-
-        redirect('10-control_reception_neo?select_type='.$select_type);
-
-      }else{
-        $session->msg("d", "Favor de elegir un rango dentro de {$format_info[0]['ra1_entr']} a {$format_info[0]['ra2_entr']}");
-        redirect('10-control_reception_neo?select_type='.$select_type);
-      }      
-    }else {
-      if(lookUp_keyValue($select_type, $place, $data_1, $data_12)){
-
-        global $db;
-        $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel ,fo_homo,fo_sis,fo_uni,registro,precio,banca,Ref_Banca, date_dept";
-        $sql .= " ) VALUES ";  
-
-        while($i < $total){
-        $sql .= " ('{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
-        $i = $i + 1; 
-        $noFolioUnic = $data_3 + $i;
-        $constData_1 = $constData_1 + 1; 
-        } 
-        $sql .= "( '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
-
-        $db->query($sql);
-
-        $newTotal = $newNum - $total;
-
-          $sql1  = "UPDATE format_key";
-          $sql1 .=" SET restantes = {$newTotal}";  
-          $sql1 .=" WHERE id = {$idFormatKey};";
-          $db->query($sql1);
+    //       $sql1  = "UPDATE format_key";
+    //       $sql1 .=" SET restantes = {$newTotal}";  
+    //       $sql1 .=" WHERE id = {$idFormatKey};";
+    //       $db->query($sql1);
 
 
 
-        $session->msg("s", "Agregado Correcto");
+    //     $session->msg("s", "Agregado Correcto");
 
-        redirect('10-control_reception_neo?select_type='.$select_type);
+    //     redirect('10-control_reception_neo?select_type='.$select_type);
 
-      }else{
-        $session->msg("d", "Favor de elegir un rango dentro de {$format_info[0]['ra1_entr']} a {$format_info[0]['ra2_entr']}");
-        redirect('10-control_reception_neo?select_type='.$select_type);
-      }      
-    }
+    //   }else{
+    //     $session->msg("d", "Favor de elegir un rango dentro de {$format_info[0]['ra1_entr']} a {$format_info[0]['ra2_entr']}");
+    //     redirect('10-control_reception_neo?select_type='.$select_type);
+    //   }      
+    // }else {
+    //   if(lookUp_keyValue($select_type, $place, $data_1, $data_12)){
+
+    //     global $db;
+    //     $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel ,fo_homo,fo_sis,fo_uni,registro,precio,banca,Ref_Banca, date_dept";
+    //     $sql .= " ) VALUES ";  
+
+    //     while($i < $total){
+    //     $sql .= " ('{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}'),";
+    //     $i = $i + 1; 
+    //     $noFolioUnic = $data_3 + $i;
+    //     $constData_1 = $constData_1 + 1; 
+    //     } 
+    //     $sql .= "( '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$constData_1}', '{$data_2}','{$noFolioUnic}', {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}' );";
+
+    //     $db->query($sql);
+
+    //     $newTotal = $newNum - $total;
+
+    //       $sql1  = "UPDATE format_key";
+    //       $sql1 .=" SET restantes = {$newTotal}";  
+    //       $sql1 .=" WHERE id = {$idFormatKey};";
+    //       $db->query($sql1);
+
+
+
+    //     $session->msg("s", "Agregado Correcto");
+
+    //     redirect('10-control_reception_neo?select_type='.$select_type);
+
+    //   }else{
+    //     $session->msg("d", "Favor de elegir un rango dentro de {$format_info[0]['ra1_entr']} a {$format_info[0]['ra2_entr']}");
+    //     redirect('10-control_reception_neo?select_type='.$select_type);
+    //   }      
+    // }
 
 
  }

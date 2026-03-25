@@ -1653,7 +1653,7 @@ function lookuplast_format_start($place, $select_type)
   global $db;
   $sql = "SELECT fo_homo, fo_sis, fo_uni FROM formato_almacen
         WHERE select_type = {$select_type} AND lugar = {$place}
-        ORDER BY date_reg DESC, fo_homo DESC  
+        ORDER BY cancel DESC, fo_homo DESC  
         LIMIT 1 ";
   $result = $db->query($sql);
   return($db->num_rows($result) === 0 ? true : false);
@@ -1662,7 +1662,7 @@ function lookuplast_format_start($place, $select_type)
 function lookuplast_format($place, $select_type){
 $sql  =" SELECT fo_homo, fo_sis, fo_uni FROM formato_almacen
         WHERE select_type = {$select_type} AND lugar = {$place}
-        ORDER BY date_reg DESC, fo_homo DESC  
+        ORDER BY cancel DESC, fo_homo DESC  
         LIMIT 1;";
     return find_by_sql($sql);
 }
@@ -1670,7 +1670,7 @@ $sql  =" SELECT fo_homo, fo_sis, fo_uni FROM formato_almacen
 function lookuplast_format_end($place){
 $sql  =" SELECT last_move, select_type FROM cierre_formato
         WHERE place = $place
-        ORDER BY last_move DESC  
+        ORDER BY cancel DESC  
         LIMIT 1;";
     return find_by_sql($sql);
 }

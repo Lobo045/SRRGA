@@ -509,9 +509,7 @@ elseif($select_type === '1'){
           <?php elseif($select_type === '2'): ?>
           <th class="text-center" style="width: 5%;">No. DE FOLIO HOMOLOGADO:</th>
           <?php endif ?>
-
           <th class="text-center" style="width: 20%;"> FOLIO SISTEMA :</th>
-
           <?php if($select_type === '1'): ?>
           <?php elseif($select_type === '2'): ?>
           <th class="text-center" style="width: 20%;"> FOLIO FORMATO ÚNICO (NAC):</th>
@@ -521,7 +519,7 @@ elseif($select_type === '1'){
           <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
           <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
           <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
-          <th class="text-center" style="width: 10%;">Acciones:</th>
+          <!-- <th class="text-center" style="width: 10%;">Acciones:</th> -->
 				</tr>
 			</thead>
 			<tbody>
@@ -552,9 +550,9 @@ elseif($select_type === '1'){
             <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
 
-            <td class="text-center" <?php //Funcion de Botones?>>
+            <!-- <td class="text-center" <?php //Funcion de Botones?>>
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
-            </td>
+            </td> -->
 				</tr>
 				<?php 
 					}

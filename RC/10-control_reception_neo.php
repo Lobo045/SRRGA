@@ -49,7 +49,7 @@
   $selector = $res['id'];
 
   $sql  = "UPDATE formato_almacen";
-  $sql .=" SET registro = 3, precio = 113";  
+  $sql .=" SET registro = 3, precio = 117";  
   $sql .=" WHERE id = {$selector};";
   $db->query($sql);
   }

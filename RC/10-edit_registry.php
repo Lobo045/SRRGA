@@ -17,6 +17,7 @@
   $alamid = $alam[0]['id'];
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
+  $formatoUnicoPrecio = ["",70, NULL, 117];
 
   // $formatoHomologado= ["NAC EXTEMPORANEO", "MATRIMONIO OFICIALÍA", "MATRIMONIO DOMICILIO","DEFUNCIÓN SOLTERO","DEFUNCIÓN CASADO","DIVORCIO","RECONOCIMIENTO","ADOPCIÓN Y TUTELA","INSCRIPCIÓN SENTENCIA","INSCRIPCIÓN EXTRANJERO","NACIMIENTO EXENTO","NAC EXTEMPORANEO EXENTO","MATRIMONIO OFICIALÍA EXENTO","MATRIMONIO DOMICILIO EXENTO","DEFUNCIÓN SOLTERO EXENTO","DEFUNCIÓN CASADO EXENTO","DIVORCIO EXENTO","RECONOCIMIENTO EXENTO","ADOPCIÓN Y TUTELA EXENTO","INSCRIPCIÓN SENTENCIA EXENTO","INSCRIPCIÓN EXTRANJERO EXENTO","CANCELADO","STOCK"];
 
@@ -41,8 +42,8 @@
     $precio = 0;
 
 
-    if($data_23 === '1' and $select_type === '1'){
-    $precio = 65;
+    if($select_type === '1'){
+    $precio = $formatoUnicoPrecio[$data_23];
     }else if($select_type === '2'){
       $price = lookup_precio($data_23);
       $precio = $price[0]['price'];

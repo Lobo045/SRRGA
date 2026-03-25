@@ -474,6 +474,8 @@ function tendenciaLineal($data) {
     return holtWintersForecast($data);
 }
 
-
-
-
+function get_phone($user_id){
+  global $db;
+  $sql   ="SELECT telefono  FROM user_phone WHERE id_user = {$user_id}";
+  return find_by_sql($sql);
+}
