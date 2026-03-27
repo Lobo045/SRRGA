@@ -87,7 +87,6 @@ if($solu_rep === '2'){
     $query  .=" WHERE (id ='{$id_decry}' and solu_dept IN (2) and active = '1');";
     $result = $db->query($query);
     if($result && $db->affected_rows() === 1){
-      //Informatica asignacion (HotFix porque se fue isa)
         $date    = make_date();
         $query1   = "UPDATE p_usupport SET";
         $query1  .=" us_assign ='{$random_value[0]}',assign_mov='{$date}',us_assign_mov='{$us_03}'";
@@ -99,7 +98,10 @@ if($solu_rep === '2'){
         redirect('Ψ-assign_inf?data='.$data_id, false);
       }
       $msgint = msg_int($id_decry,$data_20,$useradd,$area,$date);
-      $session->msg('s',"La Solicitud ha sido enviado. "); redirect('Ψ-request_arch', false);} 
+        redirect('mensaje?user_id='.$random_value[0].'&redirect=Ψ-request_arch&msj=1', false);
+        // redirect('mensaje?user_id=1&redirect=Ψ-request_arch&msj=1', false);
+      // $session->msg('s',"La Solicitud ha sido enviado. "); redirect('Ψ-request_arch', false);
+      } 
     else {$session->msg('d',' Lo siento, Actualización falló.'); redirect('Ψ-send_request_to_inf?data='.$data_id, false);}
   }
 } else{$session->msg("d", $errors); redirect('Ψ-send_request_to_inf?data='.$data_id, false);}

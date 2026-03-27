@@ -71,9 +71,13 @@ if(isset($_POST['ø-reply_doc_A'])){
 
 
   if($select_type === '0' ){
-  redirect('ø-control_data_requests',false);
+  // redirect('ø-control_data_requests',false);
+  // redirect('mensaje?user_id=1&redirect=ø-control_data_requests&msj=2', false);
+  redirect('mensaje?user_id='.$random_value[0].'&redirect=ø-control_data_requests&msj=2', false);
   }else{
-  redirect('ø-control_data_requests_admin',false);
+  // redirect('ø-control_data_requests_admin',false);
+  // redirect('mensaje?user_id=1&redirect=ø-control_data_requests_admin&msj=2', false);
+  redirect('mensaje?user_id='.$random_value[0].'&redirect=ø-control_data_requests_admin&msj=2', false);
   }  
   }
 ?>

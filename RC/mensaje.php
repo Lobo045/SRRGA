@@ -2,6 +2,14 @@
 require_once('includes/load.php');
 
 $user_id = $_GET['user_id'];
+$redirect = $_GET['redirect'];
+$msj = $_GET['msj'];
+
+$mensaje=["","La Solicitud ha sido enviado.", "La Solicitud ha sido enviado."];
+$tipos = ["","una duplicidad","un oficio de juridico"];
+
+$tipo = $tipos[$msj];
+
 $get_user = get_phone($user_id);
 $telefono = $get_user[0]['telefono'];
 
@@ -13,9 +21,20 @@ $data = array(
     "to" => "{$telefono}", // formato correcto
     "type" => "template",
     "template" => array(
-        "name" => "duplicidad_pendiente ",
+        "name" => "mensaje_a_informatica",
         "language" => array(
             "code" => "es_MX"
+        ),
+        "components" => array(
+            array(
+                "type" => "body",
+                "parameters" => array(
+                    array(
+                        "type" => "text",
+                        "text" => !empty($tipo) ? strval($tipo) : "N/A"
+                    )
+                )
+            )
         )
     )
 );
@@ -43,5 +62,6 @@ curl_close($curl);
 echo $result;
 echo $telefono;
 
-// redirect('home')
+$session->msg('s',$mensaje[$msj]); 
+redirect($redirect);
 ?>
