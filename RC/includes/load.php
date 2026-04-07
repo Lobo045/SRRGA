@@ -1,11 +1,8 @@
 
 <?php
-// date_default_timezone_set('America/New_York'); // Replace with your desired timezone
-//Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
-date_default_timezone_set("America/Monterrey");
- //Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
-// ("America/Monterrey");
-//Europe/Berlin
+// date_default_timezone_set("America/Monterrey"); //Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
+date_default_timezone_set("America/Chihuahua"); //Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
+
 
 include_once('libs/composer/vendor/autoload.php'); 
 // -----------------------------------------------------------------------
@@ -41,8 +38,6 @@ require_once(LIB_PATH_INC.'11-Brig.php');
 require_once(LIB_PATH_INC.'32-mod-10.php');
 require_once(LIB_PATH_INC.'¤-judgment.php');
 require_once(LIB_PATH_INC.'♤-Brig.php');
-
-
 require_once(LIB_PATH_INC.'sql.php');
 require_once(LIB_PATH_INC.'g-connect.php');
 //require_once(LIB_PATH_INC.'upload-doc.php');//

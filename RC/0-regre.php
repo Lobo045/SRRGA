@@ -1,5 +1,5 @@
 <?php
-date_default_timezone_set("America/Monterrey"); //Zona Horaria (lis datos grabar con una hora adelantada o atrazada cambiar este dato)
+date_default_timezone_set("America/Chihuahua"); //Zona Horaria (lis datos grabar con una hora adelantada o atrazada cambiar este dato)
 /**************************************************************
 * TITLE : Countdown to any particular date or event           *
 * Credits    : Louai Munajim                                  *
