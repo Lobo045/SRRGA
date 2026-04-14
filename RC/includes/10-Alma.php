@@ -1670,7 +1670,7 @@ $sql  =" SELECT fo_homo, fo_sis, fo_uni FROM formato_almacen
 function lookuplast_format_end($place){
 $sql  =" SELECT last_move, select_type FROM cierre_formato
         WHERE place = $place
-        ORDER BY cancel DESC  
+        ORDER BY last_move DESC  
         LIMIT 1;";
     return find_by_sql($sql);
 }
@@ -2002,6 +2002,22 @@ function lookup_formatokey($id){
               WHERE fo_homo = {$id_fomat} AND select_type = {$select_type} and lugar = {$place}; ";
     $result = $db->query($sql);
     return($db->num_rows($result) === 0 ? false : true);
+  }
+
+
+  function lookUp_name_place($place, $select_type){
+    global $db; 
+    $sql = " SELECT * FROM format_key WHERE pla_ent = $place and select_type = $select_type limit 1; ";
+    return find_by_sql($sql);
+  }
+
+  function get_Municipio_Oficialia($place){
+    global $db;
+    $sql = "SELECT p.pla_ofi, m.name
+            FROM places p
+            LEFT JOIN municipality m ON m.id = p.pla_mun_id
+            WHERE p.id = $place;";
+    return find_by_sql($sql);
   }
 
 ?>

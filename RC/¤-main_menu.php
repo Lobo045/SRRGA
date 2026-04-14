@@ -88,7 +88,7 @@
             </td>            <td class="text-center"> <?php echo $reqop['curp'];?></td>
             <td class="text-center"> <?php echo $reqop['nom']." ".$reqop['ap_pat']." ".$reqop['ap_mat'];?></td>
             <td class="text-center"> <?php print_r($user_name);?></td>
-            <td class="text-center"> <?php echo $reqop['last_move'];?></td>
+            <td class="text-center"> <?php echo $reqop['first_move'];?></td>
             <td class="text-center"> <?php echo $reqop['fech_reg'];?></td>
           <td class="text-center" <?php //Funcion de Botones?>>
 
@@ -174,7 +174,7 @@
             </td>            <td class="text-center"> <?php echo $reqop['curp'];?></td>
             <td class="text-center"> <?php echo $reqop['nom']." ".$reqop['ap_pat']." ".$reqop['ap_mat'];?></td>
             <td class="text-center"> <?php print_r($user_name);?></td>
-            <td class="text-center"> <?php echo $reqop['last_move'];?></td>
+            <td class="text-center"> <?php echo $reqop['first_move'];?></td>
             <td class="text-center"> <?php echo $reqop['fech_reg'];?></td>
           <td class="text-center" <?php //Funcion de Botones?>>
 

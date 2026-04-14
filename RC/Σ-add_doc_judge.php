@@ -15,6 +15,9 @@
   $year_input_3 = ($year_input-3);
   $year_input_4 = ($year_input-4);
 
+  $fechaHoy   = date('Y-m-d');
+
+
   $actos = ["NACIMIENTO","MATRIMONIO","DIVORCIO","DEFUNCION","RECONOCIMIENTO"];
   $user = current_user();
   $userid = remove_junk(ucfirst($user['id']));
@@ -132,14 +135,14 @@ foreach ($data_acto as $dact):?>
             
               global $db;
               $sql = "INSERT INTO rc_jucio( 
-              time_type, id_user_reg,
+              time_type, id_user_reg, first_move,
               acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
               ap_pat, ap_mat, nom, fech_reg, nacn, edad,
               ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
               ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
               director) VALUES 
               (
-              0, $userid,
+              0, $userid, '{$fechaHoy}',
               $data_acto, '{$per_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
               '{$per_ap1}', '{$per_ap2}', '{$per_nom}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
               '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
@@ -195,14 +198,14 @@ foreach ($data_acto as $dact):?>
 
           global $db;
           $sql = "INSERT INTO rc_jucio(
-          time_type, id_user_reg,
+          time_type, id_user_reg, first_move,
           acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis, 
           ap_pat, ap_mat, nom, fech_reg, nacn, edad,
           ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
           ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
           director) VALUES 
           (
-          0, $userid,
+          0, $userid, '{$fechaHoy}',
           $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
           '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
           '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
@@ -257,14 +260,14 @@ foreach ($data_acto as $dact):?>
             $data_acto = '3';
             global $db;
             $sql = "INSERT INTO rc_jucio(
-            time_type, id_user_reg,
+            time_type, id_user_reg, first_move,
             acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
             ap_pat, ap_mat, nom, fech_reg, nacn, edad,
             ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
             ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
             director) VALUES 
             (
-            0, $userid,
+            0, $userid, '{$fechaHoy}',
             $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
             '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
             '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
@@ -306,14 +309,14 @@ foreach ($data_acto as $dact):?>
             $data_acto = '4';
             global $db;
             $sql = "INSERT INTO rc_jucio(
-            time_type, id_user_reg,
+            time_type, id_user_reg, first_move,
             acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis,
             ap_pat, ap_mat, nom, fech_reg, nacn, edad,
             ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
             ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2
             director) VALUES 
             (
-            0, $userid,
+            0, $userid, '{$fechaHoy}',
             $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
             '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
             '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
@@ -483,7 +486,7 @@ foreach ($data_acto as $dact):?>
   <?php if($select_decry === '1'): ?>
     <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
       <div class="panel-headingop clearfix">
-        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de bitácora de procedimiento de aclaración</span></strong>
+        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de bitácora de procedimiento de aclaración <?php echo $fechaHoy ?> </span></strong>
         <div class="pull-right">
         </div>
       </div>

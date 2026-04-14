@@ -3,13 +3,13 @@
 
 function ¤_view_open_table(){
   global $db;
-  $sql   =" SELECT id,id_binnacle_rc,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg FROM rc_jucio WHERE time_type = 0";
+  $sql   =" SELECT id,id_binnacle_rc,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg,first_move FROM rc_jucio WHERE time_type = 0";
   return find_by_sql($sql);
 }
 
 function ¤_view_close_table(){
   global $db;
-  $sql   =" SELECT id,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg FROM rc_jucio WHERE time_type = 1 LIMIT 5";
+  $sql   =" SELECT id,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg,first_move FROM rc_jucio WHERE time_type = 1 LIMIT 5";
   return find_by_sql($sql);
 }
 

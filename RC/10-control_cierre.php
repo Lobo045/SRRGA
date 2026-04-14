@@ -14,8 +14,7 @@
 
   $cerredemes = lookup_cierre($user['pla_us']);
   $ult_cierre = lookuplast_format_end($user['pla_us']);
-  // //delete this one
-  // // $homo_info = search_keyFormat_end($user['pla_us']);
+
   $folio_total = total_keyFormat_end($user['pla_us']);
   $homo_mes = date_total_end($user['pla_us'], $month);
 

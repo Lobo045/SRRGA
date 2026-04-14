@@ -30,7 +30,7 @@ if($format_info[0] === NULL){
     $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
     redirect('10-control_reception_neo?select_type='.$select_type);
 }
-$ult_res = lookuplast_format($place, $select_type);
+// $ult_res = lookuplast_format($place, $select_type);
 
 if(isset($_GET['inicio'])){
 $inicio = intval($_GET['inicio']);
@@ -46,7 +46,7 @@ $id_key_format = (int)$format_info[0]['id'];
 
 
 if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
-  $session->msg("d", "No Puede regresar a esta Pagina");
+  $session->msg("d", "Folio Emepezar: ".$ult_res[0]['fo_homo']." Folio Inicio: ".$inicio." Folio Final: ".$fin);
   redirect('10-control_reception_neo?select_type='.$select_type);
 }
 
@@ -80,7 +80,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
           ($fo_homo, $select_type, $place,
           '{$db->escape($date_reg)}',
           '{$db->escape($registro)}',
-          {$db->escape($precio)},
+           {$db->escape($precio)},
           '{$db->escape($banca)}',
           '{$db->escape($ref)}',
           '{$db->escape($date_dept)}',
