@@ -13,25 +13,31 @@ page_require_level(9);
 //Configuracion de los Datos del Area de Sistemas
 
   $fecha_view = date('d/m/Y');
-
-
   $fecha = date('Y-m-d');
   $month = date('Y-m');
+  $year = date('Y');
+
 
   if($instance === '1'){
     $count_dia    = date_total_admin_day($fecha);
     $inhumation_o = get_unic_formats_day($fecha);
     $inhumation_c = lookup_cierre_admin_day($fecha);
+    $fecha1 = $fecha;
+    $fecha2 = $fecha;
   }
   if($instance === '2'){
     $count_mes    = date_total_admin_month($month);
     $inhumation_o = get_unic_formats_month($month);
     $inhumation_c = lookup_cierre_admin_month($month);
+    $fecha1 = $month.'-01';
+    $fecha2 = $month.'-31';
   }  
   if($instance === '3'){
     $count_tot    = date_total_admin();
     $inhumation_o = get_unic_formats();
     $inhumation_c = lookup_cierre_admin();
+    $fecha1 = $year.'-01-01';
+    $fecha2 = $year.'-12-31';
   }
 
 
@@ -232,7 +238,11 @@ page_require_level(9);
           <?php foreach ($inhumation_o as $inhum):?>
           <tr>
           <td class="text-center"> <?php echo count_id();?></td>
-          <td class="text-center"><?php echo remove_junk($inhum['place']); ?></td>
+          <td class="text-center">
+          <a href="10-doc_ver_admin?select_type=&data30=<?php echo remove_junk($inhum['pla_mun_id']); ?>&data19=<?php echo remove_junk($inhum['lugar']); ?>&start_date=<?php echo $fecha1 ?>&end_date=<?php echo $fecha2 ?>"  title="Desglose" data-toggle="tooltip" style="color: black;">
+            <?php echo remove_junk($inhum['place']); ?>
+          </a>
+          </td>
           <td class="text-center"><?php echo remove_junk($inhum['unico']); ?></td>
           <td class="text-center"><?php echo remove_junk($inhum['unico_cancel']); ?></td>
 

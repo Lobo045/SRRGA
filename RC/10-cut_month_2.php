@@ -7,6 +7,7 @@
   $user             = current_user();
   $place          = $user['pla_us'];
   $month = Date('m');
+  $select_type      = $_GET['select_type'];
 
 
   // include_once('ø-a-data.php');
@@ -20,7 +21,7 @@ if (isset($_POST['submit'])) {
     $user_id        = remove_junk(ucfirst($user["id"]));
     $trn            = 1;
 
-    $data_23        = remove_junk($db->escape($_POST['data-23']));
+    $data_23        = $select_type;
     $data_sd        = remove_junk($db->escape($_POST['start_date']));
     $data_ed        = remove_junk($db->escape($_POST['end_date']));
     $fileTicket     = $_FILES['file_ticket'];
@@ -118,7 +119,7 @@ if (isset($_POST['submit'])) {
 
 
 ?>
-
+<?php if(isset($select_type)): ?>
 <div class="panel-body">
   <div class="row">
     <div id="div1" class="col-md-12"><?php echo display_msg($msg); ?></div>
@@ -137,13 +138,13 @@ if (isset($_POST['submit'])) {
 
 
     <table class="table">
-      <tr><th class="text-center" style="width: 30%;">Informacion Del Mes:</th></tr>
+      <tr><th class="text-center" style="width: 30%;">Informacion Sobre Los registros:</th></tr>
     </table>
     
           <table class="table">
           <td class="text-center" style="width: 5%;"></td>
 
-      <td class="text-center" style="width: 10%;">
+      <!-- <td class="text-center" style="width: 10%;">
         <label for="data-23">Tipo de Formato:</label>
         <select class="form-control" name="data-23" placeholder="Seleccionar" >
         <option value="">[Seleccionar]</option>
@@ -155,7 +156,7 @@ if (isset($_POST['submit'])) {
         <?php endwhile; ?>
         ?>
         </select>
-      </td>
+      </td> -->
 
           <td class="text-center" style="width: 10%;">
           <label for="start_date">Desde:</label>
@@ -207,6 +208,31 @@ if (isset($_POST['submit'])) {
 
     </div></div></div></div>
 </form>
+<?php else: ?>
+  <div class="panel-body">
+    <div class="row">
+      <div id="div1" class="col-md-12"><?php echo display_msg($msg); ?></div>
+      <div id="div2" class="col-md-12"></div>
+    </div>
+  </div>
+  <div class="row"><div class="col-md-12"><div class="panel panel-default">
+    <div class="panel-format-neutral clearfix">
+      <strong><span class="glyphicon-panel glyphicon-list-alt"></span> <span>Agregar Datos</span></strong>
+      <div class="pull-right">
 
+      </div>
+    </div>
+    <table class="table">
+      <tr><th class="text-center" style="width: 30%;">Eilje el Tipo de Formato:</th></tr>
+    </table>
+    <table class="table">
+      <td class="text-left" style="width: 15%;">
+        <a href="10-cut_month_2?select_type=1" class="btn btn-success"><span class='glyphicon glyphicon-book'>  </span> Formato Unico</a>
+        <a href="10-cut_month_2?select_type=2" class="btn btn-success"><span class='glyphicon glyphicon-book'>  </span> Cambiar Homologado </a>
+      </td>
+      <td class="text-center" style="width: 5%;"></td>
+    </table>
+
+<?php endif ?>
 
 <?php include_once('layouts/footer.php'); ?>

@@ -46,12 +46,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   if ($check->num_rows > 0) {
     $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
   } else {
-    ?>
-    <script>
-    console.log("CAMPO: <?php echo $campo ?>")
-    console.log("valor: <?php echo $valor ?>")
-    </script>
-    <?php
     $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg, $campo) VALUES ($fo_homo, $select_type, $place, CURRENT_TIMESTAMP, '{$db->escape($valor)}')");
     $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
   }
@@ -394,11 +388,6 @@ $('.registro-select').on('change', function() {
   const campo = select.data('campo');
   const fo_homo = select.data('reg');
   const date_reg = select.data('date');
-  
-  console.log(valor)
-  console.log(campo)
-  console.log(fo_homo)
-  console.log(date_reg)
 
   $.post('', { action: 'save', campo, valor, fo_homo, date_reg }, function(res) {
     if (res.trim() === 'ok') {

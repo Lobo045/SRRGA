@@ -87,7 +87,7 @@ if (isset($_POST['submit'])) {
         $ext = strtolower(pathinfo($fileFolio['name'], PATHINFO_EXTENSION));
 
         if ($ext === 'pdf') {
-            if (move_uploaded_file($fileFolio['tmp_name'], $filePath)) {
+            if (move_uploaded_file($fileFolio['tmp_name'], $filePath2)) {
                 $session->msg('s', "Documento PDF agregado exitosamente.");
             } else {
                 $session->msg('d', "Error al subir el documento PDF.");

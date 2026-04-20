@@ -29,7 +29,7 @@
 
   <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
       <div class="panel-heading">
-        <strong><span class="glyphicon glyphicon-link"></span><span>Visor de Documentos </span></strong>
+        <strong><span class="glyphicon glyphicon-link"></span><span>Visor de Documentos <?php echo $cerredemes[0]['file_path1'] ?></span></strong>
         <div class="pull-right">
         <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
         </div>

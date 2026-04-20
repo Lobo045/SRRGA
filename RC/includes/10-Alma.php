@@ -1925,7 +1925,7 @@ function lookup_cierre_byid($place, $id){
 }
 
 function get_unic_formats(){
-    $sql  ="SELECT p.place, a.lugar, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+    $sql  ="SELECT p.place, a.lugar,  p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
             COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
@@ -2017,6 +2017,47 @@ function lookup_formatokey($id){
             FROM places p
             LEFT JOIN municipality m ON m.id = p.pla_mun_id
             WHERE p.id = $place;";
+    return find_by_sql($sql);
+  }
+
+  function find_all_sumados($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT registro, COUNT(DISTINCT id) AS totales, SUM(precio) as suma 
+            FROM formato_almacen WHERE select_type = $select_type AND lugar = $place AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' 
+            GROUP BY registro;";
+    return find_by_sql($sql);
+  }
+
+  function get_folios_mes($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT DISTINCT d.id as id_find, f.id, f.pla_ent, f.restantes, d.ra1_entr, d.ra2_entr, f.last_move,d.first_mov, d.format_delive, f.pla_ent, f.select_type
+            FROM format_key f
+            LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
+            WHERE f.pla_ent = $place AND f.select_type = $select_type AND f.last_move BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' ORDER BY id_find LIMIT 4";
+    return find_by_sql($sql);
+  }
+
+  function get_delivered_mes($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT DISTINCT d.format_delive, d.id as id_find, f.id
+            FROM format_key f
+            LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
+            WHERE d.first_mov BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' AND f.pla_ent = $place AND f.select_type = $select_type AND f.last_move LIMIT 4;";
+    return find_by_sql($sql);
+  }
+
+    function get_lastFolio_bydate($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT fo_homo FROM formato_almacen 
+            WHERE select_type = $select_type AND lugar = $place AND date_reg 
+            BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' 
+            ORDER BY fo_homo DESC LIMIT 1;";
+    return find_by_sql($sql);
+  }
+  
+  function get_id_folio($folio_num){
+    global $db;
+    $sql = "SELECT id FROM rc_format_delivery WHERE $folio_num BETWEEN ra1_entr AND ra2_entr;";
     return find_by_sql($sql);
   }
 
