@@ -16,8 +16,8 @@ $Year   = date('Y');
 $year   = $Year;
 $month  = $Month;
 $day    = $Day;
-$hour   = '14'; // Horario de Navidad
-// $hour   = '17';  
+// $hour   = '14'; // Horario de Navidad
+$hour   = '17';  
 $minute = '00';
 $second = '00';
 //Countdown Function
