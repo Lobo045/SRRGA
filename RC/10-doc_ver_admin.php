@@ -22,6 +22,9 @@
   $place = $_GET['data19'];
 
   $totalDocName = get_name_doc();
+  $nombre_doc = $totalDocName;
+
+  $totalDocNameAnot = get_name_doc_anot();
 
 
   $municipios = lookup_municipios();
@@ -1133,6 +1136,9 @@ if (isset($_POST['download_excel_final'])) {
     $sheet1->getColumnDimension('G')->setWidth(8 + 0.71);
     $sheet1->getColumnDimension('H')->setWidth(15 + 0.71);
     $sheet1->getColumnDimension('I')->setWidth(12.14 + 0.71);
+    $infoPlace = get_Municipio_Oficialia($place);
+    $oficialia_num = $infoPlace[0][0];
+    $Municipio_nam = strtoupper($infoPlace[0][1]);
 
     $sheet1->setCellValue('B1', 'DIRECCION GENERAL DEL REGISTRO CIVIL');
     $sheet1->setCellValue('B2', 'DEPARTAMENTO DE CONTROL Y OPERACIONES');
@@ -1480,7 +1486,7 @@ if (isset($_POST['download_excel_final'])) {
     while ($row = $result_sumados_homo->fetch_assoc()) {
       $reg_num = $row['registro'];
 
-      $rowNum = 35 + $reg_num;
+      $rowNum = 34 + $reg_num;
       if($rowNum <= 44){
         $sheet1->setCellValue('D'.$rowNum, $row['totales']);
         $sheet1->setCellValue('F'.$rowNum, $row['suma']);
@@ -1556,7 +1562,7 @@ if (isset($_POST['download_excel_final'])) {
     $id_homo_folio = get_id_folio($last_folio_homo[0]['fo_homo']);
 
     $i = 0;
-    $len = count($homo_restantes); //3
+    $len = count($homo_restantes); 
     while ($i < $len) { 
       $cords = $i + 60;
       if($homo_restantes[$i]['id_find'] === $id_homo_folio[0]['id']){
@@ -1643,45 +1649,112 @@ if (isset($_POST['download_excel_final'])) {
       $rowNum++;
     }
 
+    $query_anot = "SELECT n.name_doc, n.is_excent, f.registro, COUNT(DISTINCT f.id) AS totales, SUM(f.precio) as suma 
+                  FROM formato_almacen f
+                  left join name_doc_anot n on n.id = f.registro
+                  WHERE f.select_type = 3 AND f.lugar = $place AND f.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
+                  GROUP BY f.registro ORDER BY n.is_excent;";
+    $count_anot = 0;
+    $ingreso_anot = 0;
+    $subsidio_anot = 0;
+    $result_anot = $db->query($query_anot);
+    $rowNum = 68;
+
+      while ($row = $result_anot->fetch_assoc()) {
+        $reg_num = $row['registro'];
+          $sheet1->setCellValue('B'.$rowNum, strtoupper($row['name_doc']));
+          $sheet1->setCellValue('D'.$rowNum, $row['totales']);
+          if($rowNum === 69){
+            $sheet1->setCellValue('I'.$rowNum, '');
+          }
+          if($row['is_excent'] === '0'){
+            $sheet1->setCellValue('F'.$rowNum, $row['suma']);
+            $ingreso_anot = $ingreso_anot + $row['suma'];
+
+          }elseif($row['is_excent'] === '1'){
+            $sheet1->setCellValue('I'.$rowNum, $row['suma']);
+            $subsidio_anot = $subsidio_anot + $row['suma'];
+
+          }
+        $count_anot = $count_anot + $row['totales'];
+        $sheet1->getStyle('B'.$rowNum.':I'.$rowNum)->applyFromArray([
+          'borders' => [
+              'allBorders' => [
+                  'borderStyle' => Border::BORDER_THIN,
+                  'color' => ['rgb' => 'a2cedf'], 
+              ],
+          ],
+        ]);
+        $rowNum++;
+      }
+      if($rowNum === 68){
+        $rowNum = 70;
+        $rowPrice = $rowNum;
+      }else{
+        $sheet1->setCellValue('B'.$rowNum, 'TOTAL INGRESO/SUBSIDIO');
+        $sheet1->setCellValue('F'.$rowNum, $ingreso_anot);
+        $sheet1->setCellValue('I'.$rowNum, $subsidio_anot);
+        $sheet1->getStyle('B'.$rowNum.':I'.$rowNum)->applyFromArray([
+          'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,'startColor' => ['rgb' => 'dce6f1']],
+          'borders' => [
+              'allBorders' => [
+                  'borderStyle' => Border::BORDER_THIN,
+                  'color' => ['rgb' => 'a2cedf'], 
+              ],
+          ],
+        ]);
+          $rowNum++;
+
+        $rowPrice = $rowNum;
+      }
+
     //---------------------- TOTAL DE INGRESO ----------------------//				
-    $total = $ingreso_uni + $ingreso_homo;
-    $subsidio = $subsidio_uni +$subsidio_homo;
-    $sheet1->setCellValue('B71', 'TOTAL DE INGRESO MENSUAL'); 
-    $sheet1->setCellValue('C71', $total); 
-    $sheet1->setCellValue('B72', 'TOTAL DE SUBSIDIO MENSUAL'); 
-    $sheet1->setCellValue('C72', $subsidio); 
-    $sheet1->getStyle('B71:B72')->applyFromArray([
+    $total = $ingreso_uni + $ingreso_homo + $ingreso_anot;
+    $subsidio = $subsidio_uni +$subsidio_homo + $subsidio_anot;
+
+    $rowNum++;
+    $sheet1->setCellValue('B'.$rowNum, 'TOTAL DE INGRESO MENSUAL'); 
+    $sheet1->setCellValue('C'.$rowNum, $total); 
+    $sheet1->getStyle('B'.$rowNum.':C'.$rowNum)->applyFromArray([
+      'borders' => [
+        'outline' => [
+            'borderStyle' => Border::BORDER_THIN,
+            'color' => ['rgb' => 'a2cedf'], 
+        ],
+      ],
+    ]);
+    $rowNum++;
+    $sheet1->setCellValue('B'.$rowNum, 'TOTAL DE SUBSIDIO MENSUAL'); 
+    $sheet1->setCellValue('C'.$rowNum, $subsidio); 
+    $sheet1->getStyle('B'.$rowNum.':C'.$rowNum)->applyFromArray([
+      'borders' => [
+        'outline' => [
+            'borderStyle' => Border::BORDER_THIN,
+            'color' => ['rgb' => 'a2cedf'], 
+        ],
+      ],
+    ]);
+    $rowLast = $rowNum -1;
+    $sheet1->getStyle('B'.$rowLast.':B'.$rowNum)->applyFromArray([
       'font' => ['bold' => true],
       'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,'startColor' => ['rgb' => 'd8e4bc']],
     ]);
-    $sheet1->getStyle('B71:C71')->applyFromArray([
-      'borders' => [
-        'outline' => [
-            'borderStyle' => Border::BORDER_THIN,
-            'color' => ['rgb' => 'a2cedf'], 
-        ],
-      ],
-    ]);
-    $sheet1->getStyle('B72:C72')->applyFromArray([
-      'borders' => [
-        'outline' => [
-            'borderStyle' => Border::BORDER_THIN,
-            'color' => ['rgb' => 'a2cedf'], 
-        ],
-      ],
-    ]);
 
     //---------------------- FOOTER ----------------------//				
-    $sheet1->mergeCells('B75:I75');
-    $sheet1->setCellValue('B75', 'LIC. EDIL ALVARADO SIFUENTES');
+    $rowNum = $rowNum + 3;
+    $sheet1->mergeCells('B'.$rowNum.':I'.$rowNum);
+    $sheet1->setCellValue('B'.$rowNum, 'LIC. EDIL ALVARADO SIFUENTES');
 
-    $sheet1->mergeCells('B76:I76');
-    $sheet1->setCellValue('B76', 'OFICIAL VIGÉSIMO SÉPTIMO DEL REGISTRO CIVIL');
+    $rowNum++;
+    $sheet1->mergeCells('B'.$rowNum.':I'.$rowNum);
+    $sheet1->setCellValue('B'.$rowNum, 'OFICIAL VIGÉSIMO SÉPTIMO DEL REGISTRO CIVIL');
 
-    $sheet1->mergeCells('B77:I77');
-    $sheet1->setCellValue('B77', 'Monterrey N.L. a 12 de marzo de 2026');
+    $rowNum++;
+    $sheet1->mergeCells('B'.$rowNum.':I'.$rowNum);
+    $sheet1->setCellValue('B'.$rowNum, 'Monterrey N.L. a 12 de marzo de 2026');
 
-    $sheet1->getStyle('B75:I77')->applyFromArray([
+    $rowLast = $rowNum -2;
+    $sheet1->getStyle('B'.$rowLast.':I'.$rowNum)->applyFromArray([
       'font' => ['bold' => true,  'italic' => true, 'size' => 11 ,'name' => 'Calibri'],
       'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER]
     ]);
@@ -1703,11 +1776,17 @@ if (isset($_POST['download_excel_final'])) {
     ->getNumberFormat()
     ->setFormatCode('$#,##0.00');
 
-    $sheet1->getStyle('C71:C72')
+    $rowRange1 = $rowNum - 6;
+    $rowRange2 = $rowNum - 5;
+    $sheet1->getStyle('C'.$rowRange1.':C'.$rowRange2)
     ->getNumberFormat()
     ->setFormatCode('$#,##0.00');
 
-    $sheet1->getStyle('B1:I77')->applyFromArray([
+    $sheet1->getStyle('F68:I'.$rowPrice)
+    ->getNumberFormat()
+    ->setFormatCode('$#,##0.00');
+
+    $sheet1->getStyle('B1:I'.$rowNum)->applyFromArray([
       'borders' => [
         'outline' => [
             'borderStyle' => Border::BORDER_THIN,
@@ -1845,13 +1924,22 @@ function setMuni() {
             <option value="">[Seleccionar Formato]</option>
             <?php if($select_type == '1'): ?>
             <option value="1" selected>Formato Unico</option>
-            <option value="2">Seleccionar Homologado</option>
+            <option value="2">Formato Homologado</option>
+            <option value="3">Anotaciones Marginales</option>
+
             <?php elseif($select_type == '2'):?>
             <option value="1">Formato Unico</option>
-            <option value="2" selected>Seleccionar Homologado</option>
+            <option value="2" selected>Formato Homologado</option>
+            <option value="3">Anotaciones Marginales</option>
+            <?php elseif($select_type == '3'):?>
+            <option value="1">Formato Unico</option>
+            <option value="2">Formato Homologado</option>
+            <option value="3" selected>Anotaciones Marginales</option>
+
             <?php else:?>
             <option value="1">Formato Unico</option>
-            <option value="2" >Seleccionar Homologado</option>
+            <option value="2">Formato Homologado</option>
+            <option value="3">Anotaciones Marginales</option>
             <?php endif; ?>
           </select>
           </td>
@@ -1905,29 +1993,16 @@ function setMuni() {
      <div class="panel-body">
     <?php
       $condition		.=	"1"; 
-      $area  = remove_junk(ucfirst($user['user_dept']));
       //Main query
       $pages = new Paginator;
       $pages->default_ipp = 10;
-      if($select_type === '1'){
         $sql_forms = $box_rem = $db->query
-        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC");
-      }elseif($select_type === '2'){
-        $sql_forms = $box_rem = $db->query
-        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC");      
-      }
+        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
       $pages->paginate();	
-      if($select_type === '1'){
       $result	=	$db->query
-      ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC ".$pages->limit."
-      "); 
-      }elseif($select_type === '2'){
-      $result	=	$db->query
-      ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC ".$pages->limit."
-      ");    
-      }     
+      ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC ".$pages->limit.""); 
 
     ?>
               <table class="table">
@@ -1942,32 +2017,53 @@ function setMuni() {
       </div>
     </div> </td>         
   </table>
-
 		<table class="table table-bordered table-striped">
 			<thead>
+<?php if($select_type === '1'): ?> 
 				<tr>
           <th class="text-center" style="width: 1%;">#</th>
           <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
-          <?php if($select_type === '1'): ?>
           <th class="text-center" style="width: 10%;">Numero de Folio:</th>
-          <?php elseif($select_type === '2'): ?>
-          <th class="text-center" style="width: 5%;">No. DE FOLIO HOMOLOGADO:</th>
-          <th class="text-center" style="width: 20%;"> FOLIO SISTEMA :</th>
-          <?php endif ?>
-
-          <?php if($select_type === '1'): ?>
-          <?php elseif($select_type === '2'): ?>
-          <th class="text-center" style="width: 20%;"> FOLIO FORMATO ÚNICO (NAC):</th>
-          <?php endif ?>
           <th class="text-center" style="width: 20%;">TIPO DE REGISTRO:</th>
           <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
           <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
           <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
           <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
-          <?php if($user['id'] === '1'): ?>
           <th class="text-center" style="width: 10%;">Acciones:</th>			        
-          <?php endif ?>
+
         </tr>
+<?php endif;?> 
+
+<?php if($select_type === '2'): ?> 
+				<tr>
+          <th class="text-center" style="width: 1%;">#</th>
+          <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
+          <th class="text-center" style="width: 5%;">No. DE FOLIO HOMOLOGADO:</th>
+          <th class="text-center" style="width: 20%;"> FOLIO SISTEMA :</th>
+          <th class="text-center" style="width: 20%;"> FOLIO FORMATO ÚNICO (NAC):</th>
+          <th class="text-center" style="width: 20%;">TIPO DE REGISTRO:</th>
+          <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
+          <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
+          <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
+          <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
+          <th class="text-center" style="width: 10%;">Acciones:</th>			        
+
+
+        </tr>
+<?php endif;?> 
+<?php if($select_type === '3'): ?> 
+				<tr>
+          <th class="text-center" style="width: 1%;">#</th>
+          <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
+          <th class="text-center" style="width: 20%;">TIPO DE REGISTRO:</th>
+          <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
+          <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
+          <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
+          <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
+          <th class="text-center" style="width: 10%;">Acciones:</th>			        
+
+        </tr>
+<?php endif;?> 
 			</thead>
 			<tbody>
 				<?php 
@@ -1976,22 +2072,36 @@ function setMuni() {
           while($val = $result->fetch_assoc()){ 
 				?>
 				<tr>
-					
+<?php if($select_type === '1'): ?> 
+
         <td class="text-center">  <?php echo count_id();?></td>
-            <?php //<td class="text-center">  <span class="label <x?php $typedoc = find_t_doc_Δ($val['file_type_doc']); foreach ($typedoc as $tdoc): echo remove_junk($tdoc['label_type']); ?x>"><x?php echo remove_junk($tdoc['name_tipo']); endforeach;?x></span></td>  ?>
             <td class="text-center">  <?php echo remove_junk($val['date_reg']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['fo_homo']);?></td>
-            <?php if($select_type === '1'): ?>
-            <?php elseif($select_type === '2'): ?>
+            <td class="text-center">  <?php echo remove_junk($formatoUnico[$val['registro']]); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
+            <td class="text-center" <?php //Funcion de Botones?>>
+
+            <?php if($user['id'] === '1'): ?>
+              <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+            <?php endif ?>
+            <?php if($val['id_ticket'] !== NULL): ?>
+                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=1&place=<?php echo $place;?>"  title="Archivo Uno" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
+                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
+                  <?php endif ?>
+            </td>            
+
+<?php endif ?> 
+<?php if($select_type === '2'): ?> 
+
+        <td class="text-center">  <?php echo count_id();?></td>
+            <td class="text-center">  <?php echo remove_junk($val['date_reg']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['fo_homo']);?></td>
             <td class="text-center">  <?php echo remove_junk($val['fo_sis']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['fo_uni']);?></td>
-            <?php endif ?>
-
-            <?php if($select_type === '1'): ?>
-            <td class="text-center">  <?php echo remove_junk($formatoUnico[$val['registro']]); ?></td>
-            <?php elseif($select_type === '2'): ?>
             <td class="text-center">  <?php print_r($totalDocName[$val['registro']]['Name']); ?></td>
-            <?php endif ?>
             <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
@@ -2002,6 +2112,24 @@ function setMuni() {
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
             </td>            
             <?php endif ?>
+<?php endif ?> 
+<?php if($select_type === '3'): 
+  ?> 
+
+        <td class="text-center">  <?php echo count_id();?></td>
+            <td class="text-center">  <?php echo remove_junk($val['date_reg']); ?></td>
+            <td class="text-center">  <?php print_r($totalDocNameAnot[$val['registro']]['name_doc']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
+            <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
+
+            <?php if($user['id'] === '1'): ?>
+            <td class="text-center" <?php //Funcion de Botones?>>
+              <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+            </td>            
+            <?php endif ?>
+<?php endif ?> 
 
 				</tr>
 				<?php 
@@ -2011,6 +2139,11 @@ function setMuni() {
 					<td colspan="13" align="center"><strong>No se Encontraron Resultados!</strong></td>
 				</tr>
 				<?php } ?>
+				<?php if($select_type === NULL OR $select_type === '' OR $select_type === 0): ?>
+        <tr>
+					<td colspan="13" align="center"><strong>No se Encontraron Resultados!</strong></td>
+				</tr>
+				<?php endif?>
 			</tbody>
 		</table>
 <form method="POST">

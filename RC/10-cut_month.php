@@ -3,7 +3,7 @@
   require_once('includes/load.php');
   include_once('layouts/header.php');
   use Dompdf\Dompdf;
-  $select         = ["","Formato Unico","Formato Homologado"];
+  $select         = ["","Formato Unico","Formato Homologado", "Anotaciones Marginales"];
   $user             = current_user();
   $place          = $user['pla_us'];
   $month = Date('m');
@@ -41,12 +41,6 @@ if (isset($_POST['submit'])) {
     $name2          = "$new_name2.pdf";  // Queremos que se guarde como pdf SIEMPRE 
     $filePath2      = "$dir_i/$name2";
 
-    // DB Insert
-    global $db;
-    $sql = "INSERT INTO cierre_formato( select_type, place, fecha_inicio, fecha_final, file_path1, file_path2)
-            VALUES 
-            ({$data_23}, {$place},'{$data_sd}', '{$data_ed}', '{$filePath2}', '{$filePath}');";
-    $db->query($sql);
 
     if (!file_exists($dir_i)) {
         mkdir($dir_i, 0777, true);
@@ -60,6 +54,7 @@ if (isset($_POST['submit'])) {
                 $session->msg('s', "Documento PDF agregado exitosamente.");
             } else {
                 $session->msg('d', "Error al subir el documento PDF.");
+                redirect('10-control_cierre', false);
             }
           ///Si el archvio no es pdf usamos dom pdf para guardarlo
         } elseif (in_array($ext, ['jpg', 'jpeg', 'png'])) {
@@ -76,10 +71,12 @@ if (isset($_POST['submit'])) {
           $session->msg('s', "Imagen convertida y guardada como PDF exitosamente.");
         } else {
                 $session->msg('d', "Tipo de archivo no soportado. Solo PDF o imágenes.");
+                redirect('10-control_cierre', false);
             }
 
     } else {
         $session->msg('d', "Error al subir el archivo.");
+        redirect('10-control_cierre', false);
     }
 
 
@@ -91,6 +88,7 @@ if (isset($_POST['submit'])) {
                 $session->msg('s', "Documento PDF agregado exitosamente.");
             } else {
                 $session->msg('d', "Error al subir el documento PDF.");
+                redirect('10-control_cierre', false);
             }
           ///Si el archvio no es pdf usamos dom pdf para guardarlo
         } elseif (in_array($ext, ['jpg', 'jpeg', 'png'])) {
@@ -107,15 +105,35 @@ if (isset($_POST['submit'])) {
           $session->msg('s', "Imagen convertida y guardada como PDF exitosamente.");
         } else {
                 $session->msg('d', "Tipo de archivo no soportado. Solo PDF o imágenes.");
+                redirect('10-control_cierre', false);
             }
 
     } else {
         $session->msg('d', "Error al subir el archivo.");
+          redirect('10-control_cierre', false);
     }
 
+    // DB Insert
+    global $db;
+    $sql = "INSERT INTO cierre_formato( select_type, place, fecha_inicio, fecha_final, file_path1, file_path2)
+            VALUES 
+            ({$data_23}, {$place},'{$data_sd}', '{$data_ed}', '{$filePath2}', '{$filePath}');";
+    $db->query($sql);
+
+    $newest_ticketId = get_newest_idticket();
+    
+    $id_ticket = $newest_ticketId[0]['id'];
+    $id_range_by_date = get_id_folios_by_date($data_23, $place, $data_sd, $data_ed);
+    foreach ($id_range_by_date as $item) {
+      $id = $item['id'];
+      global $db;
+      $sql = "UPDATE formato_almacen SET id_ticket = $id_ticket WHERE id = $id";
+      $db->query($sql);
+    }
+
+    $session->msg('s', "Documento PDF agregado exitosamente.");
     redirect('10-control_cierre', false);
 }
-
 
 ?>
 

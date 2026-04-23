@@ -19,6 +19,8 @@
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
   $formatoUnicoPrecio = ["",70, NULL, 117];
 
+  $anotacionMarignal= get_name_doc_anot();
+  $anotacionMarignalPrecio = 216;
   // $formatoHomologado= ["NAC EXTEMPORANEO", "MATRIMONIO OFICIALÍA", "MATRIMONIO DOMICILIO","DEFUNCIÓN SOLTERO","DEFUNCIÓN CASADO","DIVORCIO","RECONOCIMIENTO","ADOPCIÓN Y TUTELA","INSCRIPCIÓN SENTENCIA","INSCRIPCIÓN EXTRANJERO","NACIMIENTO EXENTO","NAC EXTEMPORANEO EXENTO","MATRIMONIO OFICIALÍA EXENTO","MATRIMONIO DOMICILIO EXENTO","DEFUNCIÓN SOLTERO EXENTO","DEFUNCIÓN CASADO EXENTO","DIVORCIO EXENTO","RECONOCIMIENTO EXENTO","ADOPCIÓN Y TUTELA EXENTO","INSCRIPCIÓN SENTENCIA EXENTO","INSCRIPCIÓN EXTRANJERO EXENTO","CANCELADO","STOCK"];
 
 ?>
@@ -33,6 +35,8 @@
     $data_4 = remove_junk($db->escape($_POST['data-4']));// INSTITUCIÓN BANCARIA:
     $data_5 = remove_junk($db->escape($_POST['data-5'])); // No. De Referencia Bancaria y/o Oficio:
     $data_6 = remove_junk($db->escape($_POST['data-6'])); //  Fecha de Deposito:
+    $data_7 = remove_junk($db->escape($_POST['data-7'])); //  Precio del Registro:
+
 
     $data_23 = remove_junk($db->escape($_POST['data-23']));
     $data_10 = remove_junk($db->escape($_POST['data-10']));
@@ -43,10 +47,12 @@
 
 
     if($select_type === '1'){
-    $precio = $formatoUnicoPrecio[$data_23];
+      $precio = $formatoUnicoPrecio[$data_23];
     }else if($select_type === '2'){
       $price = lookup_precio($data_23);
       $precio = $price[0]['price'];
+    }else if($select_type === '3'){
+      $precio = $data_7;
     }
     ?>
     <script> console.log("<?php echo remove_junk($data_2); ?>")</script>
@@ -61,8 +67,13 @@
 
     $session->msg("s", "El registro ha sido editado");
 
-    redirect('10-control_reception_neo?select_type=1');
- }
+    if($select_type !== '3'){
+      redirect('10-control_reception_neo?select_type='.$select_type);
+
+    }else{
+      redirect('10-control_reception_evo?select_type='.$select_type);
+    }
+  }
 
 ?>
 
@@ -233,7 +244,7 @@ function showSelectedMenu1() {
 
     </div></div></div></div>
     </form>
-  <?php endif;?>
+<?php endif;?>
 
 <?php if($select_type === '2'): ?>
   <form method="post" action="10-edit_registry?select=<?php echo remove_junk($select_type); ?>&id=<?php echo remove_junk($id); ?>" enctype="multipart/form-data" class="clearfix">
@@ -330,7 +341,86 @@ function showSelectedMenu1() {
     </table> 
     </div></div></div></div>
     </form>
-  <?php endif;?>
+<?php endif;?>
+
+<?php if($select_type === '3'): ?>
+  <form method="post" action="10-edit_registry?select=<?php echo remove_junk($select_type); ?>&id=<?php echo remove_junk($id); ?>" enctype="multipart/form-data" class="clearfix">
+    <div class="row"><div class="col-md-12"><div class="panel panel-default">
+    <div class="panel-format-neutral clearfix">
+    <strong><span class="glyphicon glyphicon-home"></span> <span>Inicio de Solicitud </span></strong>
+    <div class="pull-right">
+
+    </div>
+    </div>
+
+    <table class="table">
+      <tr><th class="text-center" style="width: 30%;">Datos de Formato:</th></tr>
+    </table>
+
+    <table class="table">
+      <td class="text-center" style="width: 10%;">
+        <label for="data-23">ANOTACIONES MARGINALES:</label>
+        <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
+        <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector' onchange="showSelectedMenu()" >
+          <option value="">[Seleccionar]</option>
+        <?php $i = 0; while ($i < count($anotacionMarignal)):?>
+          <?php if($i == $alam[0]['registro']): ?>
+          <option value="<?php echo $i ?>" selected>
+          <?php else: ?>
+            <option value="<?php echo $i ?>">
+          <?php endif;?>
+            <?php print_r($anotacionMarignal[$i]['name_doc']); $i++?>
+            </option>
+        <?php endwhile; ?>
+        ?>
+        </select>
+      </td>
+      <td class="text-center" style="width: 20%;"></td>
+    </table>
+
+    <table class="table">
+    <tr><th class="text-center" style="width: 30%;">Datos de Formato Pagado:</th></tr>
+    </table>
+
+    <table class="table menu-content">
+      <td class="text-center" style="width: 5%;">
+        <label for="data-10">Fecha de Registro:</label>
+        <?php $date_reg = substr($alam[0]['date_reg'], 0, 10) ?>
+          <input value="<?php print_r($date_reg)?>" type="date" name="data-10" class="form-control registro-fecha" placeholder="#" title="Fecha de Registro" data-toggle="tooltip">
+      </td>
+      <td class="text-center" style="width: 10%;">
+        <label for="data-4">Precio:</label>
+          <input value="<?php print_r($alam[0]['precio'])?>" id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 10%;">
+        <label for="data-4">INSTITUCION BANCARIA:</label>
+          <input value="<?php print_r($alam[0]['banca'])?>" id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 10%;">
+        <label for="data-5">REFERENCIA DEPÓSITO:</label>
+          <input value="<?php print_r($alam[0]['Ref_Banca'])?>" id="data-05" type="text" class="form-control" name="data-5" placeholder="#" title="Numero de referencia del depósito" data-toggle="tooltip" >
+      </td>
+
+      <td class="text-center" style="width: 5%;">
+        <label for="data-6" class="control-label">Fecha De Registro:</label><br>
+        <input value="<?php print_r($alam[0]['date_dept'])?>" id="data-06" type="date" id="start" name="data-6" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+      </td>
+    </table> 
 
 
+    <table class="table">
+      <td class="text-center" style="width: 40%;"></td>
+      <td class="text-center" style="width: 5%;">
+      <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+      </td>
+      <td class="text-center" style="width: 5%;">
+        <button type="submit" name="10-edit_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+      </td>
+    </table> 
+
+
+
+    </div></div></div></div>
+    </form>
+<?php endif;?>
 <?php include_once('layouts/footer.php'); ?>

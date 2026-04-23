@@ -14,12 +14,13 @@
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
 
+  $antacionesNames = get_name_doc_anot();
+
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
   $noFolio = (int)$unic_info[0]['ra2_entr'] - (int)$unic_info[0]['restantes'] + 1;
   $newNum = (int)$unic_info[0]['restantes'] - 1;
   $idFormatKey = $unic_info[0]['id']
 
-  // $formatoHomologado= ["NAC EXTEMPORANEO", "MATRIMONIO OFICIALÍA", "MATRIMONIO DOMICILIO","DEFUNCIÓN SOLTERO","DEFUNCIÓN CASADO","DIVORCIO","RECONOCIMIENTO","ADOPCIÓN Y TUTELA","INSCRIPCIÓN SENTENCIA","INSCRIPCIÓN EXTRANJERO","NACIMIENTO EXENTO","NAC EXTEMPORANEO EXENTO","MATRIMONIO OFICIALÍA EXENTO","MATRIMONIO DOMICILIO EXENTO","DEFUNCIÓN SOLTERO EXENTO","DEFUNCIÓN CASADO EXENTO","DIVORCIO EXENTO","RECONOCIMIENTO EXENTO","ADOPCIÓN Y TUTELA EXENTO","INSCRIPCIÓN SENTENCIA EXENTO","INSCRIPCIÓN EXTRANJERO EXENTO","CANCELADO","STOCK"];
 
 ?>
 
@@ -33,17 +34,24 @@
     $data_5 = remove_junk($db->escape($_POST['data-5'])); // No. De Referencia Bancaria y/o Oficio:
     $data_6 = remove_junk($db->escape($_POST['data-6'])); //  Fecha de Deposito:
 
+
+    $data_10 = remove_junk($db->escape($_POST['data-10'])); //  Fecha de Registro:
     $data_23 = remove_junk($db->escape($_POST['data-23']));//Registro
     $place = $user['pla_us'];
     $precio = 0;
 
 
     if($data_23 === '1' and $select_type === '1'){
-    $precio = 65;
+      $precio = 70;
     }else if($select_type === '2'){
       $price = lookup_precio($data_23);
       $precio = $price[0]['price'];
+    }elseif($select_type === '3'){
+      $precio = 216;
     }
+
+
+    if($select_type === '1' || $select_type === '2'){
     if($select_type === '1' && $data_23 === '2'){
 
         $res_now = lookup_fohomo($select_type, $data_1, $place);
@@ -58,23 +66,14 @@
           $db->query($sql);
 
           $session->msg("s", "El documento con el folio {$data_1} ha sido cancelado");
-          redirect('10-control_reception');
+          redirect('10-control_reception_neo?select_type='.$select_type);
 
         }else{
           $session->msg("s", "No se encotro el numero de folio");
-          redirect('10-control_reception');
+          redirect('10-control_reception_neo?select_type='.$select_type);
         }
 
     }else if ($select_type === '2' and $data_23 === '22'){
-              ?>
-        <script>
-          console.log(<?php echo $data_23 ?>)
-          console.log(<?php echo $select_type ?>)
-          console.log(<?php echo $data_2 ?>)
-          console.log(<?php echo $place ?>)
-
-        </script>
-        <?php
         $res_now = lookup_fohomo($select_type,$data_1, $place);
         $id_res = $res_now[0]['id'];
 
@@ -87,11 +86,11 @@
           $db->query($sql);
 
           $session->msg("s", "El documento con el folio {$data_1} ha sido cancelado");
-          redirect('10-control_reception');
+          redirect('10-control_reception_neo?select_type='.$select_type);
 
         }else{
           $session->msg("s", "No se encotro el numero de folio");
-          redirect('10-control_reception');
+          redirect('10-control_reception_neo?select_type='.$select_type);
         }
     }
     else{
@@ -109,9 +108,18 @@
 
     $session->msg("s", "Agregado Correcto");
 
-    redirect('10-control_reception');
+    redirect('10-control_reception_neo?select_type='.$select_type);
     }
+  }elseif($select_type === '3'){
+    global $db;
+    $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel,registro,precio,banca,Ref_Banca, date_dept";
+    $sql .=") VALUES (";  
+    $sql .=" '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}');";
+    $db->query($sql);
+    $session->msg("s", "Agregado Correcto");
 
+    redirect('10-control_reception_evo?select_type='.$select_type);
+  }
  }
 
 ?>
@@ -381,6 +389,91 @@ function showSelectedMenu1() {
         <button type="submit" name="10-add_registry" class="btn btn-accept"  <?php //id="waside" onclick="button_add(true)"?>><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
       </td>
     </table> 
+    </div></div></div></div>
+    </form>
+  <?php endif;?>
+
+<?php if($select_type === '3'): ?>
+  <form method="post" action="10-add_registry?select=<?php echo remove_junk($select_type); ?>" enctype="multipart/form-data" class="clearfix">
+    <div class="row"><div class="col-md-12"><div class="panel panel-default">
+    <div class="panel-format-neutral clearfix" >
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M19 13a1 1 0 0 0-1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h7a1 1 0 0 0 0-2H3a3 3 0 0 0-3 3v18a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-7a1 1 0 0 0-1-1" stroke-width="0.4" stroke="currentColor"/>
+        <path fill="currentColor" d="M8.73 12.52a.51.51 0 0 0-.35.36l-.56 2.24l-1.25 1.25a.74.74 0 0 0 0 1.06a.75.75 0 0 0 1.06 0l1.26-1.26l2.21-.55a.52.52 0 0 0 .36-.36a.48.48 0 0 0-.13-.48l-2.11-2.13a.5.5 0 0 0-.49-.13M23.71.29a1 1 0 0 0-1.42 0l-.89.9a2 2 0 0 0-1.54.21h-.05a3 3 0 0 0-4.23 0L12 5a1 1 0 1 0 1.41 1.42L17 2.76a1 1 0 0 1 1.4 0l-.7.7a.5.5 0 0 0 0 .71l2.12 2.13a.5.5 0 0 0 .35.15a.47.47 0 0 0 .35-.15l1.77-1.76a2 2 0 0 0 .52-1.94l.9-.89a1 1 0 0 0 0-1.42" stroke-width="0.4" stroke="currentColor"/>
+        <path fill="currentColor" d="M12.4 14.22a.5.5 0 0 0 .36-.15l6.35-6.35a.5.5 0 0 0 0-.71L17 4.89a.51.51 0 0 0-.71 0l-6.36 6.36a.48.48 0 0 0 0 .7l2.12 2.12a.5.5 0 0 0 .35.15" stroke-width="0.4" stroke="currentColor"/>
+      </svg> <strong><span>Inicio de Solicitud</span></strong>
+    <div class="pull-right">
+
+    </div>
+    </div>
+
+    <table class="table">
+      <tr><th class="text-center" style="width: 30%;">Datos de Formato:</th></tr>
+    </table>
+
+    <table class="table">
+      <td class="text-center" style="width: 10%;">
+        <label for="data-23">Anotaciones Marginales:</label>
+        <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
+        <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector'>
+        <option value="">[Seleccionar]</option>
+        <?php $i = 1; while ($i < count($antacionesNames)):?>
+          <option value="<?php echo $i ?>">
+            <?php print_r($antacionesNames[$i]['name_doc']);  
+            $i++?>
+          </option>
+        <?php endwhile; ?>
+        ?>
+        </select>
+      </td>
+      
+      <td class="text-center" style="width: 20%;"></td>
+
+      <td class="text-center" style="width: 5%;">
+        <label for="data-10" class="control-label">Fecha De Registro:</label><br>
+        <input id="data-10" type="date" id="start" name="data-10" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+      </td>
+    </table>
+
+    <table class="table">
+    <tr><th class="text-center" style="width: 30%;">Datos de Formato Pagado:</th></tr>
+    </table>
+
+    <table class="table menu-content">
+
+
+      <td class="text-center" style="width: 10%;">
+        <label for="data-4">INSTITUCION BANCARIA:</label>
+          <input id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 10%;">
+        <label for="data-5">REFERENCIA DEPÓSITO:</label>
+          <input id="data-05" type="text" class="form-control" name="data-5" placeholder="#" title="Numero de referencia del depósito" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 5%;">
+        <label for="data-6" class="control-label">Fecha De Deposito:</label><br>
+        <input id="data-06" type="date" id="start" name="data-6" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+      </td>
+    </table> 
+
+    <table class="table">
+      <td class="text-center" style="width: 40%;"></td>
+      <td class="text-center" style="width: 5%;">
+      <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+      </td>
+      <td class="text-center" style="width: 5%;">
+        <a class="btn btn-primary"href="10-add_anot">           
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 17">
+
+            <path fill="currentColor" d="M7.007 12a.75.75 0 0 1 .75-.75h3.493V7.757a.75.75 0 0 1 1.5 0v3.493h3.493a.75.75 0 1 1 0 1.5H12.75v3.493a.75.75 0 0 1-1.5 0V12.75H7.757a.75.75 0 0 1-.75-.75" stroke-width="0.4" stroke="currentColor"/>
+            <path fill="currentColor" fill-rule="evenodd" d="M7.317 3.769a42.5 42.5 0 0 1 9.366 0c1.827.204 3.302 1.643 3.516 3.48c.37 3.157.37 6.346 0 9.503c-.215 1.837-1.69 3.275-3.516 3.48a42.5 42.5 0 0 1-9.366 0c-1.827-.205-3.302-1.643-3.516-3.48a41 41 0 0 1 0-9.503c.214-1.837 1.69-3.276 3.516-3.48m9.2 1.49a41 41 0 0 0-9.034 0A2.486 2.486 0 0 0 5.29 7.424a39.4 39.4 0 0 0 0 9.154a2.486 2.486 0 0 0 2.193 2.164c2.977.332 6.057.332 9.034 0a2.486 2.486 0 0 0 2.192-2.164a39.4 39.4 0 0 0 0-9.154a2.486 2.486 0 0 0-2.192-2.163" clip-rule="evenodd" stroke-width="0.4" stroke="currentColor"/>
+          </svg> Agregar tipo de Marignal</a>
+      </td>
+      <td class="text-center" style="width: 5%;">
+        <button type="submit" name="10-add_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+      </td>
+    </table> 
+
     </div></div></div></div>
     </form>
   <?php endif;?>

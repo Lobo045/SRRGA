@@ -28,23 +28,6 @@
   $fecha_2 = date('Y-m-d', strtotime($fecha. '-2 day -0 month -0 Year'));
   $masdosdias = date('Y-m-d', strtotime($fecha. '-3 day -0 month -0 Year'));
   $mascincodias = date('Y-m-d', strtotime($fecha. '-7 day -0 month -0 Year'));
-
-  $initialQuery = " SELECT a.id, f.fo_uni, a.fo_homo 
-                  From formato_almacen a 
-                  LEFT JOIN formato_almacen f ON f.fo_uni = a.fo_homo 
-                  where f.fo_uni = a.fo_homo and a.lugar = {$place}";
-
-  $results = $db->query($initialQuery);
-
-  foreach ($results as $res) {
-  $selector = $res['id'];
-
-  $sql  = "UPDATE formato_almacen";
-  $sql .=" SET registro = 3, precio = 113";  
-  $sql .=" WHERE id = {$selector};";
-  $db->query($sql);
-  }
-
 ?>
 <?php include_once('layouts/header.php'); ?>
   
@@ -178,6 +161,8 @@
                   $con = 'FORMATO ÚNICO';
                 }elseif($alm['select_type'] === '2'){
                   $con = 'FORMATO HOMOLOGADO';
+                }elseif($alm['select_type'] === '3'){
+                  $con = 'ANOTACIONES MARGINALES';
                 }
                 ?>
 

@@ -91,7 +91,7 @@
                 <td class="text-center" <?php //Funcion de Botones?>>
                   <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=1"  title="Ver Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
                   <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="Ver Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-doc_ver_admin?select_type=<?php echo (int)$alm['select_type'];?>&data19=<?php echo (int)$alm['place_id'];?>&start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>"  title="Ver datos" data-toggle="tooltip"><span class="glyphicon glyphicon-search"></span></a>  
+                  <a href="10-doc_ver?start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>&select_type=<?php echo (int)$alm['select_type'];?>"  title="Ver datos" data-toggle="tooltip"><span class="glyphicon glyphicon-search"></span></a>  
 
                 </td>
           </tr>

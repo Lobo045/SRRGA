@@ -15,6 +15,7 @@ page_require_level(9);
   $fecha_view = date('d/m/Y');
   $fecha = date('Y-m-d');
   $month = date('Y-m');
+  $only_month = date('m');
   $year = date('Y');
 
 
@@ -24,13 +25,24 @@ page_require_level(9);
     $inhumation_c = lookup_cierre_admin_day($fecha);
     $fecha1 = $fecha;
     $fecha2 = $fecha;
+    $total_folios = $count_dia[0]['total'] - $count_dia[0]['marginal'];
   }
   if($instance === '2'){
     $count_mes    = date_total_admin_month($month);
     $inhumation_o = get_unic_formats_month($month);
     $inhumation_c = lookup_cierre_admin_month($month);
     $fecha1 = $month.'-01';
-    $fecha2 = $month.'-31';
+    $day_end = '31';
+    if($only_month === '01' || $only_month === '03' || $only_month === '05' || $only_month === '06' || $only_month === '07' || $only_month === '08' || $only_month === '10' || $only_month === '12'){
+      $day_end = '31';
+    }elseif($only_month === '04' || $only_month === '06' || $only_month === '09' || $only_month === '11'){
+      $day_end = '30';
+    }
+    elseif($only_month === '02'){
+      $day_end = '28';
+    }
+    $fecha2 = $month.'-'.$day_end;
+    $total_folios = $count_mes[0]['total'] - $count_mes[0]['marginal'];
   }  
   if($instance === '3'){
     $count_tot    = date_total_admin();
@@ -38,6 +50,7 @@ page_require_level(9);
     $inhumation_c = lookup_cierre_admin();
     $fecha1 = $year.'-01-01';
     $fecha2 = $year.'-12-31';
+    $total_folios = $count_tot[0]['total'] - $count_tot[0]['marginal'];
   }
 
 
@@ -94,7 +107,7 @@ page_require_level(9);
         </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-5" class="control-label">Total de Folios</label>
-          <p class="form-view"><?php echo $count_dia[0]['total'];?></p>
+          <p class="form-view"><?php echo $total_folios;?></p>
         </td>
       </tr>
       </table>
@@ -103,12 +116,12 @@ page_require_level(9);
           <td class="text-center" style="width: 2%;"> </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-4" class="control-label">Folios Unicos Cancelados</label>
-          <p class="form-view"><?php echo $count_dia[0]['total'];?></p>
+          <p class="form-view"><?php echo $count_dia[0]['unico_cancel'];?></p>
         </td>
           <td class="text-center" style="width: 2%;"> </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-4" class="control-label">Folios Homologados Cancelados</label>
-          <p class="form-view"><?php echo $count_dia[0]['total'];?></p>
+          <p class="form-view"><?php echo $count_dia[0]['homologado_cancel'];?></p>
         </td>
           <td class="text-center" style="width: 2%;"> </td>
         </tr>
@@ -134,7 +147,7 @@ page_require_level(9);
         </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-5" class="control-label">Total de Folios</label>
-          <p class="form-view"><?php echo $count_mes[0]['total'];?></p>
+          <p class="form-view"><?php echo $total_folios;?></p>
         </td>
       </tr>
       </table>
@@ -172,7 +185,7 @@ page_require_level(9);
         </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-5" class="control-label">Total de Folios</label>
-          <p class="form-view"><?php echo $count_tot[0]['total'];?></p>
+          <p class="form-view"><?php echo $total_folios;?></p>
         </td>
       </tr>
       </table>
@@ -239,8 +252,9 @@ page_require_level(9);
           <tr>
           <td class="text-center"> <?php echo count_id();?></td>
           <td class="text-center">
-          <a href="10-doc_ver_admin?select_type=&data30=<?php echo remove_junk($inhum['pla_mun_id']); ?>&data19=<?php echo remove_junk($inhum['lugar']); ?>&start_date=<?php echo $fecha1 ?>&end_date=<?php echo $fecha2 ?>"  title="Desglose" data-toggle="tooltip" style="color: black;">
-            <?php echo remove_junk($inhum['place']); ?>
+          <a href="10-doc_ver_admin?select_type=0&data30=<?php echo remove_junk($inhum['pla_mun_id']); ?>&data19=<?php echo remove_junk($inhum['lugar']); ?>&start_date=<?php echo $fecha1 ?>&end_date=<?php echo $fecha2 ?>"  title="Desglose" data-toggle="tooltip" style="color: black;">
+            <?php echo remove_junk($inhum['place']); 
+            $total_folios = $inhum['total_registrados'] - $inhum['marginal']?>
           </a>
           </td>
           <td class="text-center"><?php echo remove_junk($inhum['unico']); ?></td>
@@ -249,7 +263,7 @@ page_require_level(9);
           <td class="text-center"><?php echo remove_junk($inhum['homologado']); ?></td>
           <td class="text-center"><?php echo remove_junk($inhum['homologado_cancel']); ?></td>
 
-          <td class="text-center"><?php echo remove_junk($inhum['total_registrados']); ?></td>
+          <td class="text-center"><?php echo $total_folios ?></td>
           <td class="text-center"> <?php echo remove_junk($inhum['total_restantes']); ?></td>
 
           <td class="text-center" <?php //Funcion de Botones?>>

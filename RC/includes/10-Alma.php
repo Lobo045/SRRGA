@@ -1660,7 +1660,7 @@ function lookuplast_format_start($place, $select_type)
 }
 
 function lookuplast_format($place, $select_type){
-$sql  =" SELECT fo_homo, fo_sis, fo_uni FROM formato_almacen
+$sql  =" SELECT fo_homo, fo_sis, fo_uni, registro, date_reg, precio FROM formato_almacen
         WHERE select_type = {$select_type} AND lugar = {$place}
         ORDER BY cancel DESC, fo_homo DESC  
         LIMIT 1;";
@@ -1738,7 +1738,7 @@ $sql  ="SELECT a.id, a.id_fo_pro , a.ofi_ent, a.mun_ent, a.pla_ent, a.restantes,
 /*--------------------------------------------------------------*/
 
 function date_total_admin_day($date){
-$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado,
+$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
           COUNT(CASE WHEN select_type = 1 AND registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN select_type = 2 AND registro = 21 THEN 1 END) AS homologado_cancel  
           FROM formato_almacen
           WHERE date_reg BETWEEN '{$date} 00:00:00' AND '{$date} 23:59:59';";
@@ -1754,7 +1754,7 @@ $sql  ="  SELECT COUNT(id) AS total FROM formato_almacen
 }
 
 function date_total_admin_month($date){
-$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado,
+$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
           COUNT(CASE WHEN select_type = 1 AND registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN select_type = 2 AND registro = 21 THEN 1 END) AS homologado_cancel  
           FROM formato_almacen
           WHERE date_reg BETWEEN '{$date}-01 00:00:00' AND '{$date}-31 23:59:59';";
@@ -1769,7 +1769,7 @@ $sql  ="  SELECT COUNT(id) AS total FROM formato_almacen
 }
 
 function date_total_admin(){
-$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado,
+$sql  ="  SELECT COUNT(id) AS total, COUNT(CASE WHEN select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
           COUNT(CASE WHEN select_type = 1 AND registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN select_type = 2 AND registro = 21 THEN 1 END) AS homologado_cancel  
           FROM formato_almacen";
     return find_by_sql($sql);
@@ -1911,7 +1911,7 @@ function lookup_cierre($place){
     $sql  ="  SELECT a.id, a.last_move, a.select_type, a.place as place_id ,p.place, a.fecha_inicio, a.fecha_final, a.file_path1, a.file_path2 
               FROM cierre_formato a
               LEFT JOIN places p ON a.place = p.id
-              WHERE a.place = {$place}
+              WHERE a.place = {$place} ORDER BY ID DESC
               limit 5";
     return find_by_sql($sql);
 }
@@ -1920,12 +1920,12 @@ function lookup_cierre_byid($place, $id){
     $sql  ="  SELECT a.id, a.last_move, a.select_type, p.place, a.fecha_inicio, a.fecha_final, a.file_path1, a.file_path2 
               FROM cierre_formato a
               LEFT JOIN places p ON a.place = p.id
-              WHERE a.place = {$place} and a.id = {$id}";
+              WHERE a.id = {$id}";
     return find_by_sql($sql);
 }
 
 function get_unic_formats(){
-    $sql  ="SELECT p.place, a.lugar,  p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+    $sql  ="SELECT p.place, a.lugar, p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
             COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
@@ -1936,7 +1936,7 @@ function get_unic_formats(){
     return find_by_sql($sql);
 }
 function get_unic_formats_month($date){
-    $sql  ="SELECT p.place, a.lugar, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+    $sql  ="SELECT p.place, a.lugar, p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
             COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
@@ -1948,7 +1948,7 @@ function get_unic_formats_month($date){
     return find_by_sql($sql);
 }
 function get_unic_formats_day($date){
-    $sql  ="SELECT p.place, a.lugar, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
+    $sql  ="SELECT p.place, a.lugar, p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
             COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
@@ -2059,6 +2059,25 @@ function lookup_formatokey($id){
     global $db;
     $sql = "SELECT id FROM rc_format_delivery WHERE $folio_num BETWEEN ra1_entr AND ra2_entr;";
     return find_by_sql($sql);
+  }
+
+  function get_name_doc_anot(){
+  global $db;
+  $sql  ="SELECT * FROM name_doc_anot";
+  return find_by_sql($sql);
+  }
+
+  function get_id_folios_by_date($select_type, $place, $start, $end){
+  global $db;
+  $sql  ="SELECT id FROM formato_almacen WHERE select_type = '{$select_type}' AND lugar = '{$place}' AND date_reg 
+          BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' ORDER BY id ASC;";
+  return find_by_sql($sql);
+  }
+
+  function get_newest_idticket(){
+  global $db;
+  $sql  ="SELECT id FROM cierre_formato ORDER BY id DESC LIMIT 1;";
+  return find_by_sql($sql);
   }
 
 ?>

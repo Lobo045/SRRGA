@@ -75,6 +75,8 @@
                   $con = 'FORMATO ÚNICO';
                 }elseif($alm['select_type'] === '2'){
                   $con = 'FORMATO HOMOLOGADO';
+                }elseif($alm['select_type'] === '3'){
+                  $con = 'ANOTACIONES MARGINALES';
                 }
 				?>
 
