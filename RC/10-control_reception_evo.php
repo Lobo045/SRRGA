@@ -34,22 +34,6 @@
   $masdosdias = date('Y-m-d', strtotime($fecha. '-3 day -0 month -0 Year'));
   $mascincodias = date('Y-m-d', strtotime($fecha. '-7 day -0 month -0 Year'));
 
-  // $initialQuery = " SELECT a.id, f.fo_uni, a.fo_homo 
-  //                 From formato_almacen a 
-  //                 LEFT JOIN formato_almacen f ON f.fo_uni = a.fo_homo 
-  //                 where f.fo_uni = a.fo_homo and a.lugar = {$place}";
-
-  // $results = $db->query($initialQuery);
-
-  // foreach ($results as $res) {
-  // $selector = $res['id'];
-
-  // $sql  = "UPDATE formato_almacen";
-  // $sql .=" SET registro = 3, precio = 117";  
-  // $sql .=" WHERE id = {$selector};";
-  // $db->query($sql);
-  // }
-
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
 
   $colors = ['#1F6FEB','#3A86F2','#5A9BFF','#7CB0FF','#9EC5FF','#B7D3F2','#A8E0E5','#7FD4C6','#5BC9A8','#3FBD89','#2FB071','#8BC34A','#C8DA4E','#F3E562','#F7D06C','#F8B768','#F89A64','#F57670','#E85B79','#CE4E9F','#A946B8','#803FBF', '#FFFFF', '#7f7f7f'];

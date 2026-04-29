@@ -228,7 +228,7 @@ foreach ($data_acto as $dact):?>
         
               global $db;
               $sql1 = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, ap_mat_prom1 , nom_prom1, edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, ap_pat_prom2, ap_mat_prom2 , nom_prom2, edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 
-                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio'); ";
+                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$data_name}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','', '', '', NULL, 0, 0, '', ''); ";
 
               if($db->query($sql1)){
               } else {
@@ -486,7 +486,7 @@ foreach ($data_acto as $dact):?>
   <?php if($select_decry === '1'): ?>
     <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
       <div class="panel-headingop clearfix">
-        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de bitácora de procedimiento de aclaración <?php echo $fechaHoy ?> </span></strong>
+        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de bitácora de procedimiento de aclaración </span></strong>
         <div class="pull-right">
         </div>
       </div>

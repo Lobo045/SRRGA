@@ -21,20 +21,37 @@ $actos = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
 $all_dep = ["Seleccionar Dependencia","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
 $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Otra Actividad","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
 $meses = ["","Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+$helper_list_personInfo = ["años de edad", "de Nacionalidad", "de Estado Civil", "de profesión", "con el domicilio de"];
 
 $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)"];
 
 $output_types = $doc_info[0]['pruebas'];
 
   $doc_comp = ¤_view_total_comp($doc_id);
-  if( $doc_comp[0]['nom_prom2'] === NULL ||  $doc_comp[0]['nom_prom2'] === '' ||  $doc_comp[0]['nom_prom2'] === '0'){
+  if( $doc_comp[0]['nom_prom2'] === NULL ||  $doc_comp[0]['nom_prom2'] === '' ||  $doc_comp[0]['nom_prom2'] === '0' || $doc_comp[0]['prom'] === '1'){
     $is_moreThanOne = FALSE;  
       $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' años de edad de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y con el domicilio en '.$doc_comp[0]["domi_prom1"].' con el debido respeto comparezco y expongo:</span></p>';
   }else{
     $is_moreThanOne = TRUE;
-      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">de '.$doc_comp[0]['edad_prom1'].' y '.$doc_comp[0]['edad_prom2'].' años de edad respectivamente de Nacionalidad '.$doc_comp[0]['nacio_prom1'].' y '.$doc_comp[0]['nacio_prom2'].' 
-                          respectivamente de Estado Civil '.$all_estado_civil[$doc_comp[0]['ecvil_prom1']].' y '.$all_estado_civil[$doc_comp[0]['ecvil_prom2']].' respectivamente de profesión u oficio '.$all_ocupacion[$doc_comp[0]['prof_prom1']].' y '.$all_ocupacion[$doc_comp[0]['prof_prom2']].' respectivamente y con el domicilio en '.$doc_comp[0]["domi_prom1"].' y '.$doc_comp[0]["domi_prom2"].' 
-                          respectivamente con el debido respeto comparezco y expongo:</span></p>';
+    $statement_infoPerson = "";
+    $helper_info1 = [$doc_comp[0]['edad_prom1'], $doc_comp[0]['nacio_prom1'], $all_estado_civil[$doc_comp[0]['ecvil_prom1']], $all_ocupacion[$doc_comp[0]['prof_prom1']], $doc_comp[0]["domi_prom1"]];
+    $helper_info2 = [$doc_comp[0]['edad_prom2'], $doc_comp[0]['nacio_prom2'], $all_estado_civil[$doc_comp[0]['ecvil_prom2']], $all_ocupacion[$doc_comp[0]['prof_prom2']], $doc_comp[0]["domi_prom2"]];
+    for ($i = 0; $i <= count($helper_list_personInfo)-1; $i++) {
+      if($i < 1){
+        if($helper_info1[$i] === $helper_info2[$i]){
+          $statement_infoPerson .= "ambos de ".$helper_info1[$i]." ".$helper_list_personInfo[$i]." ";
+        }else{
+          $statement_infoPerson .= "de ".$helper_info1[$i].' y '.$helper_info2[$i].' '.$helper_list_personInfo[$i]." respectivamente ";
+        }
+      }else{
+        if($helper_info1[$i] === $helper_info2[$i]){
+          $statement_infoPerson .= "ambos ".$helper_list_personInfo[$i]." ".$helper_info1[$i]." ";
+        }else{
+          $statement_infoPerson .= $helper_info1[$i].' y '.$helper_info2[$i].' '.$helper_list_personInfo[$i]." respectivamente ";
+        }
+      }
+    }
+      $comp_redaccion = '<p style="text-align: left;"><span style="font-size: 13px;">'.$statement_infoPerson.'</span></p>';
   }
   $comp_answer = $doc_info[0]['promueve'];
 if($is_moreThanOne){ 

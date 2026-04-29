@@ -40,7 +40,7 @@
       <strong><span class="glyphicon-panel glyphicon-th-list"></span><span>Solicitudes</span></strong>
       <div class="pull-right">
         <a value="Reload Page" onclick="history.go(0)" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-repeat"></span>Recargar Datos</a>
-        <a href="Σ-add_doc_judge" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-plus-sign"></span>Agregar Solicitud</a>
+        <a href="Σ-add_doc_judge" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-plus-sign"></span>Agregar Juicio</a>
       </div>
     </div>
     <div class="panel-body">

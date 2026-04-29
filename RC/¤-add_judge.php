@@ -25,8 +25,8 @@ defined('SITE_ROOT'); ?>
   }
 
     $all_dep = ["Seleccionar Dependencia","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
-    $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Otra Actividad","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
-    $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)"];
+    $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
+    $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)", "Vuido(a)"];
 
     $idlog = $doc_info[0]['prom'];
     $id_decry = $doc_info[0]['id_binnacle_rc'];
@@ -85,6 +85,64 @@ if (isset($_POST['submit'])) {
 
         if($db->query($sql)){
 
+                $nom_1 = $doc_comp[0]['nom_prom1'];
+                $ap1_1 = $doc_comp[0]['ap_pat_prom1'];
+                $ap2_1 = $doc_comp[0]['ap_mat_prom1'];
+                $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+
+                $nom_2 = $doc_comp[0]['nom_prom2'];
+                $ap1_2 = $doc_comp[0]['ap_pat_prom2'];
+                $ap2_2 = $doc_comp[0]['ap_mat_prom2'];
+                $comp_name2 = "{$nom_2} {$ap1_2} {$ap2_2}";
+
+                if($nom_2 === "" or $nom_2 === NULL){
+                    $comp_final_name = $comp_name1;
+                }else{
+                    $comp_final_name = $comp_name1.' y '.$comp_name2;
+                }
+
+                $idlog = $promueve;
+
+                if($idlog === NULL or $idlog === "" or $id_decry === 0){
+                $comp_answer = $comp_final_name;
+                }
+                if($idlog === "1"){//Por sus Propios Derechos
+                    $nom_1 = $doc_info[0]['nom'];
+                    $ap1_1 = $doc_info[0]['ap_pat'];
+                    $ap2_1 = $doc_info[0]['ap_mat'];
+                    $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+                    $comp_final_name = $comp_name1;
+
+                    $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+                }
+                else if($idlog === "2"){//Patria Potestad
+                    $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "3"){//Por Poder
+                    $comp_answer = $comp_final_name.' por poder de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "4"){//Conyuge Superstite
+                    $comp_answer = $comp_final_name.' conyuge supersite de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "5"){//Presunto Heredero
+                    $comp_answer = $comp_final_name.' como presunto(s) heredero(s) de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                else if($idlog === "6"){//En representación de
+                    $comp_answer = $comp_final_name.' En reprecentación de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+
+                }else if($idlog === "7"){//Albecea
+                    $comp_answer = $comp_final_name.' como albacea de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
+                }
+                    echo "<script>console.log('idlog:".$idlog."')</script>";
+                    echo "<script>console.log('comp_answer:".$comp_answer."')</script>";
+                    echo "<script>console.log('comp_final_name:".$comp_final_name."')</script>";
+                    echo "<script>console.log('comp_final_name:".$doc_id."')</script>";
+
+                global $db;
+                $sql1 = "UPDATE rc_jucio SET promueve = '{$comp_answer}' WHERE id = $doc_id;";
+                $db->query($sql1);
+
+
         $session->msg('s', 'Se agrego el concepto');
             redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
         } else {
@@ -111,26 +169,51 @@ if (isset($_POST['submit'])) {
             $edad_2             = remove_junk($db->escape($_POST['data-edad-2']));
             $estado_civil_2     = remove_junk($db->escape($_POST['data-estado-ciivl-2']));
             $nacionalidad2      = remove_junk($db->escape($_POST['nacio_data2']));
-            $prof_2             = remove_junk($db->escape($_POST['data-profesion-1']));
+            $prof_2             = remove_junk($db->escape($_POST['data-profesion-2']));
             $dom_2              = remove_junk($db->escape($_POST['data-dom-2']));
 
+            if($ap1_2 === "" and $ap2_2 === "" and $nom_2 === ""){
+            global $db;
+                $sql = "UPDATE rc_jucio_compa
+                        SET ap_pat_prom1 = '{$ap1_1}' ,ap_mat_prom1 = '{$ap2_1}', nom_prom1 = '{$nom_1}', edad_prom1 = '{$edad_1}', ecvil_prom1 = '{$estado_civil_1}', prof_prom1 = '{$prof_1}', nacio_prom1 = '{$nacionalidad1}', domi_prom1 = '{$dom_1}',
+                            ap_pat_prom2 = NULL ,ap_mat_prom2 = NULL, nom_prom2 = NULL, edad_prom2 = NULL, ecvil_prom2 = NULL, prof_prom2 = NULL, nacio_prom2 = NULL, domi_prom2 = NULL
+                        WHERE id_juico = $doc_id;";
+
+            }elseif($ap1_2 !== "" and $ap2_2 !== "" and $nom_2 !== ""){
             global $db;
                 $sql = "UPDATE rc_jucio_compa
                         SET ap_pat_prom1 = '{$ap1_1}' ,ap_mat_prom1 = '{$ap2_1}', nom_prom1 = '{$nom_1}', edad_prom1 = '{$edad_1}', ecvil_prom1 = '{$estado_civil_1}', prof_prom1 = '{$prof_1}', nacio_prom1 = '{$nacionalidad1}', domi_prom1 = '{$dom_1}',
                             ap_pat_prom2 = '{$ap1_2}' ,ap_mat_prom2 = '{$ap2_2}', nom_prom2 = '{$nom_2}', edad_prom2 = '{$edad_2}', ecvil_prom2 = '{$estado_civil_2}', prof_prom2 = '{$prof_2}', nacio_prom2 = '{$nacionalidad2}', domi_prom2 = '{$dom_2}'
                         WHERE id_juico = $doc_id;";
 
+            }else{
+            global $db;
+                $sql = "UPDATE rc_jucio_compa
+                        SET ap_pat_prom1 = '{$ap1_1}' ,ap_mat_prom1 = '{$ap2_1}', nom_prom1 = '{$nom_1}', edad_prom1 = '{$edad_1}', ecvil_prom1 = '{$estado_civil_1}', prof_prom1 = '{$prof_1}', nacio_prom1 = '{$nacionalidad1}', domi_prom1 = '{$dom_1}',
+                            ap_pat_prom2 = '{$ap1_2}' ,ap_mat_prom2 = '{$ap2_2}', nom_prom2 = '{$nom_2}', edad_prom2 = '{$edad_2}', ecvil_prom2 = '{$estado_civil_2}', prof_prom2 = '{$prof_2}', nacio_prom2 = '{$nacionalidad2}', domi_prom2 = '{$dom_2}'
+                        WHERE id_juico = $doc_id;";
+
+            }
             if($db->query($sql)){
 
                 if( $nom_2 === NULL ||  $nom_2 === '' ||  $nom_2 === '0'){
+                    $nom_1 = $doc_info[0]['nom'];
+                    $ap1_1 = $doc_info[0]['ap_pat'];
+                    $ap2_1 = $doc_info[0]['ap_mat'];
                     $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
                     $comp_final_name = $comp_name1;
+
+                    $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
                 }else{
                     $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
                     $comp_name2 = "{$nom_2} {$ap1_2} {$ap2_2}";
                     $comp_final_name = $comp_name1.' y '.$comp_name2;
                 }
+                if($idlog === NULL or $idlog === "" or $id_decry === 0){
+                $comp_answer = $comp_final_name;
+                }
                 if($idlog === "1"){
+                $comp_final_name = $comp_name1;
                 $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
                 }
                 else if($idlog === "2"){
@@ -153,13 +236,14 @@ if (isset($_POST['submit'])) {
                     echo "<script>console.log('idlog:".$idlog."')</script>";
                     echo "<script>console.log('comp_answer:".$comp_answer."')</script>";
                     echo "<script>console.log('comp_final_name:".$comp_final_name."')</script>";
+                    echo "<script>console.log('comp_final_name:".$doc_id."')</script>";
 
                 global $db;
                 $sql1 = "UPDATE rc_jucio SET promueve = '{$comp_answer}' WHERE id = $doc_id;";
                 $db->query($sql1);
 
-            // $session->msg('s', 'Se agrego el concepto');
-            //     redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
+            $session->msg('s', 'Se agrego el concepto');
+                redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
             } else {
             $session->msg('d','Lo siento, Registro falló.');
                 redirect('¤-add_judge?select='.$select.'&id='.$doc_id, false);
@@ -323,7 +407,11 @@ if (isset($_POST['submit'])) {
                 <tr>
                     <td class="text-left" style="width: 5%;">
                         <a id="button1" href="¤-add_judge?select=1&id=<?php echo $doc_id ?>"
+                        <?php if($select === '1'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="M6 17h7v-2H6zm10 0h2V7h-2zM6 13h7v-2H6zm0-4h7V7H6zM2 21V3h20v18zm2-2h16V5H4zm0 0V5z" />
@@ -333,7 +421,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button2" href="¤-add_judge?select=2&id=<?php echo $doc_id ?>"
+                        <?php if($select === '2'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="m12 6.85l-1.35-1.2q-.35-.3-.763-.475T9 5q-1.05 0-1.775.725T6.5 7.5t.725 1.775T9 10H5.25q-.35-.55-.55-1.175T4.5 7.5q0-1.875 1.313-3.188T9 3q.525 0 1.025.113t.975.362V1h2v2.475q.475-.225.975-.35T15 3q1.875 0 3.188 1.313T19.5 7.5q0 .7-.2 1.325T18.75 10H15q1.05 0 1.775-.725T17.5 7.5t-.725-1.775T15 5q-.475 0-.888.163t-.762.487zM3 22v-6h3.25l.5-4H3v-2h18v2h-3.75l.5 4H21v6zm2-2h14v-2H5zm3.25-4h7.475l-.5-4H8.75zM12 12" />
@@ -343,7 +435,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button3" href="¤-add_judge?select=3&id=<?php echo $doc_id ?>"
+                        <?php if($select === '3'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h8.925l-2 2H5v14h14v-6.95l2-2V19q0 .825-.587 1.413T19 21zm4-6v-4.25l9.175-9.175q.3-.3.675-.45t.75-.15q.4 0 .763.15t.662.45L22.425 3q.275.3.425.663T23 4.4t-.137.738t-.438.662L13.25 15zM21.025 4.4l-1.4-1.4zM11 13h1.4l5.8-5.8l-.7-.7l-.725-.7L11 11.575zm6.5-6.5l-.725-.7zl.7.7z" />
@@ -353,7 +449,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button4" href="¤-add_judge?select=4&id=<?php echo $doc_id ?>"
+                        <?php if($select === '4'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="M7.4 17.25h1.875l2.675-4.1l2.7 4.1h1.95l-3.625-5.45L16.3 6.75h-1.875l-2.45 3.8l-2.45-3.8H7.6l3.375 5.075zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.325 0 5.663-2.337T20 12t-2.337-5.663T12 4T6.337 6.338T4 12t2.338 5.663T12 20m0-8" />
@@ -363,7 +463,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button5" href="¤-add_judge?select=5&id=<?php echo $doc_id ?>"
+                        <?php if($select === '5'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="m10.6 16.2l7.05-7.05l-1.4-1.4l-5.65 5.65l-2.85-2.85l-1.4 1.4zM5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm0-2h14V5H5zM5 5v14z" />
@@ -373,7 +477,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button6" href="¤-add_judge?select=6&id=<?php echo $doc_id ?>"
+                        <?php if($select === '6'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="m6.5 22l-1-1v-4H2v-2l1.5-2.65V10H2V8h9v2H9.5v2.35L11 15v2H7.5v4zm5.5-2v-2h8V6H2q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .825-.587 1.413T20 20z" />
@@ -383,7 +491,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button7" href="¤-add_judge?select=7&id=<?php echo $doc_id ?>"
+                        <?php if($select === '7'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="M2 20V4h8l2 2h10v14zm10.2-6l-1.625 1.625l1.4 1.4L16 13l-4.025-4.025l-1.4 1.4L12.2 12H8v2z" />
@@ -393,7 +505,11 @@ if (isset($_POST['submit'])) {
                     </td>
                     <td class="text-left" style="width: 5%;">
                         <a id="button3" href="¤-add_judge?select=8&id=<?php echo $doc_id ?>"
+                        <?php if($select === '8'): ?>
+                            class="btn btn-primary svg_helper active">
+                        <?php else: ?>
                             class="btn btn-primary svg_helper">
+                        <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
                                     d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h8.925l-2 2H5v14h14v-6.95l2-2V19q0 .825-.587 1.413T19 21zm4-6v-4.25l9.175-9.175q.3-.3.675-.45t.75-.15q.4 0 .763.15t.662.45L22.425 3q.275.3.425.663T23 4.4t-.137.738t-.438.662L13.25 15zM21.025 4.4l-1.4-1.4zM11 13h1.4l5.8-5.8l-.7-.7l-.725-.7L11 11.575zm6.5-6.5l-.725-.7zl.7.7z" />
@@ -733,7 +849,7 @@ if (isset($_POST['submit'])) {
                                     </td>
                                     <td class="text-center" style="width: 1%;"></td>
                                     <td class="text-center" style="width: 10%;">
-                                      <label for="act-fechreg" class="control-label">Profeción u Oficio::</label>
+                                      <label for="act-fechreg" class="control-label">Profeción u Oficio:</label>
                                         <select type="number" class="form-control" name="data-profesion-1" placeholder="Seleccionar Dependencia"
                                             max="200" autocomplete="off" >
                                             <?php

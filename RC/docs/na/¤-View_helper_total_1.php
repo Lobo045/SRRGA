@@ -243,7 +243,7 @@ $doc_total =
     <p style='text-align: center; font-size: 19px;'>D E R E C H O S:</p>
     <p style='text-align: center; margin-left: 15%; margin-right: 15%; font-size: 19px;'>Se adjunta(n) a la solicitud los siguentes
       documentos:</p>
-    <p style='text-align: center; margin-left: 15%; margin-right: 15%; font-size: 19px;'>
+    <p style='text-align: right; margin-left: 15%; margin-right: 15%; font-size: 19px;'>
       ". $doc_info[0]['pruebas'] ."
     </p>
     <p style='text-align: left;'><br></p>
@@ -387,7 +387,7 @@ $doc_total =
             <p style="text-align: center; font-size: 13px; padding: '.$rem.' 0 0 0">D E R E C H O S:</p>
             <p style="text-align: center; margin-left: 15%; margin-right: 15%; font-size: 13px;">Se adjunta(n) a la solicitud los siguentes
               documentos:</p>
-            <p style="text-align: center; margin-left: 15%; margin-right: 15%; font-size: 13px;">'.$output_types.'</p>
+            <p style="text-align: left; margin-left: 15%; margin-right: 15%; font-size: 13px;">'.$output_types.'</p>
           </div>
 
           <div class="footer">
