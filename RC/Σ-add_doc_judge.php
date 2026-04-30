@@ -470,7 +470,7 @@ foreach ($data_acto as $dact):?>
 <?php if($select_decry === '0'): //if(IS_NULL($select_decry)):?>
   <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
     <div class="panel-headingop clearfix">
-      <strong><span class="glyphicon-panel glyphicon-book"></span><span>Seleccionar Bitacora:</span></strong>
+      <strong><span class="glyphicon-panel glyphicon-book"></span><span>Seleccionar:</span></strong>
     </div>
     <div class="panel-body">
       <a href="Σ-add_doc_judge?select=<?php echo spec_cha_e('1');?>" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-chevron-right"></span>Procedimiento de Aclaración</a>
@@ -486,7 +486,7 @@ foreach ($data_acto as $dact):?>
   <?php if($select_decry === '1'): ?>
     <div class="panel-body"><div class="row"><div class="col-md-12"><div class="panel panel-default">
       <div class="panel-headingop clearfix">
-        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de bitácora de procedimiento de aclaración </span></strong>
+        <strong><span class="glyphicon-panel glyphicon-list-alt"></span><span>Ingreso de procedimiento de aclaración </span></strong>
         <div class="pull-right">
         </div>
       </div>
