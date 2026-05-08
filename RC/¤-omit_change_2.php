@@ -370,7 +370,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -380,23 +380,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">La Entidad De Registro </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $ENTIDAD ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>2</td>
                                 <td contenteditable="true" data-campo="2">El Municipo de Registro </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="2"><?= $MUNICIPIO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"><?= $MUNICIPIO_REGI ?? '' ?></td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>3</td>
                                 <td contenteditable="true" data-campo="3">La Oficialia </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="3"><?= $MUNICIPIO_REGI .' '. $OFICIALIA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"><?= $OFICIALIA ?? '' ?></td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -404,7 +404,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El Nombre del Oficial </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $NombreOficial ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5"> Libro </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $LIBRO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6"> TOMO </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $TOMO ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -428,7 +428,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="7"> ACTA </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $ACTA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -436,7 +436,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="8"> BIS </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?= $BIS ?? '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -444,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9"> FOJA </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?= $FOJA ?? '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -452,7 +452,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10">La Fecha de Registro </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= $FECHA_REGI ?? '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                     </thead>
@@ -486,7 +486,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="1">El Nombre del Registrado(a) </td>
                             <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="1"><?= $NOMBRE ?? '' ?></td>
-                            <td contenteditable="true" data-campo="1">debe decir</td>
+                            <td contenteditable="true" data-campo="1"> debe decir </td>
                             <td contenteditable="true" data-campo="1"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -494,7 +494,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="2">El Apellido Paterno del Registrado(a) </td>
                             <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="2">debe decir</td>
+                            <td contenteditable="true" data-campo="2"> debe decir </td>
                             <td contenteditable="true" data-campo="2"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -502,7 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="3">El Apellido Materno del Registrado(a) </td>
                             <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="3">debe decir</td>
+                            <td contenteditable="true" data-campo="3"> debe decir </td>
                             <td contenteditable="true" data-campo="3"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -510,7 +510,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
                             <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="4"><?= $CURP ?? '' ?></td>
-                            <td contenteditable="true" data-campo="4">debe decir</td>
+                            <td contenteditable="true" data-campo="4"> debe decir </td>
                             <td contenteditable="true" data-campo="4"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -518,7 +518,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="5">El Pais del Nacimiento </td>
                             <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="5"><?= '' ?></td>
-                            <td contenteditable="true" data-campo="5">debe decir</td>
+                            <td contenteditable="true" data-campo="5"> debe decir </td>
                             <td contenteditable="true" data-campo="5"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -526,7 +526,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="6">El Lugar de Nacimento </td>
                             <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="6"><?= $MUNICIPIO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="6">debe decir</td>
+                            <td contenteditable="true" data-campo="6"> debe decir </td>
                             <td contenteditable="true" data-campo="6"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -534,7 +534,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="7">La Entidad de Nacimento </td>
                             <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="7"><?= $ENTIDAD_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="7">debe decir</td>
+                            <td contenteditable="true" data-campo="7"> debe decir </td>
                             <td contenteditable="true" data-campo="7"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -542,7 +542,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="8">La Fecha de Nacimiento </td>
                             <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="8"><?= $FECHA_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="8">debe decir</td>
+                            <td contenteditable="true" data-campo="8"> debe decir </td>
                             <td contenteditable="true" data-campo="8"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -550,7 +550,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="9">La Hora de Nacimiento </td>
                             <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="9"><?= $HORA_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="9">debe decir</td>
+                            <td contenteditable="true" data-campo="9"> debe decir </td>
                             <td contenteditable="true" data-campo="9"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -558,7 +558,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="10">El Minuto de Nacimiento </td>
                             <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="10"><?= $MINUTO_NACI ?? '' ?></td>
-                            <td contenteditable="true" data-campo="10">debe decir</td>
+                            <td contenteditable="true" data-campo="10"> debe decir </td>
                             <td contenteditable="true" data-campo="10"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -566,7 +566,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="11">El Sexo del Registrado(a) </td>
                             <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="11"><?= $SEXO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="11">debe decir</td>
+                            <td contenteditable="true" data-campo="11"> debe decir </td>
                             <td contenteditable="true" data-campo="11"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -574,7 +574,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="12">Comparece </td>
                             <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="12"><?= $COMPARECE ?? '' ?></td>
-                            <td contenteditable="true" data-campo="12">debe decir</td>
+                            <td contenteditable="true" data-campo="12"> debe decir </td>
                             <td contenteditable="true" data-campo="12"><?= '' ?></td>
                         </tr>
                         <tr>
@@ -582,7 +582,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td contenteditable="true" data-campo="13">el Certificado De Nacimiento </td>
                             <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                             <td contenteditable="true" data-campo="13"><?= $NACIMIENTO_CERTIFICADO ?? '' ?></td>
-                            <td contenteditable="true" data-campo="13">debe decir</td>
+                            <td contenteditable="true" data-campo="13"> debe decir </td>
                             <td contenteditable="true" data-campo="13"><?= '' ?></td>
                         </tr>
                     </tbody>
@@ -605,7 +605,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -615,23 +615,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">El Nombre del padre </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $NOMBRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>2</td>
-                                <td contenteditable="true" data-campo="2">El Apellido Paterno del padre </td>
+                                <td contenteditable="true" data-campo="2">El primer apellido del padre </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>3</td>
-                                <td contenteditable="true" data-campo="3">El Apellido Materno del padre </td>
+                                <td contenteditable="true" data-campo="3">El segundo apellido del padre </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -639,7 +639,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">La Edad del padre </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $EDAD_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -647,7 +647,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5">La Nacionalidad del padre </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $NACIONALIDAD_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -655,23 +655,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6">El Nombre de la madre </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $NOMBRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>7</td>
-                                <td contenteditable="true" data-campo="7">El Apellido Paterno de la madre </td>
+                                <td contenteditable="true" data-campo="7">El Primer apellido de la madre </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $PRIMER_APELLIDO_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>8</td>
-                                <td contenteditable="true" data-campo="8">El Apellido Materno de la madre </td>
+                                <td contenteditable="true" data-campo="8">El segundo apellido de la madre </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?= $SEGUNDO_APELLIDO_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -679,7 +679,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9">La Edad de la madre </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?= $EDAD_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -687,7 +687,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10">El Nacionalidad de la madre </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= $NACIONALIDAD_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
 
@@ -710,7 +710,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -720,23 +720,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">El Nombre del abuelo </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $NOMBRE_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>2</td>
-                                <td contenteditable="true" data-campo="2">El Apellido Paterno del abuelo </td>
+                                <td contenteditable="true" data-campo="2">El primer apellido del abuelo </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>3</td>
-                                <td contenteditable="true" data-campo="3">El Apellido Materno del abuelo </td>
+                                <td contenteditable="true" data-campo="3">El segundo apellido del abuelo </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
@@ -745,23 +745,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El Nombre de la Abuela </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $NOMBRE_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>5</td>
-                                <td contenteditable="true" data-campo="5">El Apellido Paterno de la abuela </td>
+                                <td contenteditable="true" data-campo="5">El primer apellido de la abuela </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>6</td>
-                                <td contenteditable="true" data-campo="6">El Apellido Materno de la abuela </td>
+                                <td contenteditable="true" data-campo="6">El segundo apellido de la abuela </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
 
@@ -785,7 +785,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -795,23 +795,23 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">El Nombre del abuelo </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $NOMBRE_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>2</td>
-                                <td contenteditable="true" data-campo="2">El Apellido Paterno del abuelo </td>
+                                <td contenteditable="true" data-campo="2">El primer apellido del abuelo </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $PRIMER_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>3</td>
-                                <td contenteditable="true" data-campo="3">El Apellido Materno del abuelo </td>
+                                <td contenteditable="true" data-campo="3">El segundo apellido abuelo </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $SEGUNDO_APELLIDO_PADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
@@ -820,15 +820,15 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El Nombre de la Abuela </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $NOMBRE_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>5</td>
-                                <td contenteditable="true" data-campo="5">El Apellido Paterno de la abuela </td>
+                                <td contenteditable="true" data-campo="5">El primer apellido de la abuela </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $PRIMER_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -836,7 +836,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6">El Apellido Materno de la abuela </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $SEGUNDO_APELLIDO_MADRE_PROGENITOR2 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
 
@@ -858,7 +858,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -868,7 +868,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">El Nombre del Primer Testigo </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -876,7 +876,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2">La Edad Del Primer Testigo </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -884,7 +884,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3">La Nacionalidad del Primer Testigo </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
@@ -893,7 +893,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El Nombre del Segundo Testigo </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -901,7 +901,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5">La Edad Del Segundo Testigo </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -909,7 +909,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6">La Nacionalidad del Segundo Testigo </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -930,7 +930,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -940,7 +940,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">El Nombre de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -948,7 +948,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2">La Edad de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -956,7 +956,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3">El Parentesco de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3    "><?= '' ?></td>
                             </tr>
 
@@ -1093,7 +1093,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1103,7 +1103,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1"> Entidad De Registro </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $entidad_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1111,7 +1111,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2"> Municipo de Registro </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $nombre_municipio_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1119,7 +1119,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Oficialia </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $nombre_oficialia ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1127,7 +1127,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4"> Nombre del Oficial </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1135,7 +1135,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5"> Libro </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $libro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1143,7 +1143,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6"> TOMO </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $tomo ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1151,7 +1151,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="7"> ACTA </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $acta ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1159,7 +1159,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="8"> BIS </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?= $bis ?? '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1167,7 +1167,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9"> FOJA </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?= $foja ?? '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1175,7 +1175,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10"> Fecha de Registro </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= $fecha_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -1199,7 +1199,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1209,7 +1209,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $nombre_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1217,7 +1217,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $apellido_paterno_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1225,7 +1225,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Apellido Materno del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $apellido_materno_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1233,7 +1233,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $curp_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1241,15 +1241,15 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5">Pais del Nacimiento </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $pais_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>6</td>
-                                <td contenteditable="true" data-campo="6">El Lugar de Nacimento </td>
+                                <td contenteditable="true" data-campo="6">El Lugar de Nacimento del Contrayente</td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $municipio_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1257,7 +1257,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="7">Entidad de Nacimento </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $entidad_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1265,7 +1265,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="8">Fecha de Nacimiento </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1273,7 +1273,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9">Hora de Nacimiento </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1281,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10">Minuto de Nacimiento </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1289,7 +1289,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="11"><?= $sexo_contrayente1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="11">debe decir</td>
+                                <td contenteditable="true" data-campo="11"> debe decir </td>
                                 <td contenteditable="true" data-campo="11"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1297,7 +1297,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="12">Comparece </td>
                                 <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="12"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="12">debe decir</td>
+                                <td contenteditable="true" data-campo="12"> debe decir </td>
                                 <td contenteditable="true" data-campo="12"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1305,7 +1305,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="13">Certificado De Nacimiento </td>
                                 <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="13"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="13">debe decir</td>
+                                <td contenteditable="true" data-campo="13"> debe decir </td>
                                 <td contenteditable="true" data-campo="13"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -1329,7 +1329,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1339,7 +1339,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1347,7 +1347,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1355,7 +1355,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Apellido Materno del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_materno_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1363,7 +1363,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">El CURP del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $curp_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1371,15 +1371,15 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4">Pais del Nacimiento </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= $pais_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
                                     <td>5</td>
-                                    <td contenteditable="true" data-campo="5">El Lugar de Nacimento </td>
+                                    <td contenteditable="true" data-campo="5">El Lugar de Nacimento de la Contrayente</td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= $municipio_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1387,7 +1387,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">Entidad de Nacimento </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= $entidad_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1395,7 +1395,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Fecha de Nacimiento </td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1403,7 +1403,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Hora de Nacimiento </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1411,7 +1411,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Minuto de Nacimiento </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1419,7 +1419,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Sexo del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $sexo_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1427,7 +1427,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11">Comparece </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1435,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12">Certificado De Nacimiento </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -1457,7 +1457,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1467,7 +1467,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1475,7 +1475,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Primer Apellido del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1483,7 +1483,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
 
@@ -1492,7 +1492,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Domicilio del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1500,7 +1500,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5">Nacionalidad del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1508,7 +1508,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">Ocupacion del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1516,7 +1516,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
 
@@ -1526,7 +1526,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Nombre de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1534,7 +1534,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Primer Apellido de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido1_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1542,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido2_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -1551,7 +1551,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Domicilio de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1559,7 +1559,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12">Nacionalidad de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1567,7 +1567,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13">Ocupacion de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1575,7 +1575,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -1597,7 +1597,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1607,7 +1607,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del abuelo materno</td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1615,7 +1615,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Primer Apellido del abuelo materno</td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1623,7 +1623,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo materno </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
 
@@ -1632,7 +1632,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Domicilio del abuelo materno </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1640,7 +1640,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5">Nacionalidad del abuelo materno </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1648,7 +1648,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">Ocupacion del abuelo materno </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1656,7 +1656,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo materno</td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
 
@@ -1666,7 +1666,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Nombre de la abuela materna </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1674,7 +1674,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Primer Apellido de la abuela materna </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido_padre_madre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1682,7 +1682,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela materna </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido_madre_madre_contrayente2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -1691,7 +1691,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Domicilio de la abuela materna </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1699,7 +1699,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12">Nacionalidad de la abuela materna </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1707,7 +1707,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13">Ocupacion de la abuela materna </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1715,7 +1715,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela materna </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -1736,7 +1736,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1746,7 +1746,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1"> Nombre del primer testigo </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_testigo1.' '.$apellido1_testigo1.' '.$apellido2_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1754,7 +1754,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2"> Edad Del primer testigo </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $edad_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1762,7 +1762,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3"> CURP del primer testigo </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?=  $curp_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1770,7 +1770,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Sexo del primer testigo </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?=  $sexo_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1778,7 +1778,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5"> Nacionalidad del primer testigo </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
 
@@ -1787,7 +1787,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6"> Nombre del segundo testigo </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= $nombre_testigo2.' '.$apellido1_testigo2.' '.$apellido2_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1795,7 +1795,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7"> Edad Del segundo testigo </td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= $edad_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1803,7 +1803,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8"> CURP del segundo testigo </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?=  $curp_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1811,7 +1811,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9"> Sexo del segundo testigo </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?=  $sexo_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1819,7 +1819,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10"> Nacionalidad del segundo testigo </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -1828,7 +1828,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Nombre del tercer testigo </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?= $nombre_testigo3.' '.$apellido1_testigo3.' '.$apellido2_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1836,7 +1836,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12"> Edad Del tercer testigo </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= $edad_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1844,7 +1844,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13"> CURP del tercer testigo </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?=  $curp_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1852,7 +1852,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14"> Sexo del tercer testigo </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?=  $sexo_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1860,7 +1860,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="15"> Nacionalidad del tercer testigo </td>
                                     <td contenteditable="true" data-campo="15">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="15"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="15">debe decir</td>
+                                    <td contenteditable="true" data-campo="15"> debe decir </td>
                                     <td contenteditable="true" data-campo="15"><?= '' ?></td>
                                 </tr>
 
@@ -1869,7 +1869,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="16"> Nombre del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="16">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="16"><?= $$nombre_testigo4.' '.$apellido1_testigo4.' '.$apellido2_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="16">debe decir</td>
+                                    <td contenteditable="true" data-campo="16"> debe decir </td>
                                     <td contenteditable="true" data-campo="16"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1877,7 +1877,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="17"> Edad Del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="17">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="17"><?= $edad_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="17">debe decir</td>
+                                    <td contenteditable="true" data-campo="17"> debe decir </td>
                                     <td contenteditable="true" data-campo="17"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1885,7 +1885,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="18"> CURP del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="18">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="18"><?=  $curp_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="18">debe decir</td>
+                                    <td contenteditable="true" data-campo="18"> debe decir </td>
                                     <td contenteditable="true" data-campo="18"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1893,7 +1893,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="19"> Sexo del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="19">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="19"><?=  $sexo_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="19">debe decir</td>
+                                    <td contenteditable="true" data-campo="19"> debe decir </td>
                                     <td contenteditable="true" data-campo="19"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -1901,7 +1901,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="20"> Nacionalidad del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="20">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="20"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="20">debe decir</td>
+                                    <td contenteditable="true" data-campo="20"> debe decir </td>
                                     <td contenteditable="true" data-campo="20"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -1922,7 +1922,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1932,7 +1932,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1"> Nombre de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1940,7 +1940,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2"> Edad de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -1948,7 +1948,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Parentesco de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 
@@ -2009,6 +2009,16 @@ document.addEventListener("DOMContentLoaded", function () {
                             <span >Otros Datos</span>
                         </a>
                     </td>
+                    <td class="text-left" style="width: 5%;" hidden>
+                        <a id="button7" href="¤-omit_change_2?select=7&id=<?php echo $doc_id ?>"
+                            class="btn btn-primary svg_helper">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                                <path fill="currentColor"
+                                    d="M2 20V4h8l2 2h10v14zm10.2-6l-1.625 1.625l1.4 1.4L16 13l-4.025-4.025l-1.4 1.4L12.2 12H8v2z" />
+                            </svg>
+                            <span >Otros Datos</span>
+                        </a>
+                    </td>
                 </tr>
             </table>
 
@@ -2036,7 +2046,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -2046,7 +2056,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1"> Entidad De Registro </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $entidad_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2054,7 +2064,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2"> Municipo de Registro </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $nombre_municipio_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2062,7 +2072,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Oficialia </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $nombre_oficialia ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2070,7 +2080,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4"> Nombre del Oficial </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2078,7 +2088,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5"> Libro </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $libro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2086,7 +2096,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6"> TOMO </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $tomo ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2094,7 +2104,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="7"> ACTA </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $acta ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2102,7 +2112,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="8"> BIS </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?= $bis ?? '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2110,7 +2120,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9"> FOJA </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?= $foja ?? '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2118,7 +2128,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10"> Fecha de Registro </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= $fecha_registro ?? '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -2142,7 +2152,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -2152,7 +2162,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $nombre_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2160,7 +2170,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $apellido_paterno_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2168,7 +2178,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Apellido Materno del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $apellido_materno_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2176,7 +2186,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $curp_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="4">debe decir</td>
+                                <td contenteditable="true" data-campo="4"> debe decir </td>
                                 <td contenteditable="true" data-campo="4"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2184,7 +2194,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="5">Pais del divorcio </td>
                                 <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="5"><?= $pais_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="5">debe decir</td>
+                                <td contenteditable="true" data-campo="5"> debe decir </td>
                                 <td contenteditable="true" data-campo="5"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2192,7 +2202,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="6">El Lugar de divorcio </td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="6"><?= $nacionalidad_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="6">debe decir</td>
+                                <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2200,7 +2210,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="7">Entidad de divorcio </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="7"><?= $entidad_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="7">debe decir</td>
+                                <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2208,7 +2218,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="8">Fecha de divorcio </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="8"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="8">debe decir</td>
+                                <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2216,7 +2226,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="9">Hora de divorcio </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="9"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="9">debe decir</td>
+                                <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2224,7 +2234,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="10">Minuto de divorcio </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="10">debe decir</td>
+                                <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2232,7 +2242,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
                                 <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="11"><?= $sexo_divorciado1 ?? '' ?></td>
-                                <td contenteditable="true" data-campo="11">debe decir</td>
+                                <td contenteditable="true" data-campo="11"> debe decir </td>
                                 <td contenteditable="true" data-campo="11"><?= '' ?></td>
                             </tr>
                         </tbody>
@@ -2256,7 +2266,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                             </thead>
@@ -2266,7 +2276,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2274,7 +2284,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2282,7 +2292,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">Apellido Materno del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2290,7 +2300,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= $curp_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2298,7 +2308,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5">Pais del divorcio </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= $pais_divorciado1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2306,7 +2316,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">El Lugar de divorcio </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= $municipio_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2314,7 +2324,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Entidad de divorcio </td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= $entidad_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2322,7 +2332,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Fecha de divorcio </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2330,7 +2340,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Hora de divorcio </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2338,7 +2348,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Minuto de divorcio </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2346,7 +2356,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?= $sexo_divorciado2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -2368,7 +2378,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                             </thead>
@@ -2378,7 +2388,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2386,7 +2396,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Primer Apellido del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2394,7 +2404,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
 
@@ -2403,7 +2413,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Domicilio del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2411,7 +2421,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5">Nacionalidad del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2419,7 +2429,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">Ocupacion del abuelo paterno </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2427,7 +2437,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo paterno</td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
 
@@ -2437,7 +2447,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Nombre de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2445,7 +2455,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Primer Apellido de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido1_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2453,7 +2463,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido2_madre_contrayente1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -2462,7 +2472,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Domicilio de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2470,7 +2480,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12">Nacionalidad de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2478,7 +2488,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13">Ocupacion de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2486,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela paterna </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -2508,7 +2518,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                             </thead>
@@ -2518,7 +2528,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1">Nombre del abuelo materno</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2526,7 +2536,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2">Primer Apellido del abuelo materno</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2534,7 +2544,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo materno </td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
 
@@ -2543,7 +2553,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Domicilio del abuelo materno </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2551,7 +2561,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5">Nacionalidad del abuelo materno </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2559,7 +2569,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6">Ocupacion del abuelo materno </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2567,7 +2577,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo materno</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
 
@@ -2577,7 +2587,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8">Nombre de la abuela materna </td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2585,7 +2595,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9">Primer Apellido de la abuela materna </td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido_padre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2593,7 +2603,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela materna </td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido_madre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -2602,7 +2612,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Domicilio de la abuela materna </td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2610,7 +2620,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12">Nacionalidad de la abuela materna </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2618,7 +2628,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13">Ocupacion de la abuela materna </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2626,7 +2636,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela materna </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -2647,7 +2657,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                             </thead>
@@ -2657,7 +2667,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="1"> Nombre del primer testigo </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_testigo1.' '.$apellido1_testigo1.' '.$apellido2_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="1">debe decir</td>
+                                    <td contenteditable="true" data-campo="1"> debe decir </td>
                                     <td contenteditable="true" data-campo="1"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2665,7 +2675,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="2"> Edad Del primer testigo </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $edad_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="2">debe decir</td>
+                                    <td contenteditable="true" data-campo="2"> debe decir </td>
                                     <td contenteditable="true" data-campo="2"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2673,7 +2683,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="3"> CURP del primer testigo </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?=  $curp_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="3">debe decir</td>
+                                    <td contenteditable="true" data-campo="3"> debe decir </td>
                                     <td contenteditable="true" data-campo="3"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2681,7 +2691,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="4"> Sexo del primer testigo </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?=  $sexo_testigo1 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="4">debe decir</td>
+                                    <td contenteditable="true" data-campo="4"> debe decir </td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2689,7 +2699,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="5"> Nacionalidad del primer testigo </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="5">debe decir</td>
+                                    <td contenteditable="true" data-campo="5"> debe decir </td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                 </tr>
 
@@ -2699,7 +2709,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="6"> Nombre del segundo testigo </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= $nombre_testigo2.' '.$apellido1_testigo2.' '.$apellido2_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="6">debe decir</td>
+                                    <td contenteditable="true" data-campo="6"> debe decir </td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2707,7 +2717,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="7"> Edad Del segundo testigo </td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= $edad_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="7">debe decir</td>
+                                    <td contenteditable="true" data-campo="7"> debe decir </td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2715,7 +2725,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="8"> CURP del segundo testigo </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?=  $curp_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="8">debe decir</td>
+                                    <td contenteditable="true" data-campo="8"> debe decir </td>
                                     <td contenteditable="true" data-campo="8"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2723,7 +2733,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="9"> Sexo del segundo testigo </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?=  $sexo_testigo2 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="9">debe decir</td>
+                                    <td contenteditable="true" data-campo="9"> debe decir </td>
                                     <td contenteditable="true" data-campo="9"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2731,7 +2741,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="10"> Nacionalidad del segundo testigo </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="10">debe decir</td>
+                                    <td contenteditable="true" data-campo="10"> debe decir </td>
                                     <td contenteditable="true" data-campo="10"><?= '' ?></td>
                                 </tr>
 
@@ -2740,7 +2750,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="11"> Nombre del tercer testigo </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?= $nombre_testigo3.' '.$apellido1_testigo3.' '.$apellido2_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="11">debe decir</td>
+                                    <td contenteditable="true" data-campo="11"> debe decir </td>
                                     <td contenteditable="true" data-campo="11"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2748,7 +2758,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="12"> Edad Del tercer testigo </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= $edad_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="12">debe decir</td>
+                                    <td contenteditable="true" data-campo="12"> debe decir </td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2756,7 +2766,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="13"> CURP del tercer testigo </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?=  $curp_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="13">debe decir</td>
+                                    <td contenteditable="true" data-campo="13"> debe decir </td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2764,7 +2774,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="14"> Sexo del tercer testigo </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?=  $sexo_testigo3 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="14">debe decir</td>
+                                    <td contenteditable="true" data-campo="14"> debe decir </td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2772,7 +2782,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="15"> Nacionalidad del tercer testigo </td>
                                     <td contenteditable="true" data-campo="15">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="15"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="15">debe decir</td>
+                                    <td contenteditable="true" data-campo="15"> debe decir </td>
                                     <td contenteditable="true" data-campo="15"><?= '' ?></td>
                                 </tr>
 
@@ -2781,7 +2791,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="16"> Nombre del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="16">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="16"><?= $$nombre_testigo4.' '.$apellido1_testigo4.' '.$apellido2_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="16">debe decir</td>
+                                    <td contenteditable="true" data-campo="16"> debe decir </td>
                                     <td contenteditable="true" data-campo="16"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2789,7 +2799,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="17"> Edad Del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="17">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="17"><?= $edad_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="17">debe decir</td>
+                                    <td contenteditable="true" data-campo="17"> debe decir </td>
                                     <td contenteditable="true" data-campo="17"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2797,7 +2807,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="18"> CURP del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="18">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="18"><?=  $curp_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="18">debe decir</td>
+                                    <td contenteditable="true" data-campo="18"> debe decir </td>
                                     <td contenteditable="true" data-campo="18"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2805,7 +2815,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="19"> Sexo del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="19">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="19"><?=  $sexo_testigo4 ?? '' ?></td>
-                                    <td contenteditable="true" data-campo="19">debe decir</td>
+                                    <td contenteditable="true" data-campo="19"> debe decir </td>
                                     <td contenteditable="true" data-campo="19"><?= '' ?></td>
                                 </tr>
                                 <tr>
@@ -2813,7 +2823,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td contenteditable="true" data-campo="20"> Nacionalidad del cuarto testigo </td>
                                     <td contenteditable="true" data-campo="20">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="20"><?=  '' ?></td>
-                                    <td contenteditable="true" data-campo="20">debe decir</td>
+                                    <td contenteditable="true" data-campo="20"> debe decir </td>
                                     <td contenteditable="true" data-campo="20"><?= '' ?></td>
                                 </tr>
                             </tbody>
@@ -2834,7 +2844,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <th style="width: 15%; background-color: #022061""> Tipo de Dato </th>
                                 <th style="width: 20%;"> Quedo Inscrito </th>
                                 <th style="width: 14%; background-color: #660000"> Error </th>
-                                <th style="width: 20%;"> Debe decir </th>
+                                <th style="width: 20%;"> debe decir </th>
                                 <th style="width: 25%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -2844,7 +2854,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="1"> Nombre de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="1">debe decir</td>
+                                <td contenteditable="true" data-campo="1"> debe decir </td>
                                 <td contenteditable="true" data-campo="1"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2852,7 +2862,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="2"> Edad de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
-                                <td contenteditable="true" data-campo="2">debe decir</td>
+                                <td contenteditable="true" data-campo="2"> debe decir </td>
                                 <td contenteditable="true" data-campo="2"><?= '' ?></td>
                             </tr>
                             <tr>
@@ -2860,7 +2870,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <td contenteditable="true" data-campo="3"> Parentesco de Persona distinita a los padres </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?=  '' ?></td>
-                                <td contenteditable="true" data-campo="3">debe decir</td>
+                                <td contenteditable="true" data-campo="3"> debe decir </td>
                                 <td contenteditable="true" data-campo="3"><?= '' ?></td>
                             </tr>
 

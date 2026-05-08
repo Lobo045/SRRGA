@@ -2,6 +2,7 @@
 $per_ent = $result['ENTIDAD'];
 $per_lib = $result['LIBRO'];
 $per_mun = $result['MUNICIPIO'];
+$per_mun_reg = $result['MUNICIPIO_REGI'];
 $per_tom = $result['TOMO'];
 $per_ofi = $result['OFICIALIA'];
 $per_act = $result['ACTA'];

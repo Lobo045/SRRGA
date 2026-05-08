@@ -40,7 +40,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   $fo_homo = intval($_POST['fo_homo']);
   $campo = $_POST['campo'];
   $valor = $_POST['valor'];
-  $date_reg = $_POST['date_reg'];
+  $date_reg = !empty($_POST['date_reg']) ? $_POST['date_reg'] : $fecha;
 
   $check = $db->query("SELECT id, date_reg FROM formato_almacen WHERE fo_homo = $fo_homo");
   if ($check->num_rows > 0) {
@@ -49,7 +49,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg, $campo) VALUES ($fo_homo, $select_type, $place, CURRENT_TIMESTAMP, '{$db->escape($valor)}')");
     $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
   }
-  if($campo === 'registro' AND $select_type === '2'){
+  if(($campo === 'registro' or $campo === 'date_reg') AND $select_type === '2'){
+    if($campo === 'date_reg'){
+      $valor = $_POST['numb'];
+      $date_reg = $_POST['valor'];
+    }
     $temp = lookup_precio_homo($valor, $date_reg);
     $precio = $temp[0][0];
     if($valor === '22'){
@@ -58,7 +62,10 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
       $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
     }
   };
-  if($campo === 'registro' AND $select_type === '1'){
+  if(($campo === 'registro' or $campo === 'date_reg') AND $select_type === '1'){
+    if($campo === 'date_reg'){
+      $valor = $_POST['numb'];
+      }
     $precio = 0;
     if($valor === '1'){
       $precio = 70;
@@ -113,7 +120,7 @@ while ($r = $result_select->fetch_assoc()) {
 <head>
   <meta charset="UTF-8">
   <title><?= $page_title ?></title>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></scrip>
   <style>
     td[contenteditable="true"] { background: #fff; cursor: text; }
     td[contenteditable="true"]:focus { background: #e8f0fe; outline: none; }
@@ -198,7 +205,7 @@ while ($r = $result_select->fetch_assoc()) {
               $fech_dato = substr( $dato['date_reg'], 0, 10);
               ?>
               <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" data-numb="<?= $dato['registro']?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
               </td>       
               <td>
                 
@@ -227,10 +234,10 @@ while ($r = $result_select->fetch_assoc()) {
               $fech_dato = substr( $dato['date_reg'], 0, 10);
               ?>
               <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-              </td>       
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" data-numb="<?= $dato['registro']?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>    
               <td>
-                
+
                 <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
                   <option value="">-- Seleccionar --</option>
                   <?php 
@@ -258,8 +265,8 @@ while ($r = $result_select->fetch_assoc()) {
                 $fech_dato = substr( $dato['date_reg'], 0, 10);
                 ?>
               <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-              </td>            
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" data-numb="<?= $dato['registro']?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>        
               <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
               <td contenteditable="true" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
               <td>
@@ -283,8 +290,8 @@ while ($r = $result_select->fetch_assoc()) {
             <?php elseif($select_type === '2' && $dato['registro'] == '22'): ?>
               <!-- else for cancaled -->
               <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
-              </td>            
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" data-numb="<?= $dato['registro']?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+              </td>         
               <td contenteditable="false" data-campo="fo_sis" data-reg="<?= $i ?>"><?= $dato['fo_sis'] ?? '' ?></td>
               <td contenteditable="false" data-campo="fo_uni" data-reg="<?= $i ?>"><?= $dato['fo_uni'] ?? '' ?></td>
               <td>
@@ -363,13 +370,10 @@ $('td[contenteditable="true"]').on('blur', function() {
   const valor = td.text().trim();
   const campo = td.data('campo');
   const fo_homo = td.data('reg');
+    const numb = td.data('numb');
 
-  console.log(valor)
-  console.log(campo)
-  console.log(fo_homo)
-  
   if(valor !== ''){
-    $.post('', { action: 'save', campo, valor, fo_homo }, function(res) {
+    $.post('', { action: 'save', campo, valor, fo_homo, numb}, function(res) {
       if (res.trim() === 'ok') {
         td.css('background', '#d4edda');
         setTimeout(() => td.css('background', '#fff'), 600);
@@ -384,8 +388,8 @@ $('td[contenteditable="true"]').on('blur', function() {
 // === Guardado AJAX para selects ===
 $('.registro-select').on('change', function() {
   const select = $(this);
-  const valor = select.val();
   const campo = select.data('campo');
+  const valor = select.val();
   const fo_homo = select.data('reg');
   const date_reg = select.data('date');
 
@@ -405,8 +409,10 @@ $('.registro-fecha').on('change', function() {
   const valor = fecha.val();
   const campo = fecha.data('campo');
   const fo_homo = fecha.data('reg');
+  const numb = fecha.data('numb');
 
-  $.post('', { action: 'save', campo, valor, fo_homo }, function(res) {
+
+  $.post('', { action: 'save', campo, valor, fo_homo , numb}, function(res) {
     if (res.trim() === 'ok') {
       fecha.css('background', '#d4edda');
       setTimeout(() => fecha.css('background', '#fff'), 600);
@@ -422,10 +428,11 @@ $('.fecha-registro').on('change', function() {
   const valor = fecha.val();
   const campo = fecha.data('campo');
   const fo_homo = fecha.data('reg');
+  const numb = fecha.data('numb');
 
   edited = fecha+" 00:00:00"
 
-  $.post('', { action: 'save', campo, valor, fo_homo }, function(res) {
+  $.post('', { action: 'save', campo, valor, fo_homo, numb }, function(res) {
     if (res.trim() === 'ok') {
       fecha.css('background', '#d4edda');
       setTimeout(() => fecha.css('background', '#fff'), 600);

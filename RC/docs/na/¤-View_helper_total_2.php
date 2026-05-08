@@ -388,7 +388,7 @@ $doc_total =
         9 del código de procedimientos Civiles, ambos en vigor en el estado.</span></p>
     <p style='text-align: left;'><span style='font-size: 19px;'><strong>SEGUNDO:</strong>De conformidad con lo
         dispuesto por el segundo párrafo del artículo 137 del Código Civil vigente en el Estado, artículos 11, en especial las fracciones:
-        VI y VII, 45.46.47.48,49 y demásrelativos de la ley de Registro Civil en el estado de Nuevo León, 
+        VI y VII, 45.46.47.48,49 y demás relativos de la ley de Registro Civil en el estado de Nuevo León, 
         aclaración de las Actas del Registro Civil procede cuando en la inscripción respectiva existan errores
         mecanográficos u ortográficos manifiestos, entendiéndose por estos los que se desprendan
         fehacientemente de la sola lectura de la inscripción correspondiente, para cuyo efecto dichos casos se
@@ -399,7 +399,7 @@ $doc_total =
         las siguientes pruebas:</span></p>
         <span style='font-size: 19px;'>".$doc_info[0]['pruebas']."</span></p>
 
-        <p><span style='font-size: 19px;;'>Que a fin de resolver lo anterior se trajo a la vista el
+        <p><span style='font-size: 19px;'>Que a fin de resolver lo anterior se trajo a la vista el
             documento público base de la acción y de su lectura se observa la irregularidad que se discute, en efecto
             debe de estresarse a la magnificación de la parte interesada que se considera de buena fe, puesto que
             solamente al interesado(s) compete la correcta estructuración de ducha acta y mientras no exista prueba en
@@ -512,7 +512,7 @@ $doc_total =
 
             <strong style="padding-left: 10px">SEGUNDO:</strong> De conformidad con lo
             dispuesto por el segundo párrafo del artículo 137 del Código Civil vigente en el Estado, artículos 11, en especial las fracciones:
-            VI y VII, 45.46.47.48,49 y demásrelativos de la ley de Registro Civil en el estado de Nuevo León, la
+            VI y VII, 45.46.47.48,49 y demás relativos de la ley de Registro Civil en el estado de Nuevo León, la
             aclaración de las Actas del Registro Civil procede cuando en la inscripción respectiva existan errores
             mecanográficos u ortográficos manifiestos, entendiéndose por estos los que se desprendan
             fehacientemente de la sola lectura de la inscripción correspondiente, para cuyo efecto dichos casos se
@@ -527,7 +527,7 @@ $doc_total =
             contrario, así debe concederse la aclaración solicitada, por lo que es de resolverse y se
             resuelve:</span></p>
 
-        <p style="padding-left: 25%"><span style="text-align: center; font-size: '.$font.';">Procede la aclaración de acta del estado civil
+        <p style="padding-left: 15%"><span style="text-align: center; font-size: '.$font.';">Procede la aclaración de acta del estado civil
             solicitada por el compareciente.</span><br></p>
 
         <p><span style="font-size: '.$font.';"><strong>SEGUNDO</strong>:  <span style="padding-left: 10px">Aclárese el acta de

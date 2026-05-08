@@ -24,8 +24,8 @@ defined('SITE_ROOT'); ?>
     require_once("endpointConcection/nacimento.php");
   }
 
-    $all_dep = ["Seleccionar Dependencia","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
-    $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
+    $all_dep = ["","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
+    $all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Estudiante","Empleado","Jubilado","Ministro","Profecionista", "Hogar","Otra Actividad"];
     $all_estado_civil = ["No Especifica","Soltero(a)", "Casado(a)", "Divorciado(a)", "Vuido(a)"];
 
     $idlog = $doc_info[0]['prom'];
@@ -50,7 +50,7 @@ $total_lines = $lenght;
 for ($i = 0; $i < $lenght; $i++){
     $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'];
     $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
-    $correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'];
+    $correcion .= $doc_correciones[$i]['tipo']." como ".$doc_correciones[$i]['correcion'];
     $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
     $debe_decir .= $doc_correciones[$i]['correcion'];
 
@@ -107,13 +107,18 @@ if (isset($_POST['submit'])) {
                 $comp_answer = $comp_final_name;
                 }
                 if($idlog === "1"){//Por sus Propios Derechos
-                    $nom_1 = $doc_info[0]['nom'];
-                    $ap1_1 = $doc_info[0]['ap_pat'];
-                    $ap2_1 = $doc_info[0]['ap_mat'];
-                    $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
-                    $comp_final_name = $comp_name1;
-
-                    $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+                    if( $nom_2 === NULL ||  $nom_2 === '' ||  $nom_2 === '0'){
+                        $nom_1 = $doc_info[0]['nom'];
+                        $ap1_1 = $doc_info[0]['ap_pat'];
+                        $ap2_1 = $doc_info[0]['ap_mat'];
+                        $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+                        $comp_final_name = $comp_name1;
+                    }else{
+                        $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
+                        $comp_name2 = "{$nom_2} {$ap1_2} {$ap2_2}";
+                        $comp_final_name = $comp_name1.' y '.$comp_name2;
+                    }
+                    $comp_answer = $comp_final_name.' Por sus Propios Derechos';
                 }
                 else if($idlog === "2"){//Patria Potestad
                     $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
@@ -203,7 +208,7 @@ if (isset($_POST['submit'])) {
                     $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
                     $comp_final_name = $comp_name1;
 
-                    $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+                    $comp_answer = $comp_final_name.' Por sus Propios Derechos';
                 }else{
                     $comp_name1 = "{$nom_1} {$ap1_1} {$ap2_1}";
                     $comp_name2 = "{$nom_2} {$ap1_2} {$ap2_2}";
@@ -214,7 +219,7 @@ if (isset($_POST['submit'])) {
                 }
                 if($idlog === "1"){
                 $comp_final_name = $comp_name1;
-                $comp_answer = $comp_final_name.' por '. $all_dep[$doc_info[0]["acto"]];
+                $comp_answer = $comp_final_name.' Por sus Propios Derechos';
                 }
                 else if($idlog === "2"){
                 $comp_answer = $comp_final_name.' quien(es) ejerce(n) la Patria Potestad sobre el(llos) menor(es) '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"];
@@ -392,7 +397,10 @@ if (isset($_POST['submit'])) {
                     <span> Aclaraciones </span>
                     <table class="table">
                         <td class="text-center" style="width: 50%;"></td>
-
+                        <td class="text-center" style="width: 5%;">
+                            <a class="btn btn-danger" href='¤-view_begin?id=<?php echo $doc_id ?>'><span
+                                    class="glyphicon-btn-xl glyphicon-eye-open"></span>Ver Juicio</a>
+                        </td>
                         <td class="text-center" style="width: 5%;">
                             <a class="btn btn-danger" href='¤-main_menu'><span
                                     class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
@@ -450,9 +458,9 @@ if (isset($_POST['submit'])) {
                     <td class="text-left" style="width: 5%;">
                         <a id="button4" href="¤-add_judge?select=4&id=<?php echo $doc_id ?>"
                         <?php if($select === '4'): ?>
-                            class="btn btn-primary svg_helper active">
+                            class="btn btn-info svg_helper active">
                         <?php else: ?>
-                            class="btn btn-primary svg_helper">
+                            class="btn btn-info svg_helper">
                         <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
@@ -464,9 +472,9 @@ if (isset($_POST['submit'])) {
                     <td class="text-left" style="width: 5%;">
                         <a id="button5" href="¤-add_judge?select=5&id=<?php echo $doc_id ?>"
                         <?php if($select === '5'): ?>
-                            class="btn btn-primary svg_helper active">
+                            class="btn btn-info svg_helper active">
                         <?php else: ?>
-                            class="btn btn-primary svg_helper">
+                            class="btn btn-info svg_helper">
                         <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
@@ -478,9 +486,9 @@ if (isset($_POST['submit'])) {
                     <td class="text-left" style="width: 5%;">
                         <a id="button6" href="¤-add_judge?select=6&id=<?php echo $doc_id ?>"
                         <?php if($select === '6'): ?>
-                            class="btn btn-primary svg_helper active">
+                            class="btn btn-info svg_helper active">
                         <?php else: ?>
-                            class="btn btn-primary svg_helper">
+                            class="btn btn-info svg_helper">
                         <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
@@ -492,9 +500,9 @@ if (isset($_POST['submit'])) {
                     <td class="text-left" style="width: 5%;">
                         <a id="button7" href="¤-add_judge?select=7&id=<?php echo $doc_id ?>"
                         <?php if($select === '7'): ?>
-                            class="btn btn-primary svg_helper active">
+                            class="btn btn-info svg_helper active">
                         <?php else: ?>
-                            class="btn btn-primary svg_helper">
+                            class="btn btn-info svg_helper">
                         <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
@@ -506,9 +514,9 @@ if (isset($_POST['submit'])) {
                     <td class="text-left" style="width: 5%;">
                         <a id="button3" href="¤-add_judge?select=8&id=<?php echo $doc_id ?>"
                         <?php if($select === '8'): ?>
-                            class="btn btn-primary svg_helper active">
+                            class="btn btn-info svg_helper active">
                         <?php else: ?>
-                            class="btn btn-primary svg_helper">
+                            class="btn btn-info svg_helper">
                         <?php endif ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                                 <path fill="currentColor"
@@ -1074,7 +1082,6 @@ if (isset($_POST['submit'])) {
                             <tr>
                                 <th style="width: 1%;">  </th>
                                 <th style="width: 15%;"> Tipo de Dato </th>
-                                <th style="width: 20%;"> Debe Decir </th>
                                 <th style="width: 14%;"> Correcion </th>
                             </tr>
                         </thead>
@@ -1090,12 +1097,6 @@ if (isset($_POST['submit'])) {
                                         data-id="<?php echo $doc_correciones[$i]['id'] ?>"
                                         data-campo="tipo">
                                         <?php echo $doc_correciones[$i]['tipo'] ?>
-                                    </td>
-
-                                    <td contenteditable="true"
-                                        data-id="<?php echo $doc_correciones[$i]['id'] ?>"
-                                        data-campo="decir">
-                                        <?php echo $doc_correciones[$i]['decir'] ?>
                                     </td>
 
                                     <td contenteditable="true"
@@ -1197,7 +1198,7 @@ if (isset($_POST['submit'])) {
                             <Table class="table">
                                 <td class="text-center" style="width: 50%;"></td>
                                 <td class="text-center" style="width: 5%;">
-                                    <a class="btn btn-success" data-toggle="modal" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=1'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
+                                    <a class="btn btn-info" data-toggle="modal" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=1'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
                                 </td>
                             </Table>
 
@@ -1218,7 +1219,7 @@ if (isset($_POST['submit'])) {
                             <Table class="table">
                                 <td class="text-center" style="width: 50%;"></td>
                                 <td class="text-center" style="width: 5%;">
-                                    <a class="btn btn-success" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=2'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
+                                    <a class="btn btn-info" href='¤-recargar_datos?id=<?php echo $doc_id ?>&instance=2'><span class="glyphicon-btn-xl glyphicon-refresh"></span>Volver a Cargar</a>
                                 </td>
                             </Table>
                       </div>

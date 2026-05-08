@@ -194,7 +194,7 @@ $doc_total =
     }
   </style>
   <div class='body-1' style='padding: 3rem 5rem 3rem 6rem'>
-    <p><strong>GOBIERNO DEL ESTADO&nbsp;</strong></p>
+    <p><strong>GOBIERNO DEL ESTADO</strong></p>
     <p><strong>DE NUEVO LEÓN</strong></p>
     <p>DIRECCIÓN GENERAL DEL REGISTRO CIVIL</p>
     <p style='text-align: right;'><strong>EXPEDIENTE No. ".$doc_info[0]['no_exp']."</strong></p>
@@ -215,7 +215,7 @@ $doc_total =
     <p><br></p>
     <p><br></p>
     <p><br></p>
-    <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y forma el
+    <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y fórma el
         ".$doc_info[0]['director'].", DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
     <p><br></p>
     <p style='text-align: right;'><br></p>
@@ -288,12 +288,15 @@ $doc_total =
           <body>
 
       <div style="padding: 2rem 3rem 0 3rem; font-size: 13px;">
-        <p><strong>GOBIERNO DEL ESTADO&nbsp;</strong></p>
+        <p><strong>GOBIERNO DEL ESTADO</strong></p>
         <p><strong>DE NUEVO LEÓN</strong></p>
         <p>DIRECCIÓN GENERAL DEL REGISTRO CIVIL</p>
+        <p style="text-align: right;"><br></p>
+        <p style="text-align: right;"><br></p>
+
         <p style="text-align: right;"><strong>EXPEDIENTE No. '.$doc_info[0]["no_exp"].'</strong></p>
         <p style="text-align: right;"><br></p>
-        <p style="text-align: right;">'.$doc_fecha_hoy.'</p>
+        <p style="text-align: right;">Monterrey, N.L., a '.$doc_fecha_hoy.'</p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>
         <p style="text-align: right;"><br></p>
@@ -309,7 +312,7 @@ $doc_total =
         <p><br></p>
         <p><br></p>
         <p><br></p>
-        <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y forma el
+        <p>Así y con fundamento en el artículo 137 del Código Civil en vigor, lo acordó y fórma el
             '.$doc_info[0]['director'].', DIRECTOR DEL REGISTRO CIVIL EN EL ESTADO .- DOY FE.</p>
         <p><br></p>
         <p style="text-align: right;"><br></p>

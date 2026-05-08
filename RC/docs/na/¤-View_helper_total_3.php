@@ -217,8 +217,8 @@ $doc_total =
 <table style='width: 100%;'>
     <tbody>
         <tr>
-            <td style='width: 50%; text-align: center;'>DICE</td>
-            <td style='width: 40%; text-align: center;'>DEBE DECIR:</td>
+            <td style='width: 50%; text-align: center;'><b>DICE</b></td>
+            <td style='width: 40%; text-align: center;'><b>DEBE DECIR:</b></td>
         </tr>
         <tr>
             <td style='width: 60%; font-size: 12px'>".$palabras."</td>
@@ -244,8 +244,8 @@ $doc_total =
 <table style='width: 100%;'>
     <tbody>
         <tr>
-            <td style='width: 50%; text-align: center;'>DICE</td>
-            <td style='width: 40%; text-align: center;'>DEBE DECIR:</td>
+            <td style='width: 50%; text-align: center;'><b>DICE</b></td>
+            <td style='width: 40%; text-align: center;'><b>DEBE DECIR:</b></td>
         </tr>
         <tr>
             <td style='width: 60%; font-size: 12px'>
@@ -330,16 +330,16 @@ $doc_total =
         <p style="text-align: center; text-align: CENTER;"><strong><span style="font-size: 12px;">MARGINAL DE ACLARACIÓN</span></strong></p>
         <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
-                referente al jucio Administrativo de ACLARACIÓN, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
+                referente al jucio Administrativo de ACLARACIÓN, promovido por '.$comp_answer .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
-                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
+                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de '.$doc_info[0]['municipio'] .', N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
                 <br>
         <table style="width: 100%; font-size: 8px;">
             <tbody>
                 <tr>
-                    <td style="width: 50%; text-align: center;">DICE</td>
-                    <td style="width: 40%; text-align: center;">DEBE DECIR:</td>
+                    <td style="width: 50%; text-align: center;"><b>DICE</b></td>
+                    <td style="width: 40%; text-align: center;"><b>DEBE DECIR:</b></td>
                 </tr>
                 <tr>
                     <td style="width: 60%; font-size: '.$font.';">'.$palabras.'</td>
@@ -361,16 +361,16 @@ $doc_total =
           <hr>
         <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
                 Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
-                referente al jucio Administrativo de ACLARACIÓN, promovido por '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' '. $all_dep[$doc_info[0]["prom"]] .' en
+                referente al jucio Administrativo de ACLARACIÓN, promovido por '. $comp_answer .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
-                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de Monterrey, N.L. a
+                el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levanta por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de '.$doc_info[0]['municipio'] .', N.L. a
                 fin de que se asiente como sigue:&nbsp;</span></p>
                 <br>
         <table style="width: 100%; font-size: 8px;">
             <tbody>
                 <tr>
-                    <td style="width: 50%; text-align: center;">DICE</td>
-                    <td style="width: 40%; text-align: center;">DEBE DECIR:</td>
+                    <td style="width: 50%; text-align: center;"><b>DICE</b></td>
+                    <td style="width: 40%; text-align: center;"><b>DEBE DECIR:</b></td>
                 </tr>
                 <tr>
                     <td style="width: 60%; font-size: '.$font.';">'.$palabras.'</td>

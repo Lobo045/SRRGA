@@ -143,7 +143,7 @@ foreach ($data_acto as $dact):?>
               director) VALUES 
               (
               0, $userid, '{$fechaHoy}',
-              $data_acto, '{$per_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
+              $data_acto, '{$per_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun_reg}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
               '{$per_ap1}', '{$per_ap2}', '{$per_nom}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
               '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
               '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',

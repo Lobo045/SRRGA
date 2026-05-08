@@ -59,16 +59,10 @@
 
 
     global $db;
-    $sql  = "INSERT INTO format_key (id_fo_pro, ofi_ent, mun_ent, pla_ent, restantes, process, select_type , last_move";
-    $sql .=") VALUES (";  
-    $sql .=" {$id_fo_pro}, {$ofi_ent}, {$mun_ent}, {$pla_ent}, {$restantes}, {$process}, {$select_type} ,CURRENT_TIMESTAMP);";
-    $db->query($sql);
-    if($db->query($query)){
-    //$berry2 = log_sol('Digitalizacion',$a_nom,$a_appat,$a_apmat,$a_fechnac,$a_fechreg,$date,$useradd);
+    $sql  = "UPDATE format_key SET restantes = {$restantes} WHERE id_fo_pro = {$id_fo_pro};";
+    if($db->query($sql)){
       
-    $sql1  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel ,fo_homo";
-    $sql1 .=") VALUES (";  
-    $sql1 .=" '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,'{$data_1}');";
+    $sql1  = "INSERT INTO formato_almacen (select_type, lugar ,fo_homo) VALUES ('{$select_type}', '{$place}','{$data_1}');";
     $db->query($sql1);
 
     $session->msg('s',"Agregado Correctamente!");

@@ -44,13 +44,13 @@
 
     $place = $user['pla_us'];
     $precio = 0;
-
+    $fech_dato = substr( $data_10, 0, 10);
 
     if($select_type === '1'){
       $precio = $formatoUnicoPrecio[$data_23];
     }else if($select_type === '2'){
-      $price = lookup_precio($data_23);
-      $precio = $price[0]['price'];
+      $price = lookup_precio_homo($data_23, $fech_dato);
+      $precio = $price[0][0];
     }else if($select_type === '3'){
       $precio = $data_7;
     }
