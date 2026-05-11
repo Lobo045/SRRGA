@@ -190,8 +190,9 @@ if (isset($_POST['download_excel'])) {
       $sheet1->setCellValue('B'.$rowNum, date('m/Y', $fecha));
       $sheet1->setCellValue('C'.$rowNum, $esc_fecha);
       $sheet1->setCellValue('D'.$rowNum, $row['fo_homo']);
-      $sheet1->setCellValue('E'.$rowNum, $row['fo_sis']);
-      $sheet1->setCellValue('F'.$rowNum, $row['fo_uni']);
+      $sheet1->setCellValue('E'.$rowNum, 1);
+      $sheet1->setCellValue('f'.$rowNum, $row['fo_sis']);
+      $sheet1->setCellValue('g'.$rowNum, $row['fo_uni']);
 
       $sheet1->setCellValue('H' . $rowNum, $nombre_doc[$num_reg]['Name']);
 
