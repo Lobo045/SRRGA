@@ -1691,6 +1691,15 @@ $sql  ="SELECT a.id, a.id_fo_pro , a.ofi_ent, a.mun_ent, a.pla_ent, a.restantes,
     return find_by_sql($sql);
 }
 
+function search_all_keyFormats($place, $select_type) {
+  $sql = "SELECT a.id, a.restantes, f.ra1_entr, f.ra2_entr
+          FROM format_key a
+          LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro
+          WHERE a.select_type = {$select_type} AND a.pla_ent = {$place} AND a.process = 1
+          ORDER BY f.ra1_entr ASC";
+  return find_by_sql($sql);
+}
+
 function search_keyFormat_total($place, $select_type){
 $sql  ="SELECT sum(a.restantes) as Total
         From format_key a 

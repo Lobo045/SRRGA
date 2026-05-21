@@ -52,50 +52,58 @@ if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
 
 $offset = ($pagina - 1) * $por_pagina;
 
-// ====== GUARDADO AJAX ======
+// ====== GUARDADO AJAX (batch) ======
 if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
-
   $rows = json_decode($_POST['rows'], true);
+  if (empty($rows)) { echo "ok"; exit; }
+
+  $place_int       = intval($place);
+  $select_type_int = intval($select_type);
+  $values          = [];
+  $count           = 0;
 
   foreach ($rows as $row) {
-
     $fo_homo = intval($row['fo_homo']);
+    if (!$fo_homo) continue;
 
-    $date_reg = $row['date_reg'] ?? null;
-    $registro = $row['registro'] ?? null;
-    $precio = $row['precio'] ?? null;
-    $banca = $row['banca'] ?? null;
-    $ref = $row['Ref_Banca'] ?? null;
-    $date_dept = $row['date_dept'] ?? null;
-    $fo_sis = $row['fo_sis'] ?? null;
-    $fo_uni = $row['fo_uni'] ?? null;
+    $date_reg  = $db->escape($row['date_reg']  ?? '');
+    $registro  = $db->escape($row['registro']  ?? '');
+    $banca     = $db->escape($row['banca']     ?? '');
+    $ref       = $db->escape($row['Ref_Banca'] ?? '');
+    $date_dept = $db->escape($row['date_dept'] ?? '');
+    $fo_sis    = $db->escape($row['fo_sis']    ?? '');
+    $fo_uni    = $db->escape($row['fo_uni']    ?? '');
+    $registro_int = intval($row['registro'] ?? 0);
+    $precio_map   = [1 => 70, 2 => 0, 3 => 117];
+    $precio       = array_key_exists($registro_int, $precio_map) ? $precio_map[$registro_int] : 'NULL';
 
-    if($fo_homo != NULL){
-      echo"<script>console.log('".$date_reg."')</script>\n";
-      if($row)
-        $db->query("
-          INSERT INTO formato_almacen
-          (fo_homo, select_type, lugar, date_reg, registro, precio, banca, Ref_Banca, date_dept, fo_sis, fo_uni)
-          VALUES
-          ($fo_homo, $select_type, $place,
-          '{$db->escape($date_reg)}',
-          '{$db->escape($registro)}',
-           {$db->escape($precio)},
-          '{$db->escape($banca)}',
-          '{$db->escape($ref)}',
-          '{$db->escape($date_dept)}',
-          '{$db->escape($fo_sis)}',
-          '{$db->escape($fo_uni)}')
-        ");
-
-      $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
-    }
-
+    $values[] = "($fo_homo, $select_type_int, $place_int, '$date_reg', '$registro', $precio, '$banca', '$ref', '$date_dept', '$fo_sis', '$fo_uni')";
+    $count++;
   }
+
+  if (empty($values)) { echo "ok"; exit; }
+
+  $db->query("START TRANSACTION");
+  $db->query("
+    INSERT INTO formato_almacen
+      (fo_homo, select_type, lugar, date_reg, registro, precio, banca, Ref_Banca, date_dept, fo_sis, fo_uni)
+    VALUES " . implode(',', $values) . "
+    ON DUPLICATE KEY UPDATE
+      date_reg  = VALUES(date_reg),
+      registro  = VALUES(registro),
+      precio    = VALUES(precio),
+      banca     = VALUES(banca),
+      Ref_Banca = VALUES(Ref_Banca),
+      date_dept = VALUES(date_dept),
+      fo_sis    = VALUES(fo_sis),
+      fo_uni    = VALUES(fo_uni)
+  ");
+  $db->query("UPDATE format_key SET restantes = restantes - $count WHERE id = $id_key_format");
+  $db->query("COMMIT");
 
   echo "ok";
   exit;
-} 
+}
 
 ?>
 
@@ -151,14 +159,16 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
           <th>Fecha de Registro</th>
           <!-- <th> No. Cadena de acta:</th> -->
           <th>Tipo de Formato</th>
-          <th>Precio</th>
           <th>Banca</th>
           <th>Referencia Bancaria</th>
           <th>Fecha de Transferencia</th>
         </tr>
       </thead>
       <tbody>
-        <?php for ($i = $inicio; $i <= $fin; $i++): 
+        <?php
+        $datos = [];
+        $fech_dato = $data_16 ?? '';
+        for ($i = $inicio; $i <= $fin; $i++):
           $dato = $datos[$i] ?? [];
         ?>
           <tr>
@@ -166,7 +176,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
 
             <?php if($select_type === '1' && $dato['registro'] != '2'):?>
               <td>
-                <input value="<?php echo $data_16 ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                <input value="<?php echo $data_16 ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" required>
               </td>       
               <td>
                 
@@ -183,18 +193,17 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
                 endforeach; ?>
                 </select>
                 </td>
-                <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $formatoUnicoPrecio[$data_23] ?? '' ?></td>
                 <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $data_4 ?? '' ?></td>
                 <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $data_5 ?? '' ?></td>
                 <td>
-                  <input value="<?php echo $data_6 ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                  <input value="<?php echo $data_6 ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
                 </td>
                 </tr>
             <?php elseif($select_type === '1' && $dato['registro'] === '2'):
               $fech_dato = substr( $dato['date_reg'], 0, 10);
               ?>
               <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?> name="start_date" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" required>
               </td>       
               <td>
                 
@@ -211,12 +220,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
                 endforeach; ?>
                 </select>
                 </td>
-                <td contenteditable="false" data-campo="precio" data-reg="<?= $i ?>"><?= $formatoUnicoPrecio[$data_23] ?? '' ?></td>
                 <td contenteditable="false" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
                 <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
                 <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
                 <td>
-                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
                 </td>
                 </tr>
             <?php endif;?>
@@ -230,62 +238,99 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
 </div>
 
 <script>
-$('#guardarTodo').on('click', function(e){
-  e.preventDefault();
+var CHUNK_SIZE = 50;
 
-  let data = [];
-
-  $('tbody tr').each(function(){
-    let row = {};
-    let tr = $(this);
-
-    // folio
+function recolectarFilas() {
+  var data = [];
+  $('tbody tr').each(function() {
+    var row = {};
+    var tr = $(this);
     row.fo_homo = tr.find('[data-campo="fo_homo"]').text().trim();
-
-    // contenteditable fields
-    tr.find('[contenteditable="true"]').each(function(){
-      let campo = $(this).data('campo');
-      let valor = $(this).text().trim();
-      row[campo] = valor;
+    tr.find('[contenteditable="true"]').each(function() {
+      row[$(this).data('campo')] = $(this).text().trim();
     });
-
-    // inputs (date)
-    tr.find('input').each(function(){
-      let campo = $(this).data('campo');
-      if(campo){
-        row[campo] = $(this).val();
-      }
+    tr.find('input[data-campo]').each(function() {
+      row[$(this).data('campo')] = $(this).val();
     });
-
-    // selects
-    tr.find('select').each(function(){
-      let campo = $(this).data('campo');
-      row[campo] = $(this).val();
+    tr.find('select[data-campo]').each(function() {
+      row[$(this).data('campo')] = $(this).val();
     });
-
     data.push(row);
   });
+  return data;
+}
 
-  console.log(data);
+function enviarChunk(chunks, index, onComplete, onError) {
+  if (index >= chunks.length) { onComplete(); return; }
+
+  var total = chunks.length;
+  $('#progreso').text('Guardando bloque ' + (index + 1) + ' de ' + total + '...');
 
   $.ajax({
     url: '',
     method: 'POST',
-    data: {
-      action: 'bulk_save',
-      rows: JSON.stringify(data)
+    timeout: 30000,
+    data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+    success: function(res) {
+      if (res.trim() === 'ok') {
+        enviarChunk(chunks, index + 1, onComplete, onError);
+      } else {
+        // reintento automático una vez
+        $.ajax({
+          url: '', method: 'POST', timeout: 30000,
+          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+          success: function(res2) {
+            if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
+            else onError('Error en bloque ' + (index + 1));
+          },
+          error: function() { onError('Error de conexión en bloque ' + (index + 1)); }
+        });
+      }
     },
-    success: function(res){
-      console.log(res);
-      window.location.href = "10-control_reception_neo?select_type=<?= $select_type ?>";
-    },
-    error: function(err){
-      console.log(err);
-      alert("Error al guardar ❌");
+    error: function() {
+      // reintento automático una vez
+      setTimeout(function() {
+        $.ajax({
+          url: '', method: 'POST', timeout: 30000,
+          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+          success: function(res2) {
+            if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
+            else onError('Error en bloque ' + (index + 1));
+          },
+          error: function() { onError('Error de conexión en bloque ' + (index + 1)); }
+        });
+      }, 3000);
     }
   });
-});
+}
 
+$('#guardarTodo').on('click', function(e) {
+  e.preventDefault();
+  var btn = $(this);
+  btn.prop('disabled', true).text('Guardando...');
+  $('<span id="progreso" class="label label-info" style="margin-left:10px;font-size:13px;"></span>').insertAfter(btn);
+
+  var data = recolectarFilas();
+
+  // Partir en chunks de CHUNK_SIZE
+  var chunks = [];
+  for (var i = 0; i < data.length; i += CHUNK_SIZE) {
+    chunks.push(data.slice(i, i + CHUNK_SIZE));
+  }
+
+  enviarChunk(chunks, 0,
+    function() {
+      $('#progreso').text('¡Guardado completo!').removeClass('label-info').addClass('label-success');
+      setTimeout(function() {
+        window.location.href = "10-control_reception_neo?select_type=<?= $select_type ?>";
+      }, 800);
+    },
+    function(msg) {
+      $('#progreso').text(msg).removeClass('label-info').addClass('label-danger');
+      btn.prop('disabled', false).text('Guardar');
+    }
+  );
+});
 </script>
 
 <?php include_once('layouts/footer.php'); ?>

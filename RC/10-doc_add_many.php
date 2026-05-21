@@ -19,7 +19,8 @@ if($format_info[0] === NULL){
     $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
     redirect('10-control_reception_neo?select_type='.$select_type);
 }
-$ult_res = lookuplast_format($place, $select_type);
+$ult_res    = lookuplast_format($place, $select_type);
+$all_ranges = search_all_keyFormats($place, $select_type);
 
 if(isset($_GET['inicio'])){
 $inicio = intval($_GET['inicio']);
@@ -37,48 +38,59 @@ $offset = ($pagina - 1) * $por_pagina;
 
 // ====== GUARDADO AJAX ======
 if (isset($_POST['action']) && $_POST['action'] === 'save') {
-  $fo_homo = intval($_POST['fo_homo']);
-  $campo = $_POST['campo'];
-  $valor = $_POST['valor'];
-  $date_reg = !empty($_POST['date_reg']) ? $_POST['date_reg'] : $fecha;
+  $fo_homo      = intval($_POST['fo_homo']);
+  $campo        = $_POST['campo'];
+  $valor        = $_POST['valor'];
+  $date_reg     = !empty($_POST['date_reg']) ? $_POST['date_reg'] : $fecha;
+  $place_int    = intval($place);
+  $select_type_int = intval($select_type);
 
-  $check = $db->query("SELECT id, date_reg FROM formato_almacen WHERE fo_homo = $fo_homo");
-  if ($check->num_rows > 0) {
-    $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
-  } else {
-    $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg, $campo) VALUES ($fo_homo, $select_type, $place, CURRENT_TIMESTAMP, '{$db->escape($valor)}')");
-    $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format;");
+  $campos_permitidos = ['date_reg', 'registro', 'fo_sis', 'fo_uni', 'precio', 'banca', 'Ref_Banca', 'date_dept'];
+  if (!in_array($campo, $campos_permitidos, true)) {
+    echo "error";
+    exit;
   }
-  if(($campo === 'registro' or $campo === 'date_reg') AND $select_type === '2'){
-    if($campo === 'date_reg'){
-      $valor = $_POST['numb'];
+
+  $db->query("START TRANSACTION");
+  $check = $db->query("SELECT id FROM formato_almacen WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int FOR UPDATE");
+  if ($check->num_rows > 0) {
+    $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+  } else {
+    if ($campo === 'date_reg') {
+      $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg) VALUES ($fo_homo, $select_type_int, $place_int, '{$db->escape($valor)}')");
+    } else {
+      $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg, $campo) VALUES ($fo_homo, $select_type_int, $place_int, CURRENT_TIMESTAMP, '{$db->escape($valor)}')");
+    }
+    $db->query("UPDATE format_key SET restantes = restantes - 1 WHERE id = $id_key_format");
+  }
+  $db->query("COMMIT");
+
+  if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '2') {
+    if ($campo === 'date_reg') {
+      $valor    = $_POST['numb'];
       $date_reg = $_POST['valor'];
     }
-    $temp = lookup_precio_homo($valor, $date_reg);
+    $temp   = lookup_precio_homo($valor, $date_reg);
     $precio = $temp[0][0];
-    if($valor === '22'){
-      $db->query("UPDATE formato_almacen SET precio = NUll, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
-    }else{
-      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
+    if ($valor === '22') {
+      $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+    } else {
+      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
     }
-  };
-  if(($campo === 'registro' or $campo === 'date_reg') AND $select_type === '1'){
-    if($campo === 'date_reg'){
+  }
+  if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '1') {
+    if ($campo === 'date_reg') {
       $valor = $_POST['numb'];
-      }
+    }
     $precio = 0;
-    if($valor === '1'){
-      $precio = 70;
-    }if($valor === '3'){
-      $precio = 117;
+    if ($valor === '1') $precio = 70;
+    if ($valor === '3') $precio = 117;
+    if ($valor === '2') {
+      $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+    } else {
+      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
     }
-    if($valor === '2'){
-      $db->query("UPDATE formato_almacen SET precio = NUll, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
-    }else{
-      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place AND select_type = $select_type");
-    }
-    
-  };
+  }
   echo "ok";
   exit;
 }
@@ -120,7 +132,7 @@ while ($r = $result_select->fetch_assoc()) {
 <head>
   <meta charset="UTF-8">
   <title><?= $page_title ?></title>
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></scrip>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <style>
     td[contenteditable="true"] { background: #fff; cursor: text; }
     td[contenteditable="true"]:focus { background: #e8f0fe; outline: none; }
@@ -144,6 +156,19 @@ while ($r = $result_select->fetch_assoc()) {
 
       </strong>      
       <div class="pull-right">
+        <?php if(count($all_ranges) > 1): ?>
+        <select id="selector-rango" class="form-control" style="display:inline-block;width:auto;margin-right:6px;">
+          <?php foreach ($all_ranges as $r):
+            $es_activo  = $r['restantes'] > 0;
+            $seleccionado = ($r['ra1_entr'] == $inicio && $r['ra2_entr'] == $fin);
+            $etiqueta   = $r['ra1_entr'] . ' - ' . $r['ra2_entr'] . ($es_activo ? ' (activo)' : ' (completo)');
+          ?>
+          <option value="<?= $r['ra1_entr'] ?>-<?= $r['ra2_entr'] ?>" <?= $seleccionado ? 'selected' : '' ?>>
+            <?= htmlspecialchars($etiqueta) ?>
+          </option>
+          <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
         <?php if($select_type === '1'): ?>
         <a href="10-doc_add_many?select_type=2" class="btn btn-success"><span class='glyphicon glyphicon-retweet'>  </span> Cambiar Formato</a>
 
@@ -176,7 +201,6 @@ while ($r = $result_select->fetch_assoc()) {
           <th>Numero de Folio</th>
           <th>Fecha de Registro</th>
           <th>Tipo de Formato</th>
-          <th>Precio</th>
           <th>Banca</th>
           <th>Referencia Bancaria</th>
           <th>Fecha de Transferencia</th>
@@ -222,12 +246,11 @@ while ($r = $result_select->fetch_assoc()) {
                 endforeach; ?>
                 </select>
                 </td>
-                <td contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
                 <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
                 <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
                 <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
                 <td>
-                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
                 </td>
                 </tr>
             <?php elseif($select_type === '1' && $dato['registro'] === '2'):
@@ -251,12 +274,11 @@ while ($r = $result_select->fetch_assoc()) {
                 endforeach; ?>
                 </select>
                 </td>
-                <td contenteditable="false" data-campo="precio" data-reg="<?= $i ?>"><?= $dato['precio'] ?? '' ?></td>
                 <td contenteditable="false" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
                 <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
                 <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
                 <td>
-                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
                 </td>
                 </tr>
             <?php endif;?>
@@ -284,10 +306,12 @@ while ($r = $result_select->fetch_assoc()) {
               <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
               <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
               <td>
-                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
               </td>
               </tr>
-            <?php elseif($select_type === '2' && $dato['registro'] == '22'): ?>
+            <?php elseif($select_type === '2' && $dato['registro'] == '22'):
+              $fech_dato = substr($dato['date_reg'], 0, 10);
+              ?>
               <!-- else for cancaled -->
               <td>
                 <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" data-numb="<?= $dato['registro']?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
@@ -309,7 +333,7 @@ while ($r = $result_select->fetch_assoc()) {
               <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
               <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
               <td>
-                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?> name="start_date" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+                <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
               </td>
               </tr>
             <?php endif;?>
@@ -364,90 +388,69 @@ while ($r = $result_select->fetch_assoc()) {
 </div>
 
 <script>
-// === Guardado AJAX al salir de celda ===
-$('td[contenteditable="true"]').on('blur', function() {
-  const td = $(this);
-  const valor = td.text().trim();
-  const campo = td.data('campo');
-  const fo_homo = td.data('reg');
-    const numb = td.data('numb');
+// === Guardado AJAX con reintento automático ===
+function saveField(data, element, retries) {
+  retries = (retries === undefined) ? 3 : retries;
+  element.css('background', '#fff3cd'); // amarillo = guardando
 
-  if(valor !== ''){
-    $.post('', { action: 'save', campo, valor, fo_homo, numb}, function(res) {
+  $.ajax({
+    url: '',
+    type: 'POST',
+    data: $.extend({ action: 'save' }, data),
+    timeout: 12000,
+    success: function(res) {
       if (res.trim() === 'ok') {
-        td.css('background', '#d4edda');
-        setTimeout(() => td.css('background', '#fff'), 600);
+        element.css('background', '#d4edda');
+        setTimeout(function() { element.css('background', ''); }, 1200);
       } else {
-        td.css('background', '#f8d7da');
-        console.log('Error:', res);
+        reintentarGuardado(data, element, retries, 'Error: ' + res);
       }
-    });
-  }
-});
-
-// === Guardado AJAX para selects ===
-$('.registro-select').on('change', function() {
-  const select = $(this);
-  const campo = select.data('campo');
-  const valor = select.val();
-  const fo_homo = select.data('reg');
-  const date_reg = select.data('date');
-
-  $.post('', { action: 'save', campo, valor, fo_homo, date_reg }, function(res) {
-    if (res.trim() === 'ok') {
-      select.css('background', '#d4edda');
-      setTimeout(() => select.css('background', '#fff'), 600);
-    } else {
-      select.css('background', '#f8d7da');
-      console.log('Error al guardar:', res);
+    },
+    error: function() {
+      reintentarGuardado(data, element, retries, 'Error de conexión');
     }
   });
+}
+
+function reintentarGuardado(data, element, retries, msg) {
+  if (retries > 0) {
+    element.css('background', '#ffe0a0');
+    setTimeout(function() { saveField(data, element, retries - 1); }, 3000);
+  } else {
+    element.css('background', '#f8d7da');
+    console.log(msg + ' (fo_homo=' + data.fo_homo + ', campo=' + data.campo + ')');
+  }
+}
+
+$('td[contenteditable="true"]').on('blur', function() {
+  var td = $(this);
+  var valor = td.text().trim();
+  if (valor === '') return;
+  saveField({ campo: td.data('campo'), valor: valor, fo_homo: td.data('reg'), numb: td.data('numb') }, td);
+});
+
+$('.registro-select').on('change', function() {
+  var select = $(this);
+  saveField({ campo: select.data('campo'), valor: select.val(), fo_homo: select.data('reg'), date_reg: select.data('date') }, select);
 });
 
 $('.registro-fecha').on('change', function() {
-  const fecha = $(this);
-  const valor = fecha.val();
-  const campo = fecha.data('campo');
-  const fo_homo = fecha.data('reg');
-  const numb = fecha.data('numb');
-
-
-  $.post('', { action: 'save', campo, valor, fo_homo , numb}, function(res) {
-    if (res.trim() === 'ok') {
-      fecha.css('background', '#d4edda');
-      setTimeout(() => fecha.css('background', '#fff'), 600);
-    } else {
-      fecha.css('background', '#f8d7da');
-      console.log('Error al guardar:', res);
-    }
-  });
+  var fecha = $(this);
+  saveField({ campo: fecha.data('campo'), valor: fecha.val(), fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
 });
 
 $('.fecha-registro').on('change', function() {
-  const fecha = $(this);
-  const valor = fecha.val();
-  const campo = fecha.data('campo');
-  const fo_homo = fecha.data('reg');
-  const numb = fecha.data('numb');
-
-  edited = fecha+" 00:00:00"
-
-  $.post('', { action: 'save', campo, valor, fo_homo, numb }, function(res) {
-    if (res.trim() === 'ok') {
-      fecha.css('background', '#d4edda');
-      setTimeout(() => fecha.css('background', '#fff'), 600);
-    } else {
-      fecha.css('background', '#f8d7da');
-      console.log('Error al guardar:', res);
-    }
-  });
+  var fecha = $(this);
+  saveField({ campo: fecha.data('campo'), valor: fecha.val(), fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
 });
 
-// === Cambiar cantidad de registros por página ===
 $('#por_pagina').on('change', function() {
-  const por_pagina = $(this).val();
-  console.log(por_pagina)
-  window.location = `?pagina=1&por_pagina=${por_pagina}&inicio=<?= $inicio ?>&fin=<?= $fin ?>&select_type=<?= $select_type ?>`;
+  window.location = '?pagina=1&por_pagina=' + $(this).val() + '&inicio=<?= $inicio ?>&fin=<?= $fin ?>&select_type=<?= $select_type ?>';
+});
+
+$('#selector-rango').on('change', function() {
+  var partes = $(this).val().split('-');
+  window.location = '10-doc_add_many?select_type=<?= $select_type ?>&inicio=' + partes[0] + '&fin=' + partes[1] + '&pagina=1&por_pagina=<?= $por_pagina ?>';
 });
 </script>
 
