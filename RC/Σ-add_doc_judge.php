@@ -155,7 +155,7 @@ foreach ($data_acto as $dact):?>
                 redirect('¤-main_menu', false);
               }
               if($resultado['status'] === 'False'){
-                $session->msg('d','Lo siento, Registro falló.');
+                $session->msg('d','Lo siento, el reistro no de guardo bien.');
                 redirect('¤-main_menu', false);
               }
 
@@ -179,71 +179,75 @@ foreach ($data_acto as $dact):?>
           }
         }
 
-    }else if($data_03_s === '5' OR $data_03_s === '6'){ //Matrimonio
-        ?>
-        <script>
-          console.log('Matrimonio')
-        </script>
-        <?php
-        include_once("endpointConcection/matrimonio.php");
-      if($resultado['status'] === 'False'){
+    }else if ($data_03_s === '5' OR $data_03_s === '6') { // Matrimonio
+    ?>
+    <script>console.log('Matrimonio')</script>
+    <?php
+    include_once("endpointConcection/matrimonio.php");
+
+    if ($resultado['status'] === 'False') {
         $session->msg('d', 'No se encontro el acta');
         redirect('¤-main_menu', false);
-      }
-      foreach ($resultado['result'] as $result) {
-        if(str_contains($data_acta, $result['acta'])){
+    }
 
-          include_once("endpointConcection/matrimonioMapper.php");
-          $data_acto = '2';
+    $resultFound = null;
+    foreach ($resultado['result'] as $result) {
+        // == en lugar de === evita el mismatch de tipos (string vs int)
+        if ((string)$data_acta === (string)$result['acta']) {
+            $resultFound = $result;
+            break; 
+        }
+    }
 
-          global $db;
-          $sql = "INSERT INTO rc_jucio(
-          time_type, id_user_reg, first_move,
-          acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis, 
-          ap_pat, ap_mat, nom, fech_reg, nacn, edad,
-          ap_pat_prom1, ap_mat_prom1, nom_prom1 , edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
-          ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
-          director) VALUES 
-          (
-          0, $userid, '{$fechaHoy}',
-          $data_acto, '{$data_curp}', '{$per_ent}' , '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}' , '{$per_act}', '{$per_ani}', '{$per_bis}',
-          '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}' , '{$edad}', 
-          '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0 , '{$per_nac_per1}', 'No Tiene Registrado Domicilio', 
-          '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0 , '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
-          'LIC. ABELARDO GARCIA GONZALEZ');";
+    if ($resultFound === null) {
+        $session->msg('d', 'No se encontró el acta en los resultados.');
+        redirect('¤-main_menu', false);
+    }
 
+    $result = $resultFound;
 
-            if($db->query($sql)){
-            } else {
-              $session->msg('d','Lo siento, Registro falló.');
-              redirect('¤-main_menu', false);
-            }
-            if($resultado['status'] === 'False'){
-              $session->msg('d','Lo siento, Registro falló.');
-              redirect('¤-main_menu', false);
-            }
+    include_once("endpointConcection/matrimonioMapper.php");
+    $data_acto = '2';
 
-              $new_jud = get_newst_judge_rc();
-              $id_jud = $new_jud[0]['id'];
-        
-              global $db;
-              $sql1 = " INSERT INTO rc_jucio_compa(id_juico, ap_pat_prom1, ap_mat_prom1 , nom_prom1, edad_prom1, ecvil_prom1 ,prof_prom1, nacio_prom1, domi_prom1, ap_pat_prom2, ap_mat_prom2 , nom_prom2, edad_prom2, ecvil_prom2 ,prof_prom2, nacio_prom2, domi_prom2) VALUES 
-                        ('{$id_jud}','{$per_ar1_per1}', '{$per_ap2_per1}', '{$data_name}', NULL, 0, 0, 'MEXICANA', 'No Tiene Registrado Domicilio','', '', '', NULL, 0, 0, '', ''); ";
+    echo "<script>console.log('" . $result['acta'] . "')</script>";
 
-              if($db->query($sql1)){
-              } else {
-                $session->msg('d','Lo siento, Registro falló.');
-                redirect('¤-main_menu', false);
-              }
+    global $db;
+    $sql = "INSERT INTO rc_jucio(
+        time_type, id_user_reg, first_move,
+        acto, curp, entidad, libro, municipio, tomo, oficialia, acta, anio, bis, 
+        ap_pat, ap_mat, nom, fech_reg, nacn, edad,
+        ap_pat_prom1, ap_mat_prom1, nom_prom1, edad_prom1, e_civil_prom1, nacio_prom1, domicilio_prom1,
+        ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, e_civil_prom2, nacio_prom2, domicilio_prom2,
+        director) VALUES (
+        0, $userid, '{$fechaHoy}',
+        $data_acto, '{$data_curp}', '{$per_ent}', '{$per_lib}', '{$per_mun}', '{$per_tom}', '{$per_ofi}', '{$per_act}', '{$per_ani}', '{$per_bis}',
+        '{$data_apt1}', '{$data_apt2}', '{$data_name}', '{$per_fec_r}', '{$per_fec_n}', '{$edad}',
+        '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', null, 0, '{$per_nac_per1}', 'No Tiene Registrado Domicilio',
+        '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', null, 0, '{$per_nac_per2}', 'No Tiene Registrado Domicilio',
+        'LIC. ABELARDO GARCIA GONZALEZ');";
 
-        }else{
-                $session->msg('d','Lo siento, Registro falló.');
-                redirect('¤-main_menu', false);
-          }
-      }
+    if (!$db->query($sql)) {
+        $session->msg('d', 'Lo siento, el registro no se guardó bien. [1]');
+        redirect('¤-main_menu', false);
+    }
 
+    $new_jud = get_newst_judge_rc();
+    $id_jud  = $new_jud[0]['id'];
 
-    }else if($data_03_s === '7' OR $data_03_s === '8'){ //Divorcio 
+    $sql1 = "INSERT INTO rc_jucio_compa(
+        id_juico,
+        ap_pat_prom1, ap_mat_prom1, nom_prom1, edad_prom1, ecvil_prom1, prof_prom1, nacio_prom1, domi_prom1,
+        ap_pat_prom2, ap_mat_prom2, nom_prom2, edad_prom2, ecvil_prom2, prof_prom2, nacio_prom2, domi_prom2
+    ) VALUES (
+        '{$id_jud}',
+        '{$per_ar1_per1}', '{$per_ap2_per1}', '{$per_nom_per1}', NULL, 0, 0, 'MEXICANA', '',
+        '{$per_ar1_per2}', '{$per_ap2_per2}', '{$per_nom_per2}', NULL, 0, 0, 'MEXICANA', '');";
+
+    if (!$db->query($sql1)) {
+        $session->msg('d', 'Lo siento, el registro no se guardó bien. [2]');
+        redirect('¤-main_menu', false);
+    }
+}else if($data_03_s === '7' OR $data_03_s === '8'){ //Divorcio 
         ?>
         <script>
           console.log('Divorcio')

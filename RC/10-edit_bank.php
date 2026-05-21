@@ -123,11 +123,13 @@ if (isset($_POST['edit_total'])) {
         <label for="data-date_reg" class="control-label">Fecha De Registro:</label><br>
         <input value="<?php echo $date_reg ?>" id="data-06" type="date" id="start" name="data-date_reg" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se hizo el registro" data-toggle="tooltip">
       </td> 
+            <?php if($select_type === '2'): ?>
 
       <td class="text-center" style="width: 5%;">
         <label for="data-3" class="control-label">No. Cadena de acta:</label><br>
           <input value="<?php echo $fo_uni ?>" id="data-03" type="text" class="form-control" name="data-fo_uni" placeholder="(opcional)" title="Numero de cadena de acta" data-toggle="tooltip" >
       </td>
+                        <?php endif ?>
 
       <td class="text-center" style="width: 10%;">
         <label for="data-4">INSTITUCION BANCARIA:</label>
@@ -149,7 +151,7 @@ if (isset($_POST['edit_total'])) {
 
       <td class="text-center" style="width: 10%;">
         <label for="start_date">Desde:</label>
-        <input value="<?php print_r($data_info[0]['ra1_entr']) ?>" id="start_date" name="start_date" type="text" class="form-control text-center" placeholder="" title="Nombre de Insititucion Bancaria" data-toggle="tooltip" >
+        <input value="<?php echo $start ?>" id="start_date" name="start_date" type="text" class="form-control text-center" placeholder="" title="Nombre de Insititucion Bancaria" data-toggle="tooltip" >
 
       </td>
       <td class="text-center" style="width: 1%;"></td>
@@ -282,12 +284,20 @@ if (isset($_POST['edit_total'])) {
         <thead>
           <tr>
             <th class="text-center" style="width: 3%;">#</th>
-            <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
             <?php if($select_type === '1'): ?>
-            <?php elseif($select_type === '2'): ?>
-            <th class="text-center" style="width: 10%;">No. DE FOLIO HOMOLOGADO:</th>
-            <?php endif ?>
+            <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
+            <th class="text-center" style="width: 10%;">No. DE FOLIO UNICO:</th>
+            <th class="text-center" style="width: 10%;">TIPO DE REGISTRO:</th>
+            <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
+            <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
+            <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
+            <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
+            <th class="text-center" style="width: 4%;">Acciones:</th>
+                        <?php endif ?>
 
+            <?php if($select_type === '2'): ?>
+            <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
+            <th class="text-center" style="width: 10%;">No. DE FOLIO HOMOLOGADO:</th>
             <th class="text-center" style="width: 10%;"> FOLIO SISTEMA :</th>
             <th class="text-center" style="width: 10%;"> FOLIO FORMATO ÚNICO (NAC):</th>
             <th class="text-center" style="width: 10%;">TIPO DE REGISTRO:</th>
@@ -296,6 +306,8 @@ if (isset($_POST['edit_total'])) {
             <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
             <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
             <th class="text-center" style="width: 4%;">Acciones:</th>
+                        <?php endif ?>
+
           </tr>
         </thead>
         <tbody>
@@ -305,26 +317,30 @@ if (isset($_POST['edit_total'])) {
             while($val = $result->fetch_assoc()){ 
           ?>
           <tr>
-            
-          <td class="text-center">  <?php echo remove_junk($val['id']);;?></td>
-              <?php //<td class="text-center">  <span class="label <x?php $typedoc = find_t_doc_Δ($val['file_type_doc']); foreach ($typedoc as $tdoc): echo remove_junk($tdoc['label_type']); ?x>"><x?php echo remove_junk($tdoc['name_tipo']); endforeach;?x></span></td>  ?>
+              <?php if($select_type === '1'): ?>
+              <td class="text-center">  <?php echo remove_junk($val['id']);;?></td>
               <td class="text-center">  <?php echo remove_junk($val['date_reg']); ?></td>
-              <?php if($select_type === '1'): ?>
-              <?php elseif($select_type === '2'): ?>
-                <td class="text-center">  <?php echo remove_junk($val['fo_homo']);?></td>
-              <?php endif ?>
-              <td class="text-center">  <?php echo remove_junk($val['fo_homo']); ?></td>
-              <td class="text-center">  <?php echo remove_junk($val['fo_uni']);?></td>
-              <?php if($select_type === '1'): ?>
+              <td class="text-center">  <?php echo remove_junk($val['fo_homo']);?></td>
               <td class="text-center">  <?php echo remove_junk($nombreformato[$val['registro']]); ?></td>
-              <?php elseif($select_type === '2'): ?>
-              <td class="text-center">  <?php echo remove_junk($nombreformato[$val['registro']][1]); ?></td>
+              <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
+              <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>
+              <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
+              <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
               <?php endif ?>
+
+              <?php if($select_type === '2'): ?>
+              <td class="text-center">  <?php echo remove_junk($val['id']);;?></td>
+              <td class="text-center">  <?php echo remove_junk($val['date_reg']); ?></td>
+              <td class="text-center">  <?php echo remove_junk($val['fo_homo']);?></td>
+              <td class="text-center">  <?php echo remove_junk($val['fo_uni']);?></td>
+              <td class="text-center">  <?php echo remove_junk($val['fo_sis']);?></td>
+              <td class="text-center">  <?php echo remove_junk($nombreformato[$val['registro']][1]); ?></td>
               <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
               <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>
               <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
               <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
 
+              <?php endif ?>
               <td class="text-center" <?php //Funcion de Botones?>>
                 <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
               </td>

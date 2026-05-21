@@ -92,6 +92,12 @@ function ¤_correcion_by_ids($doc_id, $s_type){
   return find_by_sql($sql);
 }
 
+// function ¤_get_correcion($doc_id){
+//   global $db;
+//   $sql   =" SELECT id, id_juico, s_type, colum,tipo, quedo, error, decir, correcion  FROM rc_jucio_corr WHERE id_juico = {$doc_id}";
+//   return find_by_sql($sql);
+// }
+
 function ¤_get_correcion($doc_id){
   global $db;
   $sql   =" SELECT id, id_juico, s_type, colum,tipo, quedo, error, decir, correcion  FROM rc_jucio_corr WHERE id_juico = {$doc_id}";

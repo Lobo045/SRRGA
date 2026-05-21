@@ -8,10 +8,14 @@
     $lenght = count($doc_correciones);
     $total_lines = $lenght;
     for ($i = 0; $i < $lenght; $i++){
-        $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." el cual ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
-        $e_correcion .= $doc_correciones[$i]['tipo']." es ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+        if(str_contains(strtolower($doc_correciones[$i]['correcion']), "omitió") || str_contains(strtolower($doc_correciones[$i]['correcion']), "omitio")){
+            $e_correcion .= $doc_correciones[$i]['tipo']." es ".$doc_correciones[$i]['correcion']." en lugar de omitirse. ";
+            $e_wrong .= $doc_correciones[$i]['tipo']." se omitió. ";
+        }else{
+            $e_correcion .= $doc_correciones[$i]['tipo']." es ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+            $e_wrong .= $doc_correciones[$i]['tipo']." esta escrito como ".$doc_correciones[$i]['error']." el cual ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
+        }
     };
-
 
     if($instance === '1'){
         global $db;

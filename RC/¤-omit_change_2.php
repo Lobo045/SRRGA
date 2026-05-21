@@ -8,6 +8,8 @@ defined('SITE_ROOT'); ?>
   $doc_id = $_GET['id'];
   $select_type = $_GET['select'];
 
+//   $datos_error = get_rc_jucio_corr($doc_id, $select_type);
+
   // $actos = ["NACIMIENTO","MATRIMONIO","DIVORCIO","DEFUNCION","RECONOCIMIENTO"];
   $actos = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
 
@@ -30,12 +32,26 @@ defined('SITE_ROOT'); ?>
         include_once("endpointConcection/nacimentoMapperCorrecion.php");
 
     }
-    if($acto === '2'){
+    if ($acto === '2') {
         include_once("endpointConcection/matrimonio.php");
-        if($resultado['status'] === 'False'){
+
+        if ($resultado['status'] === 'False') {
             $session->msg('d', 'No se encontro el acta');
             redirect('¤-main_menu', false);
         }
+
+        $resultFound = null;
+        foreach ($resultado['result'] as $result) {
+            if ((string)$acta === (string)$result['acta']) {
+                $resultFound = $result;
+                break;
+            }
+        }
+        if ($resultFound === null) {
+            $session->msg('d', 'No se encontró el acta en los resultados.');
+            redirect('¤-main_menu', false);
+        }
+
         include_once("endpointConcection/matrimonioMapperCorrecion.php");
     }
     if($acto === '3'){
@@ -111,6 +127,11 @@ $sql = "INSERT INTO rc_jucio_corr(id_juico, s_type, colum, tipo, quedo , error, 
 $lenght = count($comparisons); 
 $i = 0; 
 
+if($lenght === 0){
+    $session->msg('s', 'Todo se guardo bien');
+            redirect('¤-add_judge?select=4&id='.$doc_id);
+}
+
 echo "<script> console.log('lenght:" . $lenght . "') </script>";
 
 while ($lenght > $i) { 
@@ -129,9 +150,13 @@ while ($lenght > $i) {
     }else{
     $sql .= " ($doc_id,$select_type,$num, '{$label}','{$queda}', '{$old}', '{$debe}', '{$new}'), ";
     }
-
-    $e_correcion .= $comparisons[$i]['label']." ".$comparisons[$i]['debe']." ".$comparisons[$i]['new']." en lugar de ".$comparisons[$i]['old'].". ";
-    $e_wrong .= $comparisons[$i]['label']." ".$comparisons[$i]['queda']." ".$comparisons[$i]['old']." ".$comparisons[$i]['debe']." ".$comparisons[$i]['new'].'. ';
+    if(str_contains(strtolower($comparisons[$i]['old']), "omitió") || str_contains(strtolower($comparisons[$i]['old']), "omitio")){
+        $e_correcion .= $comparisons[$i]['label']." es ".$comparisons[$i]['new']." en lugar de omitirse. ";
+        $e_wrong .= $comparisons[$i]['label']." se omitió el cual ".$comparisons[$i]['debe']." ".$comparisons[$i]['new'].'. ';
+    }else{
+        $e_correcion .= $comparisons[$i]['label']." es ".$comparisons[$i]['new']." en lugar de ".$comparisons[$i]['old'].". ";
+        $e_wrong .= $comparisons[$i]['label']." esta escrito como ".$comparisons[$i]['old']." el cual ".$comparisons[$i]['debe']." ".$comparisons[$i]['new'].'. ';
+    }
 
     $i++;
 }
@@ -652,44 +677,61 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>6</td>
-                                <td contenteditable="true" data-campo="6">El Nombre de la madre </td>
+                                <td contenteditable="true" data-campo="6">El CURP del Padre</td>
                                 <td contenteditable="true" data-campo="6">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="6"><?= $NOMBRE_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="6"><?= $CURP_PROGENITOR1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="6"> debe decir </td>
                                 <td contenteditable="true" data-campo="6"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>7</td>
-                                <td contenteditable="true" data-campo="7">El Primer apellido de la madre </td>
+                                <td contenteditable="true" data-campo="7">El Nombre de la madre </td>
                                 <td contenteditable="true" data-campo="7">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="7"><?= $PRIMER_APELLIDO_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="7"><?= $NOMBRE_PROGENITOR2 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="7"> debe decir </td>
                                 <td contenteditable="true" data-campo="7"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>8</td>
-                                <td contenteditable="true" data-campo="8">El segundo apellido de la madre </td>
+                                <td contenteditable="true" data-campo="8">El Primer apellido de la madre </td>
                                 <td contenteditable="true" data-campo="8">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="8"><?= $SEGUNDO_APELLIDO_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="8"><?= $PRIMER_APELLIDO_PROGENITOR2 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="8"> debe decir </td>
                                 <td contenteditable="true" data-campo="8"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>9</td>
-                                <td contenteditable="true" data-campo="9">La Edad de la madre </td>
+                                <td contenteditable="true" data-campo="9">El segundo apellido de la madre </td>
                                 <td contenteditable="true" data-campo="9">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="9"><?= $EDAD_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="9"><?= $SEGUNDO_APELLIDO_PROGENITOR2 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="9"> debe decir </td>
                                 <td contenteditable="true" data-campo="9"><?= '' ?></td>
                             </tr>
                             <tr>
                                 <td>10</td>
-                                <td contenteditable="true" data-campo="10">El Nacionalidad de la madre </td>
+                                <td contenteditable="true" data-campo="10">La Edad de la madre </td>
                                 <td contenteditable="true" data-campo="10">quedó inscrito como</td>
-                                <td contenteditable="true" data-campo="10"><?= $NACIONALIDAD_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="10"><?= $EDAD_PROGENITOR2 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="10"> debe decir </td>
                                 <td contenteditable="true" data-campo="10"><?= '' ?></td>
                             </tr>
+                            <tr>
+                                <td>11</td>
+                                <td contenteditable="true" data-campo="11">El Nacionalidad de la madre </td>
+                                <td contenteditable="true" data-campo="11">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="11"><?= $NACIONALIDAD_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="11"> debe decir </td>
+                                <td contenteditable="true" data-campo="11"><?= '' ?></td>
+                            </tr>
+                            <tr>
+                                <td>12</td>
+                                <td contenteditable="true" data-campo="12">El CURP de la Madre </td>
+                                <td contenteditable="true" data-campo="12">quedó inscrito como</td>
+                                <td contenteditable="true" data-campo="12"><?= $CURP_PROGENITOR2 ?? '' ?></td>
+                                <td contenteditable="true" data-campo="12"> debe decir </td>
+                                <td contenteditable="true" data-campo="12"><?= '' ?></td>
+                            </tr>
+
 
                         </tbody>
                     </table>
@@ -1206,7 +1248,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <tbody>
                             <tr>
                                 <td>1</td>
-                                <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="1">Nombre del Contrayente </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $nombre_contrayente1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -1214,7 +1256,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>2</td>
-                                <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="2">Apellido Paterno del Contrayente </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $apellido_paterno_contrayente1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -1222,7 +1264,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>3</td>
-                                <td contenteditable="true" data-campo="3"> Apellido Materno del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="3"> Apellido Materno del Contrayente </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $apellido_materno_contrayente1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -1230,7 +1272,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>4</td>
-                                <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="4">El CURP del contrayente </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $curp_contrayente1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="4"> debe decir </td>
@@ -1286,7 +1328,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>11</td>
-                                <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="11">Sexo del Contrayente </td>
                                 <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="11"><?= $sexo_contrayente1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="11"> debe decir </td>
@@ -1336,7 +1378,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tbody>
                                 <tr>
                                     <td>1</td>  
-                                    <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="1">Nombre de la Contrayente </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -1344,7 +1386,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>2</td>
-                                    <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="2">Apellido Paterno de la Contrayente </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -1352,7 +1394,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>2</td>
-                                    <td contenteditable="true" data-campo="2">Apellido Materno del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="2">Apellido Materno de la Contrayente </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_materno_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -1360,7 +1402,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>3</td>
-                                    <td contenteditable="true" data-campo="3">El CURP del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="3">El CURP de la Contrayente </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $curp_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -1416,7 +1458,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>10</td>
-                                    <td contenteditable="true" data-campo="10">Sexo del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="10">Sexo de la Contrayente </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $sexo_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="10"> debe decir </td>
@@ -1464,7 +1506,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tbody>
                                 <tr>
                                     <td>1</td>
-                                    <td contenteditable="true" data-campo="1">Nombre del abuelo paterno</td>
+                                    <td contenteditable="true" data-campo="1">Nombre del padre del Contrayente</td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -1472,7 +1514,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>2</td>
-                                    <td contenteditable="true" data-campo="2">Primer Apellido del abuelo paterno</td>
+                                    <td contenteditable="true" data-campo="2">Primer Apellido del padre del Contrayente</td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -1480,7 +1522,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>3</td>
-                                    <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo paterno </td>
+                                    <td contenteditable="true" data-campo="3">Segundo Apellido del padre del Contrayente </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -1489,7 +1531,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                 <tr>
                                     <td>4</td>
-                                    <td contenteditable="true" data-campo="4"> Domicilio del abuelo paterno </td>
+                                    <td contenteditable="true" data-campo="4"> Domicilio del padre del Contrayente </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="4"> debe decir </td>
@@ -1497,7 +1539,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>5</td>
-                                    <td contenteditable="true" data-campo="5">Nacionalidad del abuelo paterno </td>
+                                    <td contenteditable="true" data-campo="5">Nacionalidad del padre del Contrayente </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="5"> debe decir </td>
@@ -1505,7 +1547,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>6</td>
-                                    <td contenteditable="true" data-campo="6">Ocupacion del abuelo paterno </td>
+                                    <td contenteditable="true" data-campo="6">Ocupacion del padre del Contrayente </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="6"> debe decir </td>
@@ -1513,7 +1555,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>7</td>
-                                    <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo paterno</td>
+                                    <td contenteditable="true" data-campo="7">Otra Infomacion del padre del Contrayente</td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="7"> debe decir </td>
@@ -1523,7 +1565,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 
                                 <tr>
                                     <td>8</td>
-                                    <td contenteditable="true" data-campo="8">Nombre de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="8">Nombre de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="8"> debe decir </td>
@@ -1531,7 +1573,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>9</td>
-                                    <td contenteditable="true" data-campo="9">Primer Apellido de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="9">Primer Apellido de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido1_madre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="9"> debe decir </td>
@@ -1539,7 +1581,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>10</td>
-                                    <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="10">Segundo Apellido de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido2_madre_contrayente1 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="10"> debe decir </td>
@@ -1548,7 +1590,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                 <tr>
                                     <td>11</td>
-                                    <td contenteditable="true" data-campo="11"> Domicilio de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="11"> Domicilio de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
                                     <td contenteditable="true" data-campo="11"> debe decir </td>
@@ -1556,7 +1598,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>12</td>
-                                    <td contenteditable="true" data-campo="12">Nacionalidad de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="12">Nacionalidad de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="12"> debe decir </td>
@@ -1564,7 +1606,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>13</td>
-                                    <td contenteditable="true" data-campo="13">Ocupacion de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="13">Ocupacion de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="13"> debe decir </td>
@@ -1572,7 +1614,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>14</td>
-                                    <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela paterna </td>
+                                    <td contenteditable="true" data-campo="14">Otra Infomacion de la Madre del Contrayente </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="14"> debe decir </td>
@@ -1604,7 +1646,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tbody>
                                 <tr>
                                     <td>1</td>
-                                    <td contenteditable="true" data-campo="1">Nombre del abuelo materno</td>
+                                    <td contenteditable="true" data-campo="1">Nombre del Padre de la contrayente</td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -1612,7 +1654,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>2</td>
-                                    <td contenteditable="true" data-campo="2">Primer Apellido del abuelo materno</td>
+                                    <td contenteditable="true" data-campo="2">Primer Apellido del Padre de la contrayente</td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -1620,7 +1662,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>3</td>
-                                    <td contenteditable="true" data-campo="3">Segundo Apellido del abuelo materno </td>
+                                    <td contenteditable="true" data-campo="3">Segundo Apellido del Padre de la contrayente </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_padre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -1629,7 +1671,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                 <tr>
                                     <td>4</td>
-                                    <td contenteditable="true" data-campo="4"> Domicilio del abuelo materno </td>
+                                    <td contenteditable="true" data-campo="4"> Domicilio del Padre de la contrayente </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="4"> debe decir </td>
@@ -1637,7 +1679,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>5</td>
-                                    <td contenteditable="true" data-campo="5">Nacionalidad del abuelo materno </td>
+                                    <td contenteditable="true" data-campo="5">Nacionalidad del Padre de la contrayente </td>
                                     <td contenteditable="true" data-campo="5">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="5"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="5"> debe decir </td>
@@ -1645,7 +1687,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>6</td>
-                                    <td contenteditable="true" data-campo="6">Ocupacion del abuelo materno </td>
+                                    <td contenteditable="true" data-campo="6">Ocupacion del Padre de la contrayente </td>
                                     <td contenteditable="true" data-campo="6">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="6"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="6"> debe decir </td>
@@ -1653,7 +1695,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>7</td>
-                                    <td contenteditable="true" data-campo="7">Otra Infomacion del abuelo materno</td>
+                                    <td contenteditable="true" data-campo="7">Otra Infomacion del Padre de la contrayente</td>
                                     <td contenteditable="true" data-campo="7">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="7"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="7"> debe decir </td>
@@ -1663,7 +1705,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 
                                 <tr>
                                     <td>8</td>
-                                    <td contenteditable="true" data-campo="8">Nombre de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="8">Nombre de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="8">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="8"><?= $nombre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="8"> debe decir </td>
@@ -1671,7 +1713,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>9</td>
-                                    <td contenteditable="true" data-campo="9">Primer Apellido de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="9">Primer Apellido de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="9">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="9"><?= $apellido_padre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="9"> debe decir </td>
@@ -1679,7 +1721,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>10</td>
-                                    <td contenteditable="true" data-campo="10">Segundo Apellido de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="10">Segundo Apellido de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="10">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="10"><?= $apellido_madre_madre_contrayente2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="10"> debe decir </td>
@@ -1688,7 +1730,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                 <tr>
                                     <td>11</td>
-                                    <td contenteditable="true" data-campo="11"> Domicilio de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="11"> Domicilio de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?='' ?></td>
                                     <td contenteditable="true" data-campo="11"> debe decir </td>
@@ -1696,7 +1738,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>12</td>
-                                    <td contenteditable="true" data-campo="12">Nacionalidad de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="12">Nacionalidad de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="12">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="12"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="12"> debe decir </td>
@@ -1704,7 +1746,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>13</td>
-                                    <td contenteditable="true" data-campo="13">Ocupacion de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="13">Ocupacion de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="13">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="13"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="13"> debe decir </td>
@@ -1712,7 +1754,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>14</td>
-                                    <td contenteditable="true" data-campo="14">Otra Infomacion de la abuela materna </td>
+                                    <td contenteditable="true" data-campo="14">Otra Infomacion de la Madre de la contrayente </td>
                                     <td contenteditable="true" data-campo="14">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="14"><?= '' ?></td>
                                     <td contenteditable="true" data-campo="14"> debe decir </td>
@@ -2159,7 +2201,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <tbody>
                             <tr>
                                 <td>1</td>
-                                <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="1">Nombre del Contrayente </td>
                                 <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="1"><?= $nombre_divorciado1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -2167,7 +2209,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>2</td>
-                                <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="2">Apellido Paterno del Contrayente </td>
                                 <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="2"><?= $apellido_paterno_divorciado1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -2175,7 +2217,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>3</td>
-                                <td contenteditable="true" data-campo="3"> Apellido Materno del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="3"> Apellido Materno del Contrayente </td>
                                 <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="3"><?= $apellido_materno_divorciado1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -2183,7 +2225,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>4</td>
-                                <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="4">El CURP del Contrayente </td>
                                 <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="4"><?= $curp_divorciado1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="4"> debe decir </td>
@@ -2239,7 +2281,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             </tr>
                             <tr>
                                 <td>11</td>
-                                <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
+                                <td contenteditable="true" data-campo="11">Sexo del Contrayente </td>
                                 <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                 <td contenteditable="true" data-campo="11"><?= $sexo_divorciado1 ?? '' ?></td>
                                 <td contenteditable="true" data-campo="11"> debe decir </td>
@@ -2273,7 +2315,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tbody>
                                 <tr>
                                     <td>1</td>
-                                    <td contenteditable="true" data-campo="1">Nombre del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="1">Nombre del Contrayente </td>
                                     <td contenteditable="true" data-campo="1">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="1"><?= $nombre_divorciado2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="1"> debe decir </td>
@@ -2281,7 +2323,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>2</td>
-                                    <td contenteditable="true" data-campo="2">Apellido Paterno del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="2">Apellido Paterno del Contrayente </td>
                                     <td contenteditable="true" data-campo="2">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="2"><?= $apellido_paterno_divorciado2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="2"> debe decir </td>
@@ -2289,7 +2331,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>3</td>
-                                    <td contenteditable="true" data-campo="3">Apellido Materno del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="3">Apellido Materno del Contrayente </td>
                                     <td contenteditable="true" data-campo="3">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="3"><?= $apellido_materno_divorciado2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="3"> debe decir </td>
@@ -2297,7 +2339,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>4</td>
-                                    <td contenteditable="true" data-campo="4">El CURP del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="4">El CURP del Contrayente </td>
                                     <td contenteditable="true" data-campo="4">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="4"><?= $curp_divorciado2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="4"> debe decir </td>
@@ -2353,7 +2395,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 </tr>
                                 <tr>
                                     <td>11</td>
-                                    <td contenteditable="true" data-campo="11">Sexo del Registrado(a) </td>
+                                    <td contenteditable="true" data-campo="11">Sexo del Contrayente </td>
                                     <td contenteditable="true" data-campo="11">quedó inscrito como</td>
                                     <td contenteditable="true" data-campo="11"><?= $sexo_divorciado2 ?? '' ?></td>
                                     <td contenteditable="true" data-campo="11"> debe decir </td>

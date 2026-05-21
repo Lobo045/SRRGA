@@ -2,113 +2,88 @@
 
 define('API_URL', 'http://10.144.0.95:8081/ConsultasFC/matrimonio_persona.php');
 
-/******************************
- * FUNCIÓN PARA CONSUMIR ENDPOINT
- ******************************/
 function consumirEndpointJSON(array $payload) {
     $ch = curl_init(API_URL);
-
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => [
-            'Content-Type: application/json',
-            'Accept: application/json',
-        ],
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Accept: application/json'],
         CURLOPT_POSTFIELDS     => json_encode($payload),
         CURLOPT_TIMEOUT        => 30
     ]);
 
     $response = curl_exec($ch);
-
-    if (curl_errno($ch)) {
-        throw new Exception('Error cURL: ' . curl_error($ch));
-    }
+    if (curl_errno($ch)) throw new Exception('Error cURL: ' . curl_error($ch));
 
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    if ($httpCode !== 200) {
-        throw new Exception("Error HTTP $httpCode: $response");
-    }
+    if ($httpCode !== 200) throw new Exception("Error HTTP $httpCode: $response");
 
     return json_decode($response, true);
 }
 
-  /******************************
- * PAYLOAD (JSON ENVIADO)
+/******************************
+ * BÚSQUEDA CON FALLBACK POR tipoConsulta
  ******************************/
-
-  if($data_curp != ''){//curp
-        $payload = [
-        "usuario"=> "FC",
-        "pass"=> "Prueba123",
-        "tipoConsulta"=> "4",
-        "Exacta"=> "0",
-        "CURP"=> $data_curp
-      ];
-      try {
+function buscarPersonaConFallback(array $basePayload, array $tiposConsulta): ?array {
+    foreach ($tiposConsulta as $tipo) {
+        $payload = array_merge($basePayload, ['tipoConsulta' => $tipo]);
         $resultado = consumirEndpointJSON($payload);
 
-        if($resultado['status'] === 'False'){
-
-          $payload = [
-          "usuario"=> "FC",
-          "pass"=> "Prueba123",
-          "tipoConsulta"=> "3",
-          "Exacta"=> "0",
-          "CURP"=> $data_curp
-          ];
-
-          $resultado = consumirEndpointJSON($payload);
-
+        // Si encontró resultado, lo retorna inmediatamente
+        if (($resultado['status'] ?? 'False') !== 'False') {
+            return $resultado;
         }
+    }
 
-      } catch (Exception $e) {
-      echo $e;
-      }
-  }else{///No Curp
-          $payload = [
-          "usuario"=> "FC",
-          "pass"=> "Prueba123",
-          "tipoConsulta"=> "2",
-          "Exacta"=> "0",
-          "NOMBRE"=> "{$data_name}",
-          "PRIMER_APELLIDO"=> "{$data_apt1}", 
-          "SEGUNDO_APELLIDO"=> "{$data_apt2}"
-          ];
-      try {
-        $resultado = consumirEndpointJSON($payload);
-        $data_curp = $resultado['result'][0]['curp_contrayente2'];
+    return null; // No encontrado con ningún criterio
+}
 
-        if($resultado['status'] === 'False'){
+/******************************
+ * CREDENCIALES BASE
+ ******************************/
+$credenciales = [
+    'usuario' => 'FC',
+    'pass'    => 'Prueba123',
+    'Exacta'  => '0',
+];
 
-            $payload = [
-            "usuario"=> "FC",
-            "pass"=> "Prueba123",
-            "tipoConsulta"=> "1",
-            "Exacta"=> "0",
-            "NOMBRE"=> "{$data_name}",
-            "PRIMER_APELLIDO"=> "{$data_apt1}", 
-            "SEGUNDO_APELLIDO"=> "{$data_apt2}"
-            ];
+/******************************
+ * LÓGICA PRINCIPAL
+ ******************************/
+if ($data_curp != '') {
+    // Con CURP: intenta tipo 4 primero, luego tipo 3
+    $resultado = buscarPersonaConFallback(
+        array_merge($credenciales, ['CURP' => $data_curp]),
+        ['4', '3']  // ← Agrega más tipos aquí si necesitas más fallbacks
+    );
 
-          $resultado = consumirEndpointJSON($payload);
-          $data_curp = $resultado['result'][0]['curp_contrayente1'];
+} else {
+    // Sin CURP: intenta tipo 2 primero, luego tipo 1
+    $resultado = buscarPersonaConFallback(
+        array_merge($credenciales, [
+            'NOMBRE'          => $data_name,
+            'PRIMER_APELLIDO' => $data_apt1,
+            'SEGUNDO_APELLIDO'=> $data_apt2,
+        ]),
+        ['2', '1']  // ← Agrega más tipos aquí si necesitas más fallbacks
+    );
 
-        }
+    // Extrae CURP del resultado según qué tipo respondió
+    $data_curp = $resultado['result'][0]['curp_contrayente2'] 
+              ?? $resultado['result'][0]['curp_contrayente1'] 
+              ?? null;
+}
 
-      } catch (Exception $e) {
-      echo $e;
-      }
-  }  
+/******************************
+ * VERIFICACIÓN Y CÁLCULO DE EDAD
+ ******************************/
+if ($resultado === null) {
+    throw new Exception('Persona no encontrada con ningún criterio de búsqueda.');
+}
 
-
-    $bday = $resultado['result'][0]['FECHA_NACI'];
-    $date1=date_create($bday);
-    $today = date("d-m-Y");
-    $date2=date_create($today);
-
-    $diff=date_diff($date1,$date2);
-    $edad =  $diff->format("%y");
-  
+$bday  = $resultado['result'][0]['FECHA_NACI'];
+$date1 = date_create($bday);
+$date2 = date_create(date('d-m-Y'));
+$edad  = date_diff($date1, $date2)->format('%y');

@@ -19,7 +19,7 @@ $idlog = $doc_info[0]['prom'];
 
 $actos = ["","NACIMIENTO","MATRIMONIO","DIVORCIO"];
 $all_dep = ["Seleccionar Dependencia","Por sus Propios Derechos","Patria Potestad","Por Poder","Conyuge Superstite","Presunto Heredero","En representación de","Albecea"];
-$all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Otra Actividad","Estudiante","Empleado","Jubilado","Ministro","Profecionista","Otra Actividad"];
+$all_ocupacion = ["No Especifica","No trabja","Actividad Agropecuaria","Estudiante","Empleado","Jubilado","Ministro","Profecionista", "Hogar","Otra Actividad"];
 $meses = ["","Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 $helper_list_personInfo = ["años de edad", "de Nacionalidad", "de Estado Civil", "de profesión", "con el domicilio de"];
 
@@ -59,7 +59,7 @@ if($is_moreThanOne){
   $id_decry = $doc_info[0]['id_binnacle_rc'];
   $docs_view    = find_by_id('s_binnacle_rc',$id_decry);
 
-  $signature = '<p style="text-align: right;"><br></p>
+  $signature = '
         <p style="text-align: center; font-size: 13px;">__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
               &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</p>
             <p style="text-align: center;"><span style="font-size: 11px;"><strong>Nombre&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
@@ -140,9 +140,9 @@ $lenght = count($doc_correciones);
 $total_lines = $lenght;
 for ($i = 0; $i < $lenght; $i++){
     $wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'];
-    $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." el cual debe decir ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
-    $correcion .= $doc_correciones[$i]['tipo']." como ".$doc_correciones[$i]['correcion'];
-    $e_correcion .= $doc_correciones[$i]['tipo']." es ".$doc_correciones[$i]['correcion']." en lugar de ".$doc_correciones[$i]['error'].". ";
+    $e_wrong .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'].'. ';
+    $correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion'];
+    $e_correcion .= $doc_correciones[$i]['tipo']." ".$doc_correciones[$i]['decir']." ".$doc_correciones[$i]['correcion']." ".$doc_correciones[$i]['quedo']." ".$doc_correciones[$i]['error'].". ";
     $debe_decir .= $doc_correciones[$i]['correcion'];
 
     if($i === $lenght-1){
