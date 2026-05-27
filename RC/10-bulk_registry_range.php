@@ -23,42 +23,14 @@ $data_23      = $_GET['data_23'];
 $data_16      = $_GET['data_16'];
 
 
-$ult_res = lookuplast_format($place, $select_type);
-
-$format_info = search_keyFormat($user['pla_us'], $select_type);
-if($format_info[0] === NULL){
-    $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
-    redirect('10-control_reception_neo?select_type='.$select_type);
-}
-// $ult_res = lookuplast_format($place, $select_type);
-
-if(isset($_GET['inicio'])){
-$inicio = intval($_GET['inicio']);
-}elseif($format_info[0]['ra1_entr'] > $ult_res[0]['fo_homo'] ){
-  $inicio = $format_info[0]['ra1_entr'];
-}else{
-  $inicio = $ult_res[0]['fo_homo'];
-}
-// $inicio = isset($_GET['inicio']) ? intval($_GET['inicio']) : $ult_res[0]['fo_homo'];
-
-$fin = isset($_GET['fin']) ? intval($_GET['fin']) : $format_info[0]['ra2_entr'];
-$id_key_format = (int)$format_info[0]['id'];
-
-
-if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
-  $session->msg("d", "Folio Emepezar: ".$ult_res[0]['fo_homo']." Folio Inicio: ".$inicio." Folio Final: ".$fin);
-  redirect('10-control_reception_neo?select_type='.$select_type);
-}
-
-$offset = ($pagina - 1) * $por_pagina;
-
-// ====== GUARDADO AJAX (batch) ======
+// ====== GUARDADO AJAX - debe ir ANTES de cualquier redirect ======
 if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
   $rows = json_decode($_POST['rows'], true);
   if (empty($rows)) { echo "ok"; exit; }
 
   $place_int       = intval($place);
   $select_type_int = intval($select_type);
+  $id_key_format   = intval($_POST['id_key_format'] ?? 0);
   $values          = [];
   $count           = 0;
 
@@ -98,12 +70,41 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
       fo_sis    = VALUES(fo_sis),
       fo_uni    = VALUES(fo_uni)
   ");
-  $db->query("UPDATE format_key SET restantes = restantes - $count WHERE id = $id_key_format");
+  if ($id_key_format > 0) {
+    $db->query("UPDATE format_key SET restantes = restantes - $count WHERE id = $id_key_format");
+  }
   $db->query("COMMIT");
 
   echo "ok";
   exit;
 }
+
+$ult_res = lookuplast_format($place, $select_type);
+
+$format_info = search_keyFormat($user['pla_us'], $select_type);
+if($format_info[0] === NULL){
+    $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
+    redirect('10-control_reception_neo?select_type='.$select_type);
+}
+
+if(isset($_GET['inicio'])){
+$inicio = intval($_GET['inicio']);
+}elseif($format_info[0]['ra1_entr'] > $ult_res[0]['fo_homo'] ){
+  $inicio = $format_info[0]['ra1_entr'];
+}else{
+  $inicio = $ult_res[0]['fo_homo'];
+}
+
+$fin = isset($_GET['fin']) ? intval($_GET['fin']) : $format_info[0]['ra2_entr'];
+$id_key_format = (int)$format_info[0]['id'];
+
+
+if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
+  $session->msg("d", "Folio Emepezar: ".$ult_res[0]['fo_homo']." Folio Inicio: ".$inicio." Folio Final: ".$fin);
+  redirect('10-control_reception_neo?select_type='.$select_type);
+}
+
+$offset = ($pagina - 1) * $por_pagina;
 
 ?>
 
@@ -239,6 +240,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
 
 <script>
 var CHUNK_SIZE = 50;
+var ID_KEY_FORMAT = <?= $id_key_format ?>;
 
 function recolectarFilas() {
   var data = [];
@@ -270,7 +272,7 @@ function enviarChunk(chunks, index, onComplete, onError) {
     url: '',
     method: 'POST',
     timeout: 30000,
-    data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+    data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
     success: function(res) {
       if (res.trim() === 'ok') {
         enviarChunk(chunks, index + 1, onComplete, onError);
@@ -278,7 +280,7 @@ function enviarChunk(chunks, index, onComplete, onError) {
         // reintento automático una vez
         $.ajax({
           url: '', method: 'POST', timeout: 30000,
-          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
           success: function(res2) {
             if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
             else onError('Error en bloque ' + (index + 1));
@@ -292,7 +294,7 @@ function enviarChunk(chunks, index, onComplete, onError) {
       setTimeout(function() {
         $.ajax({
           url: '', method: 'POST', timeout: 30000,
-          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]) },
+          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
           success: function(res2) {
             if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
             else onError('Error en bloque ' + (index + 1));

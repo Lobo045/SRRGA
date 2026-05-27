@@ -268,9 +268,9 @@ function generateRandomHexColor() {
               <tr>
               <th class="text-center" style="width: 1%;">#</th>
                 <th class="text-center" style="width: 5%;">FECHA DE REGISTRO:</th>
-                <th class="text-center" style="width: 10%;">Numero de folio:</th>
+                <th class="text-center" style="width: 5%;">Numero de folio:</th>
                 <th class="text-center" style="width: 5%;">FORMATO ÚNICO:</th>
-                <th class="text-center" style="width: 5%;">Ingreso/Subsidio:</th>
+                <!-- <th class="text-center" style="width: 5%;">Ingreso/Subsidio:</th> -->
                 <th class="text-center" style="width: 5%;">INSTITUCION BANCARIA:</th>
                 <th class="text-center" style="width: 5%;">REFERENCIA DEPÓSITO:</th>
                 <th class="text-center" style="width: 5%;">FECHA DE DEPOSITO:</th>
@@ -295,7 +295,7 @@ function generateRandomHexColor() {
                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fo_homo']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($con); ?></td>
-                <td class="text-center"> <?php echo remove_junk($alm['precio']) ?></td>
+                <!-- <td class="text-center"> <?php echo remove_junk($alm['precio']) ?></td> -->
                 <td class="text-center"> <?php echo remove_junk($alm['banca'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['Ref_Banca']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_dept']); ?></td>

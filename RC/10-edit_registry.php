@@ -52,7 +52,7 @@
       $price = lookup_precio_homo($data_23, $fech_dato);
       $precio = $price[0][0];
     }else if($select_type === '3'){
-      $precio = $data_7;
+      $precio = $data_3;
     }
     ?>
     <script> console.log("<?php echo remove_junk($data_2); ?>")</script>
@@ -390,7 +390,7 @@ function showSelectedMenu1() {
       </td>
       <td class="text-center" style="width: 10%;">
         <label for="data-4">Precio:</label>
-          <input value="<?php print_r($alam[0]['precio'])?>" id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
+          <input value="<?php print_r($alam[0]['precio'])?>" id="data-03" type="text" class="form-control" name="data-3" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
       </td>
       <td class="text-center" style="width: 10%;">
         <label for="data-4">INSTITUCION BANCARIA:</label>

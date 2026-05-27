@@ -1696,7 +1696,7 @@ function search_all_keyFormats($place, $select_type) {
           FROM format_key a
           LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro
           WHERE a.select_type = {$select_type} AND a.pla_ent = {$place} AND a.process = 1
-          ORDER BY f.ra1_entr ASC";
+          ORDER BY f.ra1_entr desc limit 3";
   return find_by_sql($sql);
 }
 

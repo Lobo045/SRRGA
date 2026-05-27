@@ -194,7 +194,8 @@ function generateRandomHexColor() {
 
   </strong>
   <div class="pull-right">
-  <a href="10-add_registry?select=3" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a>
+    <a href="10-ver_todo_marginales?select=3" class="btn btn-primary" name="10-finalized_doc"><span class="glyphicon glyphicon-list-alt"></span> Ver todo </a>
+    <a href="10-add_registry?select=3" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a>
   </div>
 </div>
 
