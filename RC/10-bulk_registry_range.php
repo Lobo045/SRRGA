@@ -1,4 +1,5 @@
 <?php
+ob_start(); // captura cualquier output inesperado (warnings PHP, etc.)
 require_once 'includes/load.php'; // conexión a la BD
 $page_title = 'Finalizados';
 
@@ -25,18 +26,27 @@ $data_16      = $_GET['data_16'];
 
 // ====== GUARDADO AJAX - debe ir ANTES de cualquier redirect ======
 if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
+  ob_end_clean(); // descartar cualquier output previo (warnings PHP, etc.)
+
   $rows = json_decode($_POST['rows'], true);
-  if (empty($rows)) { echo "ok"; exit; }
+  if (empty($rows)) {
+    header('Content-Type: application/json');
+    echo json_encode(['ok' => true, 'count' => 0]);
+    exit;
+  }
 
   $place_int       = intval($place);
   $select_type_int = intval($select_type);
   $id_key_format   = intval($_POST['id_key_format'] ?? 0);
   $values          = [];
+  $fo_homos_vistos = [];
   $count           = 0;
 
   foreach ($rows as $row) {
     $fo_homo = intval($row['fo_homo']);
     if (!$fo_homo) continue;
+    if (isset($fo_homos_vistos[$fo_homo])) continue; // evitar duplicados en el mismo chunk
+    $fo_homos_vistos[$fo_homo] = true;
 
     $date_reg  = $db->escape($row['date_reg']  ?? '');
     $registro  = $db->escape($row['registro']  ?? '');
@@ -53,7 +63,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
     $count++;
   }
 
-  if (empty($values)) { echo "ok"; exit; }
+  if (empty($values)) {
+    header('Content-Type: application/json');
+    echo json_encode(['ok' => true, 'count' => 0]);
+    exit;
+  }
 
   $db->query("START TRANSACTION");
   $db->query("
@@ -71,11 +85,23 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
       fo_uni    = VALUES(fo_uni)
   ");
   if ($id_key_format > 0) {
-    $db->query("UPDATE format_key SET restantes = restantes - $count WHERE id = $id_key_format");
+    // Recalcula restantes desde la BD en lugar de restar, así es idempotente ante reintentos
+    $db->query("
+      UPDATE format_key fk
+      JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
+      SET fk.restantes = (fd.ra2_entr - fd.ra1_entr + 1) - (
+          SELECT COUNT(*) FROM formato_almacen fa
+          WHERE fa.fo_homo BETWEEN fd.ra1_entr AND fd.ra2_entr
+            AND fa.lugar    = fk.pla_ent
+            AND fa.select_type = fk.select_type
+      )
+      WHERE fk.id = $id_key_format
+    ");
   }
   $db->query("COMMIT");
 
-  echo "ok";
+  header('Content-Type: application/json');
+  echo json_encode(['ok' => true, 'count' => $count]);
   exit;
 }
 
@@ -99,12 +125,25 @@ $fin = isset($_GET['fin']) ? intval($_GET['fin']) : $format_info[0]['ra2_entr'];
 $id_key_format = (int)$format_info[0]['id'];
 
 
-if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
-  $session->msg("d", "Folio Emepezar: ".$ult_res[0]['fo_homo']." Folio Inicio: ".$inicio." Folio Final: ".$fin);
-  redirect('10-control_reception_neo?select_type='.$select_type);
-}
+// if($ult_res[0]['fo_homo'] > $inicio or $ult_res[0]['fo_homo'] > $fin){
+//   $session->msg("d", "Folio Emepezar: ".$ult_res[0]['fo_homo']." Folio Inicio: ".$inicio." Folio Final: ".$fin);
+//   redirect('10-control_reception_neo?select_type='.$select_type);
+// }
 
 $offset = ($pagina - 1) * $por_pagina;
+
+// Cargar folios ya registrados en el rango
+$datos = [];
+$existing = find_by_sql("
+    SELECT fo_homo, date_reg, registro, banca, Ref_Banca, date_dept, fo_sis, fo_uni
+    FROM formato_almacen
+    WHERE fo_homo BETWEEN ".intval($inicio)." AND ".intval($fin)."
+      AND lugar = ".intval($place)."
+      AND select_type = ".intval($select_type)
+);
+foreach ($existing as $row) {
+    $datos[intval($row['fo_homo'])] = $row;
+}
 
 ?>
 
@@ -167,69 +206,39 @@ $offset = ($pagina - 1) * $por_pagina;
       </thead>
       <tbody>
         <?php
-        $datos = [];
-        $fech_dato = $data_16 ?? '';
         for ($i = $inicio; $i <= $fin; $i++):
-          $dato = $datos[$i] ?? [];
+          $dato   = $datos[$i] ?? null;
+          $existe = $dato !== null;
         ?>
-          <tr>
-            <td contenteditable="false" data-campo="fo_homo" data-reg="<?= $i ?>"><?= $i ?? '' ?></td>
+          <tr data-existente="<?= $existe ? '1' : '0' ?>">
+            <td contenteditable="false" data-campo="fo_homo" data-reg="<?= $i ?>">
+              <?= $i ?>
+              <?php if($existe): ?><span class="label label-success" style="font-size:10px;vertical-align:middle;">&#10003; Registrado</span><?php endif; ?>
+            </td>
 
-            <?php if($select_type === '1' && $dato['registro'] != '2'):?>
-              <td>
-                <input value="<?php echo $data_16 ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" required>
-              </td>       
-              <td>
-                
-                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
-                  <option value="">-- Seleccionar --</option>
-                  <?php 
-                  $n = 1;
-                  foreach ($unic_format as $op): ?>
-                    <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n? 'selected' : '' ?>>
-                      <?= htmlspecialchars($op) ?>
-                    </option>
-                  <?php 
-                  $n = $n + 1;
-                endforeach; ?>
-                </select>
-                </td>
-                <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= $data_4 ?? '' ?></td>
-                <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $data_5 ?? '' ?></td>
-                <td>
-                  <input value="<?php echo $data_6 ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
-                </td>
-                </tr>
-            <?php elseif($select_type === '1' && $dato['registro'] === '2'):
-              $fech_dato = substr( $dato['date_reg'], 0, 10);
-              ?>
-              <td>
-                <input value="<?php echo $fech_dato ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31" required>
-              </td>       
-              <td>
-                
-                <select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>" date-reg="<?= $fech_dato ?>">
-                  <option value="">-- Seleccionar --</option>
-                  <?php 
-                  $n = 1;
-                  foreach ($unic_format as $op): ?>
-                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n? 'selected' : '' ?>>
-                      <?= htmlspecialchars($op) ?>
-                    </option>
-                  <?php 
-                  $n = $n + 1;
-                endforeach; ?>
-                </select>
-                </td>
-                <td contenteditable="false" data-campo="banca" data-reg="<?= $i ?>"><?= $dato['banca'] ?? '' ?></td>
-                <td contenteditable="false" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= $dato['Ref_Banca'] ?? '' ?></td>
-                <!-- <td contenteditable="true" data-campo="date_dept" data-reg="<?= $i ?>"><?= $dato['date_dept'] ?? 'AAAA-MM-DD' ?></td> -->
-                <td>
-                  <input value="<?php echo $dato['date_dept'] ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31" required>
-                </td>
-                </tr>
-            <?php endif;?>
-
+            <?php if($existe): ?>
+              <td><input value="<?= htmlspecialchars(substr($dato['date_reg'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+              <td><select class="form-control" disabled>
+                <?php $n = 1; foreach ($unic_format as $op): ?>
+                  <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                <?php $n++; endforeach; ?>
+              </select></td>
+              <td><?= htmlspecialchars($dato['banca'] ?? '') ?></td>
+              <td><?= htmlspecialchars($dato['Ref_Banca'] ?? '') ?></td>
+              <td><input value="<?= htmlspecialchars(substr($dato['date_dept'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+            <?php else: ?>
+              <td><input value="<?= htmlspecialchars($data_16 ?? '') ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31"></td>
+              <td><select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
+                <option value="">-- Seleccionar --</option>
+                <?php $n = 1; foreach ($unic_format as $op): ?>
+                  <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                <?php $n++; endforeach; ?>
+              </select></td>
+              <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_4 ?? '') ?></td>
+              <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_5 ?? '') ?></td>
+              <td><input value="<?= htmlspecialchars($data_6 ?? '') ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31"></td>
+            <?php endif; ?>
+          </tr>
         <?php endfor; ?>
       </tbody>
     </table>
@@ -239,12 +248,13 @@ $offset = ($pagina - 1) * $por_pagina;
 </div>
 
 <script>
-var CHUNK_SIZE = 50;
+var CHUNK_SIZE = 10; 
 var ID_KEY_FORMAT = <?= $id_key_format ?>;
 
 function recolectarFilas() {
   var data = [];
   $('tbody tr').each(function() {
+    if ($(this).attr('data-existente') === '1') return; // folio ya registrado, omitir
     var row = {};
     var tr = $(this);
     row.fo_homo = tr.find('[data-campo="fo_homo"]').text().trim();
@@ -268,42 +278,33 @@ function enviarChunk(chunks, index, onComplete, onError) {
   var total = chunks.length;
   $('#progreso').text('Guardando bloque ' + (index + 1) + ' de ' + total + '...');
 
-  $.ajax({
-    url: '',
-    method: 'POST',
-    timeout: 30000,
-    data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
-    success: function(res) {
-      if (res.trim() === 'ok') {
-        enviarChunk(chunks, index + 1, onComplete, onError);
-      } else {
-        // reintento automático una vez
-        $.ajax({
-          url: '', method: 'POST', timeout: 30000,
-          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
-          success: function(res2) {
-            if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
-            else onError('Error en bloque ' + (index + 1));
-          },
-          error: function() { onError('Error de conexión en bloque ' + (index + 1)); }
-        });
+  function doAjax(esReintento) {
+    $.ajax({
+      url: '',
+      method: 'POST',
+      timeout: 60000,
+      dataType: 'json',
+      data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
+      success: function(res) {
+        // HTTP 200 + JSON ok → avanzar. Cualquier otra respuesta es error sin reintento
+        // (reenviar un bloque ya guardado duplicaría el descuento de restantes)
+        if (res && res.ok) {
+          enviarChunk(chunks, index + 1, onComplete, onError);
+        } else {
+          onError('Respuesta inválida en bloque ' + (index + 1));
+        }
+      },
+      error: function(xhr, status) {
+        // Solo se reintenta una vez, y únicamente en timeout de red (no en respuesta recibida)
+        if (!esReintento && status === 'timeout') {
+          setTimeout(function() { doAjax(true); }, 3000);
+        } else {
+          onError('Error de conexión en bloque ' + (index + 1));
+        }
       }
-    },
-    error: function() {
-      // reintento automático una vez
-      setTimeout(function() {
-        $.ajax({
-          url: '', method: 'POST', timeout: 30000,
-          data: { action: 'bulk_save', rows: JSON.stringify(chunks[index]), id_key_format: ID_KEY_FORMAT },
-          success: function(res2) {
-            if (res2.trim() === 'ok') enviarChunk(chunks, index + 1, onComplete, onError);
-            else onError('Error en bloque ' + (index + 1));
-          },
-          error: function() { onError('Error de conexión en bloque ' + (index + 1)); }
-        });
-      }, 3000);
-    }
-  });
+    });
+  }
+  doAjax(false);
 }
 
 $('#guardarTodo').on('click', function(e) {

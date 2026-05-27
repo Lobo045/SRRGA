@@ -151,6 +151,7 @@ $df_c = disk_free_space("C:");
 
 <link rel="stylesheet" href="libs/css/main.css?nocache=" />
 <link rel="stylesheet" href="libs/css/bootstrap.min.css?nocache=" type="text/css" media="screen" />
+<link rel="stylesheet" href="libs/css/modern-overrides.css?nocache=" type="text/css" media="screen" />
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 

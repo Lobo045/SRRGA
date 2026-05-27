@@ -33,9 +33,13 @@
     $data_1 = remove_junk($db->escape($_POST['data-1'])); //No. DE FOLIO HOMOLOGADO:
     $data_12 = remove_junk($db->escape($_POST['data-12'])); //No. DE FOLIO HOMOLOGADO:
 
-    if($data_12 <= $noFolio || $data_12 > $unic_info[0]['ra2_entr']){
-      $session->msg("d", "El numero {$data_12} no es valido");
-      redirect('10-control_reception_neo?select_type='.$select_type);
+    $ini_val  = intval($data_1);
+    $fin_val  = intval($data_12);
+    $ra1      = intval($unic_info[0]['ra1_entr']);
+    $ra2      = intval($unic_info[0]['ra2_entr']);
+    if($ini_val < $ra1 || $fin_val > $ra2 || $ini_val > $fin_val){
+      $session->msg("d", "Rango inválido: {$data_1}-{$data_12}. El rango permitido es {$ra1}-{$ra2}");
+      redirect('10-add_registry_range?select='.$select_type);
     }
 
     $data_2 = remove_junk($db->escape($_POST['data-2'])); // FOLIO SISTEMA: 
@@ -217,7 +221,7 @@ function showSelectedMenu1() {
 
       <td class="text-center" style="width: 5%;">
         <label for="data-1">No. folio: (inicio)</label>
-          <input value="<?php echo $noFolio ?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip" readonly>
+          <input value="<?php echo $noFolio ?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip">
       </td>
 
       <td class="text-center" style="width: 5%;">

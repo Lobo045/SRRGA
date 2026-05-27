@@ -60,7 +60,7 @@
 		<table class="table table-bordered table-striped">
         <thead>
           <tr>
-                <th class="text-center" style="width: 1%;">#</th>
+                <th class="text-center" style="width: 1%;">id del sistema</th>
                 <th class="text-center" style="width: 5%;">Fecha de Registro:</th>
                 <th class="text-center" style="width: 5%;">Tipo de formato:</th>
                 <th class="text-center" style="width: 5%;">Lugar de registro:</th>

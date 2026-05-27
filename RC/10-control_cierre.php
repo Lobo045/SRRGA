@@ -125,8 +125,6 @@
 </div>
 </div>
 
-    <?php // Entrega para Formatos en Abiertas Usuario ?>
-
 <?php // Entrega para Formatos en En Proceso Usuario ?>
 <div class="row">
 <div class="col-md-12">
@@ -146,7 +144,7 @@
           <table class="table table-bordered table-striped" >
             <thead>
               <tr>
-                <th class="text-center" style="width: 1%;">#</th>
+                <th class="text-center" style="width: 1%;"> ID del sistema </th>
                 <th class="text-center" style="width: 5%;">Fecha de Registro:</th>
                 <th class="text-center" style="width: 10%;">Tipo de Formato:</th>
                 <th class="text-center" style="width: 10%;">Lugar:</th>

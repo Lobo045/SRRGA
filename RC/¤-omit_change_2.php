@@ -24,7 +24,7 @@ defined('SITE_ROOT'); ?>
 
 
     if($acto === '1'){
-      include_once("endpointConcection/nacimentoCorrecion.php");
+      include_once("endpointConcection/nacimento.php");
         if($resultado['status'] === 'False'){
           $session->msg('d', 'No se encontro el acta');
           redirect('¤-main_menu', false);
