@@ -326,9 +326,8 @@ page_require_level(9);
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_inicio'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_final']); ?></td>
                 <td class="text-center" <?php //Funcion de Botones?>>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=1"  title="Archivo Uno" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
-                  <a href="10-doc_ver_admin?select_type=<?php echo (int)$alm['select_type'];?>&data19=<?php echo (int)$alm['place_id'];?>&start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>"  title="Buscar Info" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-search"></span></a>  
+                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="Ticket" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
+                  <a href="10-doc_ver_admin_range?select_type=<?php echo (int)$alm['select_type'];?>&data19=<?php echo (int)$alm['place_id'];?>&start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>"  title="Buscar Info" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-search"></span></a>  
 
                 </td>
               </tr>

@@ -16,7 +16,7 @@
   $formatoHomologado = get_name_doc();
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
-  $formatoUnicoPrecio = ["",70, NULL, 117];
+  $formatoUnicoPrecio = ["",70, NULL, 70];
 
 
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
@@ -37,9 +37,20 @@
     $fin_val  = intval($data_12);
     $ra1      = intval($unic_info[0]['ra1_entr']);
     $ra2      = intval($unic_info[0]['ra2_entr']);
-    if($ini_val < $ra1 || $fin_val > $ra2 || $ini_val > $fin_val){
-      $session->msg("d", "Rango inválido: {$data_1}-{$data_12}. El rango permitido es {$ra1}-{$ra2}");
-      redirect('10-add_registry_range?select='.$select_type);
+
+    // Verificar si el folio final cae dentro de un rango no aceptado (process = 0)
+    $no_aceptados = find_by_sql("
+        SELECT fk.id FROM format_key fk
+        JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
+        WHERE fk.pla_ent     = ".intval($place)."
+          AND fk.select_type = ".intval($select_type)."
+          AND fk.process     = 0
+          AND $fin_val BETWEEN fd.ra1_entr AND fd.ra2_entr
+        LIMIT 1
+    ");
+    if (!empty($no_aceptados)) {
+        $session->msg("d", "Es necesario que acepte los folios antes de usarlos.");
+        redirect('10-add_registry_range?select='.$select_type);
     }
 
     $data_2 = remove_junk($db->escape($_POST['data-2'])); // FOLIO SISTEMA: 
@@ -237,12 +248,6 @@ function showSelectedMenu1() {
     </table>
 
     <table class="table menu-content">
-
-      <td class="text-center" style="width: 5%;">
-        <label for="data-3" class="control-label">No. Cadena de acta:</label><br>
-          <input id="data-03" type="text" class="form-control" name="data-3" placeholder="(opcional)" title="Numero de cadena de acta" data-toggle="tooltip" >
-      </td>
-
       <td class="text-center" style="width: 10%;">
         <label for="data-4">INSTITUCION BANCARIA:</label>
           <input id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >

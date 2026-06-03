@@ -67,7 +67,7 @@ include_once('layouts/header.php');
           <tr>
             <td class="text-center">  <?php echo remove_junk($inhum['id'])?></td>
             <?php //<td class="text-center">  <span class="label <x?php $typedoc = find_t_doc_ø($inhum['file_type_doc']); foreach ($typedoc as $tdoc): echo remove_junk($tdoc['label_type']); ?x>"><x?php echo remove_junk($tdoc['name_tipo']); endforeach;?x></span></td>  ?>
-            <td class="text-center">  <?php print_r($inhum['restantes']); ?></td>
+            <td class="text-center">  <?php print_r($inhum['id_fo_pro']); ?></td>
             <td class="text-center">  <?php echo remove_junk($inhum['restantes']); ?></td>
 
             <td class="text-center">  <?php echo remove_junk($inhum['last_move']); ?></td>

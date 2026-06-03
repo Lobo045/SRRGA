@@ -1353,25 +1353,25 @@ if (isset($_POST['download_excel_final'])) {
 
     $unic_restantes = get_folios_mes(1, $place, $start, $end);
     $last_folio = get_lastFolio_bydate(1, $place, $start, $end);
-    $id_unic_folio = get_id_folio($last_folio[0]['fo_homo']);
+    $id_unic_folio = !empty($last_folio) ? get_id_folio($last_folio[0]['fo_homo']) : [];
 
     $i = 0;
-    $len = count($unic_restantes); //3
-    while ($i < $len) { 
+    $len = count($unic_restantes);
+    while ($i < $len) {
       $cords = $i + 21;
-      if($unic_restantes[$i]['id_find'] === $id_unic_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $last_folio[0]['fo_homo']); 
+      if(!empty($id_unic_folio) && $unic_restantes[$i]['id_find'] === $id_unic_folio[0]['id']){
+        $sheet1->setCellValue('F'.$cords , $last_folio[0]['fo_homo']);
         $total_temp_unic = (int)$unic_restantes[$i]['ra2_entr'] - (int)$last_folio[0]['fo_homo'];
-        $sheet1->setCellValue('I'.$cords , $total_temp_unic); 
+        $sheet1->setCellValue('I'.$cords , $total_temp_unic);
 
-      }elseif($unic_restantes[$i]['id_find'] > $id_unic_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']); 
-        $sheet1->setCellValue('I'.$cords , $unic_restantes[$i]['format_delive']); 
-        $total_temp_unic = $total_temp_unic + (int)$unic_restantes[$i]['format_delive'];
+      }elseif(!empty($id_unic_folio) && $unic_restantes[$i]['id_find'] > $id_unic_folio[0]['id']){
+        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']);
+        $sheet1->setCellValue('I'.$cords , $unic_restantes[$i]['format_delive']);
+        $total_temp_unic = ($total_temp_unic ?? 0) + (int)$unic_restantes[$i]['format_delive'];
 
       }else{
-        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']);  
-        $sheet1->setCellValue('I'.$cords , 0); 
+        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']);
+        $sheet1->setCellValue('I'.$cords , 0);
       }
         $sheet1->setCellValue('H'.$cords , $unic_restantes[$i]['ra2_entr']);
       $i++;
@@ -1560,25 +1560,25 @@ if (isset($_POST['download_excel_final'])) {
 
     $homo_restantes = get_folios_mes(2, $place, $start, $end);
     $last_folio_homo = get_lastFolio_bydate(2, $place, $start, $end);
-    $id_homo_folio = get_id_folio($last_folio_homo[0]['fo_homo']);
+    $id_homo_folio = !empty($last_folio_homo) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
 
     $i = 0;
-    $len = count($homo_restantes); 
-    while ($i < $len) { 
+    $len = count($homo_restantes);
+    while ($i < $len) {
       $cords = $i + 60;
-      if($homo_restantes[$i]['id_find'] === $id_homo_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $last_folio_homo[0]['fo_homo']); 
+      if(!empty($id_homo_folio) && $homo_restantes[$i]['id_find'] === $id_homo_folio[0]['id']){
+        $sheet1->setCellValue('F'.$cords , $last_folio_homo[0]['fo_homo']);
         $total_temp_homo = (int)$homo_restantes[$i]['ra2_entr'] - (int)$last_folio_homo[0]['fo_homo'];
-        $sheet1->setCellValue('I'.$cords , $total_temp_homo); 
+        $sheet1->setCellValue('I'.$cords , $total_temp_homo);
 
-      }elseif($homo_restantes[$i]['id_find'] > $id_homo_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']); 
-        $sheet1->setCellValue('I'.$cords , $homo_restantes[$i]['format_delive']); 
-        $total_temp_homo = $total_temp_homo + (int)$homo_restantes[$i]['format_delive'];
+      }elseif(!empty($id_homo_folio) && $homo_restantes[$i]['id_find'] > $id_homo_folio[0]['id']){
+        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']);
+        $sheet1->setCellValue('I'.$cords , $homo_restantes[$i]['format_delive']);
+        $total_temp_homo = ($total_temp_homo ?? 0) + (int)$homo_restantes[$i]['format_delive'];
 
       }else{
-        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']);  
-        $sheet1->setCellValue('I'.$cords , 0); 
+        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']);
+        $sheet1->setCellValue('I'.$cords , 0);
       }
         $sheet1->setCellValue('H'.$cords , $homo_restantes[$i]['ra2_entr']);
       $i++;
@@ -2147,7 +2147,7 @@ function setMuni() {
 				<?php endif?>
 			</tbody>
 		</table>
-<form method="POST">
+<form method="POST" data-no-loader>
   <input type="hidden" name="start_date" value="<?php echo $start; ?>">
   <input type="hidden" name="end_date" value="<?php echo $end; ?>">
   <button class="pull-right   btn btn-accept" type="submit" name="download_excel">

@@ -1868,7 +1868,8 @@ $sql  ="SELECT a.id, a.id_fo_pro, a.ofi_ent, a.mun_ent, a.pla_ent, a.restantes, 
         f.ra1_entr, f.ra2_entr
         FROM format_key a
         LEFT JOIN rc_format_delivery f ON a.id_fo_pro = f.id
-        WHERE a.process = {$process} and a.select_type = {$select_type} and a.pla_ent = {$place}";
+        WHERE a.process = {$process} and a.select_type = {$select_type} and a.pla_ent = {$place}
+        ORDER BY a.id ASC;";
     return find_by_sql($sql);
 }
 
@@ -1877,7 +1878,7 @@ $sql  ="SELECT a.id, f.ra1_entr, f.ra2_entr
         From format_key a 
         LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro 
         WHERE a.select_type = {$select_type} and a.pla_ent = {$place} and a.process = 0
-        ORDER BY last_move ASC
+        ORDER BY f.id ASC
         LIMIT 1;";
     return find_by_sql($sql);
 }
@@ -2088,5 +2089,12 @@ function lookup_formatokey($id){
   $sql  ="SELECT id FROM cierre_formato ORDER BY id DESC LIMIT 1;";
   return find_by_sql($sql);
   }
+
+  function get_last_ticket_number($select_type, $place){
+  global $db;
+  $sql  ="SELECT id, fecha_final FROM cierre_formato WHERE select_type = '{$select_type}' AND place = '{$place}' ORDER BY id DESC LIMIT 1";
+  return find_by_sql($sql);
+  }
+
 
 ?>

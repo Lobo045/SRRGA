@@ -669,7 +669,7 @@ function setMuni() {
 				<?php } ?>
 			</tbody>
 		</table>
-<form method="POST">
+<form method="POST" data-no-loader>
   <input type="hidden" name="start_date" value="<?php echo $start; ?>">
   <input type="hidden" name="end_date" value="<?php echo $end; ?>">
   <button class="pull-right btn btn-accept" type="submit" name="download_excel">

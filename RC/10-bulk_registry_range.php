@@ -11,7 +11,7 @@ $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
 $unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
-$formatoUnicoPrecio = ["",70, NULL, 117];
+$formatoUnicoPrecio = ["",70, NULL, 70];
 
 $fecha = date('Y/m/d');
 
@@ -56,7 +56,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
     $fo_sis    = $db->escape($row['fo_sis']    ?? '');
     $fo_uni    = $db->escape($row['fo_uni']    ?? '');
     $registro_int = intval($row['registro'] ?? 0);
-    $precio_map   = [1 => 70, 2 => 0, 3 => 117];
+    $precio_map   = [1 => 70, 2 => 0, 3 => 70];
     $precio       = array_key_exists($registro_int, $precio_map) ? $precio_map[$registro_int] : 'NULL';
 
     $values[] = "($fo_homo, $select_type_int, $place_int, '$date_reg', '$registro', $precio, '$banca', '$ref', '$date_dept', '$fo_sis', '$fo_uni')";
@@ -84,19 +84,31 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
       fo_sis    = VALUES(fo_sis),
       fo_uni    = VALUES(fo_uni)
   ");
-  if ($id_key_format > 0) {
-    // Recalcula restantes desde la BD en lugar de restar, así es idempotente ante reintentos
-    $db->query("
-      UPDATE format_key fk
-      JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
-      SET fk.restantes = (fd.ra2_entr - fd.ra1_entr + 1) - (
-          SELECT COUNT(*) FROM formato_almacen fa
-          WHERE fa.fo_homo BETWEEN fd.ra1_entr AND fd.ra2_entr
-            AND fa.lugar    = fk.pla_ent
-            AND fa.select_type = fk.select_type
-      )
-      WHERE fk.id = $id_key_format
-    ");
+  // Obtener todos los format_keys activos con sus rangos
+  $fk_rangos = find_by_sql("
+    SELECT fk.id, fd.ra1_entr, fd.ra2_entr
+    FROM format_key fk
+    JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
+    WHERE fk.pla_ent      = $place_int
+      AND fk.select_type  = $select_type_int
+      AND fk.process      = 1
+  ");
+
+  // Contar cuántos folios guardados pertenecen a cada format_key
+  $conteo_por_fk = [];
+  foreach ($fo_homos_vistos as $fo_homo => $v) {
+    foreach ($fk_rangos as $fk) {
+      if ($fo_homo >= intval($fk['ra1_entr']) && $fo_homo <= intval($fk['ra2_entr'])) {
+        $fk_id = intval($fk['id']);
+        $conteo_por_fk[$fk_id] = ($conteo_por_fk[$fk_id] ?? 0) + 1;
+        break;
+      }
+    }
+  }
+
+  // Restar a cada format_key solo los folios que le corresponden
+  foreach ($conteo_por_fk as $fk_id => $fk_count) {
+    $db->query("UPDATE format_key SET restantes = restantes - $fk_count WHERE id = $fk_id");
   }
   $db->query("COMMIT");
 
@@ -132,7 +144,7 @@ $id_key_format = (int)$format_info[0]['id'];
 
 $offset = ($pagina - 1) * $por_pagina;
 
-// Cargar folios ya registrados en el rango
+// Cargar folios ya registrados en el rango completo
 $datos = [];
 $existing = find_by_sql("
     SELECT fo_homo, date_reg, registro, banca, Ref_Banca, date_dept, fo_sis, fo_uni
@@ -143,6 +155,55 @@ $existing = find_by_sql("
 );
 foreach ($existing as $row) {
     $datos[intval($row['fo_homo'])] = $row;
+}
+
+// Obtener TODOS los rangos asignados a este lugar y tipo
+$user_ranges = find_by_sql("
+    SELECT fd.ra1_entr, fd.ra2_entr
+    FROM format_key fk
+    JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
+    WHERE fk.pla_ent  = ".intval($place)."
+      AND fk.select_type = ".intval($select_type)."
+      AND fk.process = 1
+    ORDER BY fd.ra1_entr ASC
+");
+
+// Construir grupos de folios válidos: solo los que caen dentro de [inicio, fin]
+$folios_grupos = [];
+foreach ($user_ranges as $range) {
+    $ra1  = intval($range['ra1_entr']);
+    $ra2  = intval($range['ra2_entr']);
+    $from = max($ra1, $inicio);
+    $to   = min($ra2, $fin);
+    if ($from <= $to) {
+        $folios_grupos[] = ['from' => $from, 'to' => $to];
+    }
+}
+
+// Si no hay rangos activos, verificar si hay rangos pendientes de aceptar (process=0)
+if (empty($folios_grupos)) {
+    $pendientes = find_by_sql("
+        SELECT fk.id FROM format_key fk
+        JOIN rc_format_delivery fd ON fd.id = fk.id_fo_pro
+        WHERE fk.pla_ent      = ".intval($place)."
+          AND fk.select_type  = ".intval($select_type)."
+          AND fk.process      = 0
+          AND fd.ra2_entr    >= ".intval($inicio)."
+          AND fd.ra1_entr    <= ".intval($fin)."
+        LIMIT 1
+    ");
+    if (!empty($pendientes)) {
+        $session->msg("d", "Es necesario que acepte los folios antes de usarlos");
+    } else {
+        $session->msg("d", "No tiene folios asignados para este rango");
+    }
+    redirect('10-add_registry_range?select='.$select_type);
+}
+
+// Lista plana para el total
+$total_validos = 0;
+foreach ($folios_grupos as $g) {
+    $total_validos += $g['to'] - $g['from'] + 1;
 }
 
 ?>
@@ -187,7 +248,7 @@ foreach ($existing as $row) {
       </td>      
       <td class="text-center" style="width: 5%;">
         <label>Total:</label>
-        <input type="number" name="fin" class="mx-2 form-control text-center" value="<?= $fin - $inicio + 1 ?>" disabled  >
+        <input type="number" name="fin" class="mx-2 form-control text-center" value="<?= $total_validos ?>" disabled>
       </td>
       <td class="text-center" style="width: 5%;"></td>
     </table> 
@@ -205,11 +266,20 @@ foreach ($existing as $row) {
         </tr>
       </thead>
       <tbody>
-        <?php
-        for ($i = $inicio; $i <= $fin; $i++):
-          $dato   = $datos[$i] ?? null;
-          $existe = $dato !== null;
-        ?>
+        <?php foreach ($folios_grupos as $gi => $grupo): ?>
+
+          <?php if ($gi > 0): ?>
+            <tr data-existente="1">
+              <td colspan="6" class="text-center text-muted" style="background:#f0f2f7;font-size:12px;padding:5px 0;letter-spacing:.05em;">
+                &#8943; Rango <?= $folios_grupos[$gi-1]['to'] ?> &rarr; <?= $grupo['from'] ?> &#8943;
+              </td>
+            </tr>
+          <?php endif; ?>
+
+          <?php for ($i = $grupo['from']; $i <= $grupo['to']; $i++):
+            $dato  = $datos[$i] ?? null;
+            $existe = $dato !== null;
+          ?>
           <tr data-existente="<?= $existe ? '1' : '0' ?>">
             <td contenteditable="false" data-campo="fo_homo" data-reg="<?= $i ?>">
               <?= $i ?>
@@ -239,7 +309,9 @@ foreach ($existing as $row) {
               <td><input value="<?= htmlspecialchars($data_6 ?? '') ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31"></td>
             <?php endif; ?>
           </tr>
-        <?php endfor; ?>
+          <?php endfor; ?>
+
+        <?php endforeach; ?>
       </tbody>
     </table>
 

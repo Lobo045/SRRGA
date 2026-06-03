@@ -169,6 +169,26 @@ function myTimer() {
   <?php //<body oncontextmenu="return false" onload="iniciar()" onkeypress="parar()" onclick="parar()">?>
   <body oncontextmenu="return false" id="homepage" onload="set_interval()" onmousemove="reset_interval()" onclick="reset_interval()" onkeypress="reset_interval()" onscroll="reset_interval()">
   <?php //<body oncontextmenu="return false">?>
+
+  <!-- Loader de navegación -->
+  <style>
+    #page-loader{display:none;position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:9999;align-items:center;justify-content:center;}
+    #page-loader.active{display:flex;}
+    .loader-box{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border:1px solid #e2e5ea;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:26px 38px;}
+    .loader-box span{font-size:13px;color:#6b7280;font-weight:500;}
+    #page-loader svg{animation:loader-spin .75s linear infinite;}
+    @keyframes loader-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  </style>
+  <div id="page-loader">
+    <div class="loader-box">
+      <svg width="54" height="54" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="27" cy="27" r="22" stroke="#e2e5ea" stroke-width="5"/>
+        <path d="M27 5a22 22 0 0 1 22 22" stroke="#ff982a" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <span>Cargando...</span>
+    </div>
+  </div>
+
   <?php  if ($session->isUserLoggedIn(true)): ?>
     <button id="toggleSidebarBtn" class="buttonTop"><span class="glyphicon glyphicon-align-justify"></span> Menu </button>
 <header id="header">
@@ -300,6 +320,40 @@ toggleBtn.addEventListener("click", () => {
 
   localStorage.setItem("sidebarOpen", open);
 });
+
+// ── PAGE LOADER ───────────────────────────────────────────
+(function () {
+  var loader = document.getElementById('page-loader');
+  if (!loader) return;
+
+  function showLoader() {
+    loader.classList.add('active');
+  }
+
+  // Clicks en links que cambian la URL
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || href.indexOf('javascript') === 0 || href.indexOf('mailto') === 0) return;
+    if (a.target === '_blank') return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    showLoader();
+  });
+
+  // Envío de formularios (omitir si el form tiene data-no-loader)
+  document.addEventListener('submit', function (e) {
+    if (e.target.hasAttribute('data-no-loader')) return;
+    showLoader();
+  });
+
+  // Restaurar si el navegador regresa con caché (botón atrás)
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      loader.classList.remove('active');
+    }
+  });
+}());
 
 
 </script>

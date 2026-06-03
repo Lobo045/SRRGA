@@ -21,10 +21,10 @@ if (isset($_POST['submit'])) {
     $trn            = 1;
 
     $data_23        = remove_junk($db->escape($_POST['data-23']));
-    $data_sd        = remove_junk($db->escape($_POST['start_date']));
-    $data_ed        = remove_junk($db->escape($_POST['end_date']));
+    $data_sd        = remove_junk($db->escape($_POST['start_range']));
+    $data_ed        = remove_junk($db->escape($_POST['end_range']));
     $fileTicket     = $_FILES['file_ticket'];
-    $fileFolio      = $_FILES['file_folio'];
+    // $fileFolio      = $_FILES['file_folio'];
 
     $Day            = date('d');
     $Month          = date('m');
@@ -80,38 +80,38 @@ if (isset($_POST['submit'])) {
     }
 
 
-    if ($fileFolio['error'] === UPLOAD_ERR_OK) {
-        $ext = strtolower(pathinfo($fileFolio['name'], PATHINFO_EXTENSION));
+    // if ($fileFolio['error'] === UPLOAD_ERR_OK) {
+    //     $ext = strtolower(pathinfo($fileFolio['name'], PATHINFO_EXTENSION));
 
-        if ($ext === 'pdf') {
-            if (move_uploaded_file($fileFolio['tmp_name'], $filePath2)) {
-                $session->msg('s', "Documento PDF agregado exitosamente.");
-            } else {
-                $session->msg('d', "Error al subir el documento PDF.");
-                redirect('10-control_cierre', false);
-            }
-          ///Si el archvio no es pdf usamos dom pdf para guardarlo
-        } elseif (in_array($ext, ['jpg', 'jpeg', 'png'])) {
-          $imageData = base64_encode(file_get_contents($fileFolio['tmp_name']));
-          $src = 'data:image/' . $ext . ';base64,' . $imageData;
-          $html = '<html><body style="text-align:center;">
-                      <img src="' . $src . '" style="max-width:100%;max-height:100%;" />
-                  </body></html>';
-          $dompdf = new Dompdf();
-          $dompdf->loadHtml($html);
-          $dompdf->setPaper('A4', 'portrait');
-          $dompdf->render();
-          file_put_contents($filePath2, $dompdf->output());
-          $session->msg('s', "Imagen convertida y guardada como PDF exitosamente.");
-        } else {
-                $session->msg('d', "Tipo de archivo no soportado. Solo PDF o imágenes.");
-                redirect('10-control_cierre', false);
-            }
+    //     if ($ext === 'pdf') {
+    //         if (move_uploaded_file($fileFolio['tmp_name'], $filePath2)) {
+    //             $session->msg('s', "Documento PDF agregado exitosamente.");
+    //         } else {
+    //             $session->msg('d', "Error al subir el documento PDF.");
+    //             redirect('10-control_cierre', false);
+    //         }
+    //       ///Si el archvio no es pdf usamos dom pdf para guardarlo
+    //     } elseif (in_array($ext, ['jpg', 'jpeg', 'png'])) {
+    //       $imageData = base64_encode(file_get_contents($fileFolio['tmp_name']));
+    //       $src = 'data:image/' . $ext . ';base64,' . $imageData;
+    //       $html = '<html><body style="text-align:center;">
+    //                   <img src="' . $src . '" style="max-width:100%;max-height:100%;" />
+    //               </body></html>';
+    //       $dompdf = new Dompdf();
+    //       $dompdf->loadHtml($html);
+    //       $dompdf->setPaper('A4', 'portrait');
+    //       $dompdf->render();
+    //       file_put_contents($filePath2, $dompdf->output());
+    //       $session->msg('s', "Imagen convertida y guardada como PDF exitosamente.");
+    //     } else {
+    //             $session->msg('d', "Tipo de archivo no soportado. Solo PDF o imágenes.");
+    //             redirect('10-control_cierre', false);
+    //         }
 
-    } else {
-        $session->msg('d', "Error al subir el archivo.");
-          redirect('10-control_cierre', false);
-    }
+    // } else {
+    //     $session->msg('d', "Error al subir el archivo.");
+    //       redirect('10-control_cierre', false);
+    // }
 
     // DB Insert
     global $db;
@@ -176,13 +176,13 @@ if (isset($_POST['submit'])) {
       </td>
 
           <td class="text-center" style="width: 10%;">
-          <label for="start_date">Desde:</label>
-          <input value='<?php echo $start; ?>' type="date" id="start_date" name="start_date" class="form-control mx-2" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
+          <label for="start_range">Desde:</label>
+          <input value='<?php echo $range_start; ?>' type="number" id="start_range" name="start_range" class="form-control mx-2" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>
           </td>
           <td class="text-center" style="width: 10%;">
 
-          <label for="end_date">Hasta:</label>
-          <input value='<?php echo $end; ?>' type="date" id="end_date" name="end_date" class="form-control mx-2 min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>  
+          <label for="end_range">Hasta:</label>
+          <input value='<?php echo $range_end; ?>' type="number" id="end_range" name="end_range" class="form-control mx-2 min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" required>  
           </td>
           <td class="text-center" style="width: 5%;">
                 <table class="table">
@@ -200,13 +200,13 @@ if (isset($_POST['submit'])) {
             <input type="text" class="form-control" readonly>
         </div>
       </td>
-      <td class="text-center"  style="width: 30%;">
-        <label for="file-folio">Archivo de del Ultimo Folio:</label>
-        <div class="form-group"><div class="input-group">
-            <span class="input-group-btn"><label class="btn-search btn-primary"><span class="glyphicon-btn-xl glyphicon-search"></span>Seleccionar PDF<input type="file" name="file_folio" style="display: none;" required></label></span>
-            <input type="text" class="form-control" readonly>
-        </div>
-      </td>
+        <!-- <td class="text-center"  style="width: 30%;">
+          <label for="file-folio">Archivo de del Ultimo Folio:</label>
+          <div class="form-group"><div class="input-group">
+              <span class="input-group-btn"><label class="btn-search btn-primary"><span class="glyphicon-btn-xl glyphicon-search"></span>Seleccionar PDF<input type="file" name="file_folio" style="display: none;" required></label></span>
+              <input type="text" class="form-control" readonly>
+          </div>
+        </td> -->
       <td class="text-center" style="width: 20%;"></td>
     </table> 
 

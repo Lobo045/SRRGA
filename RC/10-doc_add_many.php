@@ -83,8 +83,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
       $valor = $_POST['numb'];
     }
     $precio = 0;
-    if ($valor === '1') $precio = 70;
-    if ($valor === '3') $precio = 117;
+    if ($valor !== '2') $precio = 70;
     if ($valor === '2') {
       $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
     } else {
@@ -183,13 +182,13 @@ while ($r = $result_select->fetch_assoc()) {
     </div>
     
     <div class="mb-3 text-center">
-    <form method="post" action="10-doc_add_many?select_type=<?php echo $select_type ?>" enctype="multipart/form-data" class="form-inline">
+    <form method="post" action="10-doc_add_many?select_type=<?php echo $select_type ?>" enctype="multipart/form-data" class="form-inline data-no-loader">
         <label>Desde:</label>
         <input type="number" name="inicio" class="mx-2 form-control text-center" value="<?= $inicio ?>" required> 
         <label>Hasta:</label>
         <input type="number" name="fin" class="mx-2 form-control text-center" value="<?= $fin ?>" required>
         <input type="hidden" name="select_type" value="<?php echo $select_type; ?>">   
-        <button type="submit" name="10-doc_add_many" class="btn btn-primary btn-sm"><span class='glyphicon glyphicon-search'></span> Buscar</button>
+        <button type="submit" name="10-doc_add_many" class="btn btn-primary btn-sm data-no-loader"><span class='glyphicon glyphicon-search'></span> Buscar</button>
 
       </form>
     </div>

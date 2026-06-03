@@ -17,7 +17,7 @@
   $alamid = $alam[0]['id'];
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
-  $formatoUnicoPrecio = ["",70, NULL, 117];
+  $formatoUnicoPrecio = ["",70, NULL, 70];
 
   $anotacionMarignal= get_name_doc_anot();
   $anotacionMarignalPrecio = 216;

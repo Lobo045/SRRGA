@@ -1187,7 +1187,7 @@ if (isset($_POST['download_excel'])) {
           <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
           <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
           <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
-          <!-- <th class="text-center" style="width: 10%;">Acciones:</th> -->
+          <th class="text-center" style="width: 10%;">editar  :</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -1218,9 +1218,9 @@ if (isset($_POST['download_excel'])) {
             <td class="text-center">  <?php echo remove_junk($val['Ref_Banca']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
 
-            <!-- <td class="text-center" <?php //Funcion de Botones?>>
+            <td class="text-center" <?php //Funcion de Botones?>>
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
-            </td> -->
+            </td>
 				</tr>
 				<?php 
 					}
@@ -1231,7 +1231,7 @@ if (isset($_POST['download_excel'])) {
 				<?php } ?>
 			</tbody>
 		</table>
-<form method="POST">
+<form method="POST" data-no-loader>
   <input type="hidden" name="start_date" value="<?php echo $start; ?>">
   <input type="hidden" name="end_date" value="<?php echo $end; ?>">
   <button class="pull-right btn btn-accept" type="submit" name="download_excel">
