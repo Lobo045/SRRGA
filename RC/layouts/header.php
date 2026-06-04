@@ -341,9 +341,13 @@ toggleBtn.addEventListener("click", () => {
     showLoader();
   });
 
-  // Envío de formularios (omitir si el form tiene data-no-loader)
+  // Envío de formularios — omitir si: data-no-loader, action termina en _js.php, o ID contiene "sug-form"
   document.addEventListener('submit', function (e) {
     if (e.target.hasAttribute('data-no-loader')) return;
+    var action = e.target.getAttribute('action') || '';
+    if (/_js\.php/i.test(action)) return;
+    var id = e.target.getAttribute('id') || '';
+    if (/sug-form/i.test(id)) return;
     showLoader();
   });
 

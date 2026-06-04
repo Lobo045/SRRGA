@@ -1,0 +1,311 @@
+<?php
+  $page_title = 'Tablón de Anuncios - Admin';
+  require_once('includes/load.php');
+  $user   = current_user();
+  $uarea  = remove_junk(ucfirst($user['user_dept']));
+  $uid    = intval($user['id']);
+
+  $areas  = find_by_sql("SELECT * FROM user_area WHERE active='1' ORDER BY area_name ASC");
+
+  $edit_id   = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
+  $edit_data = [];
+  if ($edit_id > 0) {
+      $edit_data = find_by_sql("SELECT * FROM anuncios WHERE id = {$edit_id} LIMIT 1");
+      $edit_data = !empty($edit_data) ? $edit_data[0] : [];
+  }
+?>
+
+<?php
+// ── ARCHIVAR (toggle activo) ──────────────────────────────────────────────────
+if (isset($_GET['toggle'])) {
+    $tid = intval($_GET['toggle']);
+    $db->query("UPDATE anuncios SET activo = IF(activo=1,0,1) WHERE id = {$tid}");
+    redirect('home-anuncios_admin', false);
+}
+
+// ── ELIMINAR ──────────────────────────────────────────────────────────────────
+if (isset($_GET['del'])) {
+    $did = intval($_GET['del']);
+    $row = find_by_sql("SELECT imagen FROM anuncios WHERE id = {$did} LIMIT 1");
+    if (!empty($row[0]['imagen'])) {
+        $img_path = __DIR__ . '/uploads/anuncios/' . $row[0]['imagen'];
+        if (file_exists($img_path)) unlink($img_path);
+    }
+    $db->query("DELETE FROM anuncios WHERE id = {$did}");
+    $session->msg('s', "Anuncio eliminado.");
+    redirect('home-anuncios_admin', false);
+}
+
+// ── GUARDAR (nuevo o editar) ──────────────────────────────────────────────────
+if (isset($_POST['anuncio_save'])) {
+    $titulo    = remove_junk($db->escape($_POST['titulo']));
+    $contenido = remove_junk($db->escape($_POST['contenido']));
+    $destino   = intval($_POST['destino']);
+    $fecha_exp = !empty($_POST['fecha_exp']) ? "'".$db->escape($_POST['fecha_exp'])."'" : "NULL";
+    $post_id   = intval($_POST['edit_id']);
+    $tipos_validos = ['sticky', 'foto', 'oficio', 'oficio_xl'];
+    $tipo = in_array($_POST['tipo'] ?? '', $tipos_validos) ? $_POST['tipo'] : 'sticky';
+
+    // Imagen opcional
+    $imagen_sql = '';
+    if (!empty($_FILES['imagen']['name'])) {
+        $ext_allow = ['jpg','jpeg','png','gif','webp','pdf'];
+        $ext       = strtolower(pathinfo($_FILES['imagen']['name'], PATHINFO_EXTENSION));
+        if (in_array($ext, $ext_allow) && $_FILES['imagen']['size'] <= 10485760) {
+            $fname = 'anuncio_' . time() . '_' . mt_rand(100,999) . '.' . $ext;
+            $dest  = __DIR__ . '/uploads/anuncios/' . $fname;
+            if (move_uploaded_file($_FILES['imagen']['tmp_name'], $dest)) {
+                // Borrar imagen previa si se edita
+                if ($post_id > 0) {
+                    $prev = find_by_sql("SELECT imagen FROM anuncios WHERE id = {$post_id} LIMIT 1");
+                    if (!empty($prev[0]['imagen'])) {
+                        $old = __DIR__ . '/uploads/anuncios/' . $prev[0]['imagen'];
+                        if (file_exists($old)) unlink($old);
+                    }
+                }
+                $imagen_sql = ", imagen='" . $db->escape($fname) . "'";
+            }
+        }
+    }
+
+    // Quitar imagen existente si se marcó el checkbox
+    if (!empty($_POST['quitar_imagen']) && $post_id > 0) {
+        $prev = find_by_sql("SELECT imagen FROM anuncios WHERE id = {$post_id} LIMIT 1");
+        if (!empty($prev[0]['imagen'])) {
+            $old = __DIR__ . '/uploads/anuncios/' . $prev[0]['imagen'];
+            if (file_exists($old)) unlink($old);
+        }
+        $imagen_sql = ", imagen=NULL";
+    }
+
+    if ($post_id > 0) {
+        $db->query("UPDATE anuncios SET titulo='{$titulo}', contenido='{$contenido}',
+                    destino={$destino}, fecha_exp={$fecha_exp}, tipo='{$tipo}'{$imagen_sql} WHERE id={$post_id}");
+        $session->msg('s', "Anuncio actualizado.");
+    } else {
+        $img_col = $imagen_sql ? ', imagen' : '';
+        $img_val = $imagen_sql ? ", '" . $db->escape($fname) . "'" : '';
+        $db->query("INSERT INTO anuncios (titulo, contenido, destino, fecha_exp, tipo, user_id{$img_col})
+                    VALUES ('{$titulo}', '{$contenido}', {$destino}, {$fecha_exp}, '{$tipo}', {$uid}{$img_val})");
+        $session->msg('s', "Anuncio publicado.");
+    }
+    redirect('home-anuncios_admin', false);
+}
+?>
+
+<?php include_once('layouts/header.php'); ?>
+
+<div class="panel-body">
+  <div class="row">
+    <div class="col-md-12"><?php echo display_msg($msg); ?></div>
+  </div>
+</div>
+
+<!-- Formulario agregar / editar -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-format-neutral clearfix">
+        <strong><span class="glyphicon-panel glyphicon-bullhorn"></span>
+          <?php echo $edit_id > 0 ? 'Editar Anuncio' : 'Nuevo Anuncio'; ?>
+        </strong>
+      </div>
+
+      <form method="post" action="home-anuncios_admin<?php echo $edit_id > 0 ? '?edit='.$edit_id : ''; ?>" class="clearfix" enctype="multipart/form-data">
+        <input type="hidden" name="edit_id" value="<?php echo $edit_id; ?>">
+
+        <table class="table">
+          <td style="width:5%;"></td>
+          <td style="width:40%;">
+            <label class="control-label">Título:</label>
+            <input type="text" name="titulo" maxlength="150" required
+              value="<?php echo htmlspecialchars($edit_data['titulo'] ?? ''); ?>"
+              class="form-control">
+          </td>
+          <td style="width:5%;"></td>
+          <td style="width:20%;">
+            <label class="control-label">Visible para:</label>
+            <select name="destino" class="form-control" required>
+              <option value="0" <?php echo (($edit_data['destino'] ?? '') == '0') ? 'selected' : ''; ?>>Todos</option>
+              <?php if (!empty($areas)): foreach ($areas as $a): ?>
+              <option value="<?php echo $a['id']; ?>"
+                <?php echo (isset($edit_data['destino']) && $edit_data['destino'] == $a['id']) ? 'selected' : ''; ?>>
+                <?php echo htmlspecialchars($a['area_name']); ?>
+              </option>
+              <?php endforeach; endif; ?>
+            </select>
+          </td>
+          <td style="width:5%;"></td>
+          <td style="width:15%;">
+            <label class="control-label">Tipo:</label>
+            <select name="tipo" class="form-control" required>
+              <?php
+                $tipos = [
+                  'sticky'    => 'Sticky note (post-it)',
+                  'foto'      => 'Polaroid (solo imagen)',
+                  'oficio'    => 'Oficio mediano (~3× polaroid)',
+                  'oficio_xl' => 'Oficio grande (30% tablero)',
+                ];
+                $tipo_actual = $edit_data['tipo'] ?? 'sticky';
+                foreach ($tipos as $val => $label):
+              ?>
+              <option value="<?php echo $val; ?>" <?php echo $tipo_actual === $val ? 'selected' : ''; ?>>
+                <?php echo $label; ?>
+              </option>
+              <?php endforeach; ?>
+            </select>
+          </td>
+          <td style="width:5%;"></td>
+          <td style="width:15%;">
+            <label class="control-label">Expira (opcional):</label>
+            <input type="date" name="fecha_exp"
+              value="<?php echo htmlspecialchars($edit_data['fecha_exp'] ?? ''); ?>"
+              class="form-control">
+          </td>
+          <td style="width:5%;"></td>
+        </table>
+
+        <table class="table">
+          <td style="width:5%;"></td>
+          <td>
+            <label class="control-label">Contenido:</label>
+            <textarea name="contenido" rows="4" maxlength="1000" required
+              class="form-control"><?php echo htmlspecialchars($edit_data['contenido'] ?? ''); ?></textarea>
+          </td>
+          <td style="width:5%;"></td>
+        </table>
+
+        <table class="table">
+          <td style="width:5%;"></td>
+          <td style="width:40%;">
+            <label class="control-label">Adjunto <small class="text-muted">(opcional · JPG/PNG/GIF/WEBP/PDF · máx 10 MB)</small></label>
+            <input type="file" name="imagen" accept="image/*,.pdf" class="form-control">
+            <?php if (!empty($edit_data['imagen'])): ?>
+              <?php $es_pdf = strtolower(pathinfo($edit_data['imagen'], PATHINFO_EXTENSION)) === 'pdf'; ?>
+              <div style="margin-top:8px;">
+                <?php if ($es_pdf): ?>
+                  <a href="uploads/anuncios/<?php echo htmlspecialchars($edit_data['imagen']); ?>" target="_blank"
+                     style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #ddd;border-radius:4px;text-decoration:none;color:#c0392b;">
+                    <span class="glyphicon glyphicon-file" style="font-size:20px;"></span>
+                    <span style="font-size:12px;"><?php echo htmlspecialchars($edit_data['imagen']); ?></span>
+                  </a>
+                <?php else: ?>
+                  <img src="uploads/anuncios/<?php echo htmlspecialchars($edit_data['imagen']); ?>"
+                       style="max-height:80px;border:1px solid #ddd;border-radius:4px;padding:2px;">
+                <?php endif; ?>
+                <label style="margin-left:10px;font-weight:normal;">
+                  <input type="checkbox" name="quitar_imagen" value="1"> Quitar adjunto actual
+                </label>
+              </div>
+            <?php endif; ?>
+          </td>
+          <td style="width:5%;"></td>
+        </table>
+
+        <table class="table">
+          <td style="width:40%;"></td>
+          <td style="width:10%;">
+            <?php if ($edit_id > 0): ?>
+              <a href="home-anuncios_admin" class="btn btn-danger"><span class="glyphicon-btn-xl glyphicon-remove"></span>Cancelar</a>
+            <?php endif; ?>
+          </td>
+          <td style="width:10%;">
+            <button type="submit" name="anuncio_save" class="btn btn-accept">
+              <span class="glyphicon-btn-xl glyphicon-floppy-disk"></span><?php echo $edit_id > 0 ? 'Actualizar' : 'Publicar'; ?>
+            </button>
+          </td>
+        </table>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Lista de anuncios -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-format-neutral clearfix">
+        <strong><span class="glyphicon-panel glyphicon-list-alt"></span> Anuncios publicados</strong>
+      </div>
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Título</th>
+            <th>Tipo</th>
+            <th>Visible para</th>
+            <th>Expira</th>
+            <th>Estado</th>
+            <th><span class="glyphicon glyphicon-camera"></span></th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        <?php
+          $todos = find_by_sql("SELECT a.*, ar.area_name
+                                FROM anuncios a
+                                LEFT JOIN user_area ar ON ar.id = a.destino
+                                ORDER BY a.created_at DESC");
+          if (!empty($todos)): foreach ($todos as $an):
+            $activo = $an['activo'] == '1';
+            $expirado = !empty($an['fecha_exp']) && $an['fecha_exp'] < date('Y-m-d');
+        ?>
+          <tr class="<?php echo !$activo ? 'text-muted' : ($expirado ? 'danger' : ''); ?>">
+            <td><?php echo $an['id']; ?></td>
+            <td><?php echo htmlspecialchars($an['titulo']); ?></td>
+            <td>
+              <?php
+                $tipo_labels = ['sticky'=>'Sticky','foto'=>'Polaroid','oficio'=>'Oficio','oficio_xl'=>'Oficio XL'];
+                $tipo_colors = ['sticky'=>'default','foto'=>'info','oficio'=>'warning','oficio_xl'=>'danger'];
+                $t = $an['tipo'] ?? 'sticky';
+                $t = isset($tipo_labels[$t]) ? $t : 'sticky';
+                echo '<span class="label label-'.$tipo_colors[$t].'">'.$tipo_labels[$t].'</span>';
+              ?>
+            </td>
+            <td>
+              <?php echo $an['destino'] == '0' ? '<span class="label label-info">Todos</span>'
+                : '<span class="label label-warning">'.htmlspecialchars($an['area_name'] ?? $an['destino']).'</span>'; ?>
+            </td>
+            <td><?php echo !empty($an['fecha_exp']) ? $an['fecha_exp'] : '—'; ?></td>
+            <td>
+              <?php if ($expirado): ?>
+                <span class="label label-danger">Expirado</span>
+              <?php elseif ($activo): ?>
+                <span class="label label-success">Activo</span>
+              <?php else: ?>
+                <span class="label label-default">Archivado</span>
+              <?php endif; ?>
+            </td>
+            <td class="text-center">
+              <?php if (!empty($an['imagen'])): ?>
+                <?php $list_es_pdf = strtolower(pathinfo($an['imagen'], PATHINFO_EXTENSION)) === 'pdf'; ?>
+                <a href="uploads/anuncios/<?php echo htmlspecialchars($an['imagen']); ?>" target="_blank"
+                   title="<?php echo $list_es_pdf ? 'Ver PDF' : 'Ver imagen'; ?>">
+                  <span class="glyphicon <?php echo $list_es_pdf ? 'glyphicon-file' : 'glyphicon-camera'; ?>"
+                        style="color:<?php echo $list_es_pdf ? '#c0392b' : '#337ab7'; ?>;font-size:16px;"></span>
+                </a>
+              <?php else: ?>—<?php endif; ?>
+            </td>
+            <td>
+              <a href="home-anuncios_admin?edit=<?php echo $an['id']; ?>" class="btn btn-xs btn-warning">
+                <span class="glyphicon glyphicon-pencil"></span>
+              </a>
+              <a href="home-anuncios_admin?toggle=<?php echo $an['id']; ?>" class="btn btn-xs btn-info">
+                <span class="glyphicon <?php echo $activo ? 'glyphicon-eye-close' : 'glyphicon-eye-open'; ?>"></span>
+              </a>
+              <a href="home-anuncios_admin?del=<?php echo $an['id']; ?>" class="btn btn-xs btn-danger"
+                onclick="return confirm('¿Eliminar este anuncio?');">
+                <span class="glyphicon glyphicon-trash"></span>
+              </a>
+            </td>
+          </tr>
+        <?php endforeach; else: ?>
+          <tr><td colspan="8" class="text-center text-muted">No hay anuncios registrados.</td></tr>
+        <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<?php include_once('layouts/footer.php'); ?>
