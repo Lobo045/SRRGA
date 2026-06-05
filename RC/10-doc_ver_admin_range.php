@@ -19,12 +19,12 @@
   $end = $_GET['end_date'];
   $select_type = $_GET['select_type'];
   $mun = $_GET['data30'];
-  $place = $_GET['data19'];
+  $place = (int)$_GET['data19'];
 
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
 
-  $totalDocNameAnot = get_name_doc_anot();
+  $totalDocNameAnot = get_name_doc_anot($place);
 
 
   $municipios = lookup_municipios();

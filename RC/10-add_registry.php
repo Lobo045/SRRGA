@@ -3,25 +3,21 @@
   $page_title = 'Agregar Formato';
   require_once('includes/load.php');
   $user             = current_user();
-  $all_categories   = find_all('categories');
-  $all_photo        = find_all('media');
   $useradd          = $_SESSION["user_id"];
-  $usposition       = remove_junk(ucfirst($user['user_carg']));
   $select_type      = $_GET['select'];
   $area             = remove_junk(ucfirst($user['user_dept']));
+  $place            = remove_junk(ucfirst($user['pla_us']));
 
   $formatoHomologado = get_name_doc();
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
 
-  $antacionesNames = get_name_doc_anot();
+  $antacionesNames = get_name_doc_anot($place);
 
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
   $noFolio = (int)$unic_info[0]['ra2_entr'] - (int)$unic_info[0]['restantes'] + 1;
   $newNum = (int)$unic_info[0]['restantes'] - 1;
   $idFormatKey = $unic_info[0]['id']
-
-
 ?>
 
 <?php
@@ -36,7 +32,8 @@
 
 
     $data_10 = remove_junk($db->escape($_POST['data-10'])); //  Fecha de Registro:
-    $data_23 = remove_junk($db->escape($_POST['data-23']));//Registro
+    $data_23_raw = $_POST['data-23'] ?? '';
+    $data_23 = remove_junk($db->escape(is_array($data_23_raw) ? ($data_23_raw[0] ?? '') : $data_23_raw));//Registro
     $place = $user['pla_us'];
     $precio = 0;
 
@@ -112,11 +109,14 @@
     }
   }elseif($select_type === '3'){
     global $db;
-    $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg, cancel,registro,precio,banca,Ref_Banca, date_dept";
-    $sql .=") VALUES (";  
-    $sql .=" '{$select_type}', '{$place}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, {$data_23},'{$precio}','{$data_4}', '{$data_5}', '{$data_6}');";
-    $db->query($sql);
-    $session->msg("s", "Agregado Correcto");
+    $num_anot = max(1, min(10, intval($_POST['num-anotaciones'] ?? 1)));
+    for ($n = 0; $n < $num_anot; $n++) {
+      $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg,cancel,registro,precio,banca,Ref_Banca,date_dept)";
+      $sql .= " VALUES ('{$select_type}','{$place}',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,{$data_23},'{$precio}','{$data_4}','{$data_5}','{$data_6}')";
+      $db->query($sql);
+    }
+    $msg_txt = $num_anot > 1 ? "Se agregaron {$num_anot} anotaciones correctamente." : "Agregado Correcto";
+    $session->msg("s", $msg_txt);
 
     redirect('10-control_reception_evo?select_type='.$select_type);
   }
@@ -159,6 +159,7 @@ function showSelectedMenu() {
   data_6.value = "";
 
 }
+
 
 
 function showSelectedMenu1() {
@@ -412,27 +413,31 @@ function showSelectedMenu1() {
     </table>
 
     <table class="table">
+      <td class="text-center" style="width: 5%;"></td>
+      <td class="text-center" style="width: 10%;">
+        <label for="num-anotaciones">Número de anotaciones marginales:</label>
+        <input type="number" id="num-anotaciones" name="num-anotaciones" class="form-control text-center"
+               min="1" max="10" value="1">
+      </td>
+      <td class="text-center" style="width: 3%;"></td>
       <td class="text-center" style="width: 10%;">
         <label for="data-23">Anotaciones Marginales:</label>
-        <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
         <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector'>
-        <option value="">[Seleccionar]</option>
-        <?php $i = 1; while ($i < count($antacionesNames)):?>
-          <option value="<?php echo $i ?>">
-            <?php print_r($antacionesNames[$i]['name_doc']);  
-            $i++?>
-          </option>
-        <?php endwhile; ?>
-        ?>
+          <option value="">[Seleccionar]</option>
+          <?php $i = 1; while ($i < count($antacionesNames)): ?>
+            <option value="<?php echo $i ?>">
+              <?php print_r($antacionesNames[$i]['name_doc']); $i++; ?>
+            </option>
+          <?php endwhile; ?>
         </select>
       </td>
-      
-      <td class="text-center" style="width: 20%;"></td>
-
+      <td class="text-center" style="width: 3%;"></td>
       <td class="text-center" style="width: 5%;">
         <label for="data-10" class="control-label">Fecha De Registro:</label><br>
         <input id="data-10" type="date" id="start" name="data-10" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
       </td>
+      <td class="text-center" style="width: 5%;"></td>
+
     </table>
 
     <table class="table">

@@ -29,14 +29,15 @@
 <?php
 if (isset($_POST['download_excel'])) {
   if (ob_get_length()) ob_end_clean();
+    $infoPlace = get_Municipio_Oficialia($place);
+    $oficialia_num = $infoPlace[0]['pla_ofi'];
+    $Municipio_nam = strtoupper($infoPlace[0]['name']);
+
 
   if($select_type === '2'){
     // ==============================
     // Hoja 1: Documentos Finalizados
     // ==============================
-    $infoPlace = get_Municipio_Oficialia($place);
-    $oficialia_num = $infoPlace[0][0];
-    $Municipio_nam = strtoupper($infoPlace[0][1]);
 
 
     $query_finalizados = "
@@ -45,7 +46,7 @@ if (isset($_POST['download_excel'])) {
         WHERE lugar = {$place}
         AND select_type = {$select_type}
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY fo_homo DESC";
+      ORDER BY fo_homo asc";
 
     $result_finalizados = $db->query($query_finalizados);
 
@@ -177,7 +178,7 @@ if (isset($_POST['download_excel'])) {
       $mes = date('m', $fecha);
       $esc_fecha = $dia." de ".$mes_esp[(int)$mes]." de ".$año;
 
-      $num_reg = $row['registro'];
+      $num_reg = $row['registro'] ?? 0;
       $sheet1->setCellValue('B'.$rowNum, date('m/Y', $fecha));
       $sheet1->setCellValue('C'.$rowNum, $esc_fecha);
       $sheet1->setCellValue('D'.$rowNum, $row['fo_homo']);
@@ -185,7 +186,7 @@ if (isset($_POST['download_excel'])) {
       $sheet1->setCellValue('F'.$rowNum, $row['fo_sis']);
       $sheet1->setCellValue('G'.$rowNum, $row['fo_uni']);
 
-      $sheet1->setCellValue('H' . $rowNum, $nombre_doc[$num_reg]['Name']);
+      $sheet1->setCellValue('H' . $rowNum, isset($nombre_doc[$num_reg]) ? $nombre_doc[$num_reg]['Name'] : '');
 
       if($num_reg > 0 and $num_reg <= 11){
         $sheet1->setCellValue('I' . $rowNum, '1');
@@ -337,7 +338,7 @@ if (isset($_POST['download_excel'])) {
     $rowNum = $startRow + 1;
     $count = 1;
     while ($row = $result_estadisiticas->fetch_assoc()) {
-      $num_reg = $row['registro'];
+      $num_reg = $row['registro'] ?? 0;
       $sheet3->getStyle('A'.$rowNum.':G'.$rowNum)->applyFromArray([
         'borders' => [
             'allBorders' => [
@@ -346,28 +347,28 @@ if (isset($_POST['download_excel'])) {
             ],
         ],
       ]);
-      $sheet3->setCellValue('A' . $rowNum, $nombre_doc[$num_reg]['Name']);
-      
-      $val = lookup_disc($row['registro'], $place, $select_type, $start, $end);
+      $sheet3->setCellValue('A' . $rowNum, isset($nombre_doc[$num_reg]) ? $nombre_doc[$num_reg]['Name'] : '');
+
+      $val = lookup_disc($num_reg, $place, $select_type, $start, $end);
 
       $sheet3->setCellValue('B' . $rowNum, $val[0]['val']);
       $total_cantidad = $total_cantidad + (int)$val[0]['val'];
 
-      if((int)$row['registro'] >= 1 and (int)$row['registro'] < 11){
-        $val1 = lookup_disc_1($row['registro'], $place, $select_type, $start, $end);
+      if($num_reg >= 1 and $num_reg < 11){
+        $val1 = lookup_disc_1($num_reg, $place, $select_type, $start, $end);
         $sheet3->setCellValue('C' . $rowNum, $val1[0]['pagado']);
         $sheet3->setCellValue('F' . $rowNum, $val1[0]['total']);
         $total_Pagadas = $total_Pagadas + (int)$val1[0]['pagado'];
         $total_ingresos = $total_ingresos + (int)$val1[0]['total'];
       }
-      if((int)$row['registro'] >= 11 and (int)$row['registro'] < 22){
-        $val2 = lookup_disc_2($row['registro'], $place, $select_type, $start, $end);
+      if($num_reg >= 11 and $num_reg < 22){
+        $val2 = lookup_disc_2($num_reg, $place, $select_type, $start, $end);
         $sheet3->setCellValue('D' . $rowNum, $val2[0]['pagado']);
         $sheet3->setCellValue('G' . $rowNum, $val2[0]['total']);
         $total_excentas  = $total_excentas + (int)$val2[0]['pagado'];
         $total_subsidio  = $total_subsidio + (int)$val2[0]['total'];
       }
-      if((int)$row['registro'] == 22){
+      if($num_reg == 22){
         $sheet3->setCellValue('E' . $rowNum, $val[0]['val']);
         $canceladas  =  $canceladas  + (int)$val[0]['val'];
       }
@@ -894,11 +895,14 @@ if (isset($_POST['download_excel'])) {
     $formatoUnico_excel= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO EXCENTO", "FORMATO ÚNICO CANCELADO"];
 
     while ($row = $result_estadisiticas->fetch_assoc()) {
-      $sheet2->setCellValue('A' . $rowNum, $formatoUnico_excel[$row['registro']]);
+      $sheet2->setCellValue('A8', 'FORMATO ÚNICO PAGADO');
+      $sheet2->setCellValue('A9', 'FORMATO ÚNICO EXCENTO');
+      $sheet2->setCellValue('A10', 'FORMATO ÚNICO CANCELADO');
+
       
       $val = lookup_disc($row['registro'], $place, $select_type, $start, $end);
 
-      $sheet2->getStyle('A'.$rowNum.':H'.$rowNum)->applyFromArray([
+      $sheet2->getStyle('A8:H10')->applyFromArray([
           'borders' => [
               'allBorders' => [
                   'borderStyle' => Border::BORDER_THIN,
@@ -907,6 +911,7 @@ if (isset($_POST['download_excel'])) {
           ],
       ]);
       if($row['registro'] === '1'){
+        $rowNum = 8;
         $val1 = lookup_disc_1($row['registro'], $place, $select_type, $start, $end);
         $sheet2->setCellValue('B' . $rowNum, '');
         $sheet2->setCellValue('C' . $rowNum, '');
@@ -916,16 +921,18 @@ if (isset($_POST['download_excel'])) {
         $total_Pagadas = $total_Pagadas + (int)$val1[0]['pagado'];
         $total_ingresos = $total_ingresos + (int)$val1[0]['total'];
       }
-      if($row['registro'] === '2'){
-        $sheet2->setCellValue('F' . $rowNum, $val[0]['val']);
-        $canceladas  =  $canceladas  + (int)$val[0]['val'];
-      }
       if($row['registro'] === '3'){
+        $rowNum = 9;
         $val2 = lookup_disc_2($row['registro'], $place, $select_type, $start, $end);
         $sheet2->setCellValue('E' . $rowNum, $val2[0]['pagado']);
         $sheet2->setCellValue('H' . $rowNum, $val2[0]['total']);
         $total_excentas  = $total_excentas + (int)$val2[0]['pagado'];
         $total_subsidio  = $total_subsidio + (int)$val2[0]['total'];
+      }
+      $rowNum = 10;
+      if($row['registro'] === '2'){
+        $sheet2->setCellValue('F' . $rowNum, $val[0]['val']);
+        $canceladas  =  $canceladas  + (int)$val[0]['val'];
       }
       $rowNum++;
     }
@@ -1211,7 +1218,7 @@ if (isset($_POST['download_excel'])) {
             <?php if($select_type === '1'): ?>
             <td class="text-center">  <?php echo remove_junk($formatoUnico[$val['registro']]); ?></td>
             <?php elseif($select_type === '2'): ?>
-            <td class="text-center">  <?php print_r($nombre_doc[$val['registro']]['Name']); ?></td>
+            <td class="text-center">  <?php echo isset($nombre_doc[$val['registro']]) ? $nombre_doc[$val['registro']]['Name'] : ''; ?></td>
             <?php endif ?>
             <td class="text-center">  <?php echo remove_junk($val['precio']); ?></td>
             <td class="text-center">  <?php echo remove_junk($val['banca']); ?></td>

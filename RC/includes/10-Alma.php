@@ -2071,9 +2071,9 @@ function lookup_formatokey($id){
     return find_by_sql($sql);
   }
 
-  function get_name_doc_anot(){
+  function get_name_doc_anot($place){
   global $db;
-  $sql  ="SELECT * FROM name_doc_anot";
+  $sql  ="SELECT * FROM name_doc_anot WHERE pla_us = 0 or pla_us = $place";
   return find_by_sql($sql);
   }
 

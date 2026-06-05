@@ -6,6 +6,7 @@
   $all_categories   = find_all('categories');
   $all_photo        = find_all('media');
   $useradd          = $_SESSION["user_id"];
+  $place = remove_junk(ucfirst($user['pla_us'])); 
   $usposition       = remove_junk(ucfirst($user['user_carg']));
   $select_type      = $_GET['select'];
   $area             = remove_junk(ucfirst($user['user_dept']));
@@ -19,7 +20,7 @@
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
   $formatoUnicoPrecio = ["",70, NULL, 70];
 
-  $anotacionMarignal= get_name_doc_anot();
+  $anotacionMarignal= get_name_doc_anot($place);
   $anotacionMarignalPrecio = 216;
   // $formatoHomologado= ["NAC EXTEMPORANEO", "MATRIMONIO OFICIALÍA", "MATRIMONIO DOMICILIO","DEFUNCIÓN SOLTERO","DEFUNCIÓN CASADO","DIVORCIO","RECONOCIMIENTO","ADOPCIÓN Y TUTELA","INSCRIPCIÓN SENTENCIA","INSCRIPCIÓN EXTRANJERO","NACIMIENTO EXENTO","NAC EXTEMPORANEO EXENTO","MATRIMONIO OFICIALÍA EXENTO","MATRIMONIO DOMICILIO EXENTO","DEFUNCIÓN SOLTERO EXENTO","DEFUNCIÓN CASADO EXENTO","DIVORCIO EXENTO","RECONOCIMIENTO EXENTO","ADOPCIÓN Y TUTELA EXENTO","INSCRIPCIÓN SENTENCIA EXENTO","INSCRIPCIÓN EXTRANJERO EXENTO","CANCELADO","STOCK"];
 
@@ -363,7 +364,7 @@ function showSelectedMenu1() {
         <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
         <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector' onchange="showSelectedMenu()" >
           <option value="">[Seleccionar]</option>
-        <?php $i = 0; while ($i < count($anotacionMarignal)):?>
+        <?php $i = 1; while ($i < count($anotacionMarignal)):?>
           <?php if($i == $alam[0]['registro']): ?>
           <option value="<?php echo $i ?>" selected>
           <?php else: ?>

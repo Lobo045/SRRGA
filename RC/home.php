@@ -37,6 +37,7 @@ session_start();
       FROM anuncios a
       LEFT JOIN users u ON u.id = a.user_id
       WHERE a.activo = 1
+        AND a.aprobado = 'aprobado'
         AND (a.fecha_exp IS NULL OR a.fecha_exp >= CURDATE())
         AND (a.destino = 0 OR a.destino = ".intval($uarea).")
       ORDER BY a.created_at DESC
@@ -159,6 +160,19 @@ session_start();
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
 
+  /* ── BOTÓN PUBLICAR ─────────────────────── */
+  .tablon-btn-publicar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55);
+    color: #fff; text-decoration: none;
+    transition: background .2s, border-color .2s, transform .15s;
+  }
+  .tablon-btn-publicar:hover, .tablon-btn-publicar:focus {
+    background: rgba(255,255,255,.32); border-color: #fff;
+    color: #fff; text-decoration: none; transform: translateY(-2px);
+  }
+
   /* ── RESPONSIVE ──────────────────────────── */
   @media (max-width: 991px) {
     .tablon-wrap { padding: 28px 18px 20px; border-width: 8px; }
@@ -278,6 +292,16 @@ session_start();
       <?php endif; ?>
 
       <?php endforeach; ?>
+    </div>
+
+    <!-- Botón publicar anuncio -->
+    <div style="text-align:right;margin-top:14px;">
+      <a href="home-anuncios_user" class="tablon-btn-publicar" title="Publicar anuncio">
+        <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 24 24">
+          <path d="M0 0h24v24H0z" fill="none"/>
+          <path fill="currentColor" d="M5 8v11h14V8h-3v8l-4-2l-4 2V8zm0 13q-.825 0-1.412-.587T3 19V6.525q0-.35.113-.675t.337-.6L4.7 3.725q.275-.35.687-.538T6.25 3h11.5q.45 0 .863.188t.687.537l1.25 1.525q.225.275.338.6t.112.675V19q0 .825-.587 1.413T19 21zm.4-15h13.2l-.85-1H6.25zM10 8v4.75l2-1l2 1V8zM5 8h14z"/>
+        </svg>
+      </a>
     </div>
   </div>
 </div></div>

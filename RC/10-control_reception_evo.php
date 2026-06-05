@@ -13,7 +13,7 @@
   $month = Date('Y-m');
   $select_type      = $_GET['select_type'];
 
-  $totalDocName =   get_name_doc_anot();
+  $totalDocName =   get_name_doc_anot($place);
 
     
   $alma2select = alm_1_select($user['pla_us'], $select_type);

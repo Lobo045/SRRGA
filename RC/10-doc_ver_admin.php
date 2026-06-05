@@ -24,7 +24,7 @@
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
 
-  $totalDocNameAnot = get_name_doc_anot();
+  $totalDocNameAnot = get_name_doc_anot($place);
 
 
   $municipios = lookup_municipios();
@@ -186,7 +186,7 @@ if (isset($_POST['download_excel'])) {
       $mes = date('m', $fecha);
       $esc_fecha = $dia." de ".$mes_esp[(int)$mes]." de ".$año;
 
-      $num_reg = $row['registro'];
+      $num_reg = $row['registro'] ?? 0;
       $sheet1->setCellValue('B'.$rowNum, date('m/Y', $fecha));
       $sheet1->setCellValue('C'.$rowNum, $esc_fecha);
       $sheet1->setCellValue('D'.$rowNum, $row['fo_homo']);
@@ -194,7 +194,7 @@ if (isset($_POST['download_excel'])) {
       $sheet1->setCellValue('f'.$rowNum, $row['fo_sis']);
       $sheet1->setCellValue('g'.$rowNum, $row['fo_uni']);
 
-      $sheet1->setCellValue('H' . $rowNum, $nombre_doc[$num_reg]['Name']);
+      $sheet1->setCellValue('H' . $rowNum, isset($nombre_doc[$num_reg]) ? $nombre_doc[$num_reg]['Name'] : '');
 
       if($num_reg > 0 and $num_reg <= 11){
         $sheet1->setCellValue('I' . $rowNum, '1');
@@ -346,7 +346,7 @@ if (isset($_POST['download_excel'])) {
     $rowNum = $startRow + 1;
     $count = 1;
     while ($row = $result_estadisiticas->fetch_assoc()) {
-      $num_reg = $row['registro'];
+      $num_reg = $row['registro'] ?? 0;
       $sheet3->getStyle('A'.$rowNum.':G'.$rowNum)->applyFromArray([
         'borders' => [
             'allBorders' => [
@@ -355,22 +355,22 @@ if (isset($_POST['download_excel'])) {
             ],
         ],
       ]);
-      $sheet3->setCellValue('A' . $rowNum, $nombre_doc[$num_reg]['Name']);
-      
-      $val = lookup_disc($row['registro'], $place, $select_type, $start, $end);
+      $sheet3->setCellValue('A' . $rowNum, isset($nombre_doc[$num_reg]) ? $nombre_doc[$num_reg]['Name'] : '');
+
+      $val = lookup_disc($num_reg, $place, $select_type, $start, $end);
 
       $sheet3->setCellValue('B' . $rowNum, $val[0]['val']);
       $total_cantidad = $total_cantidad + (int)$val[0]['val'];
 
-      if((int)$row['registro'] >= 1 and (int)$row['registro'] < 11){
-        $val1 = lookup_disc_1($row['registro'], $place, $select_type, $start, $end);
+      if($num_reg >= 1 and $num_reg < 11){
+        $val1 = lookup_disc_1($num_reg, $place, $select_type, $start, $end);
         $sheet3->setCellValue('C' . $rowNum, $val1[0]['pagado']);
         $sheet3->setCellValue('F' . $rowNum, $val1[0]['total']);
         $total_Pagadas = $total_Pagadas + (int)$val1[0]['pagado'];
         $total_ingresos = $total_ingresos + (int)$val1[0]['total'];
       }
-      if((int)$row['registro'] >= 11 and (int)$row['registro'] < 22){
-        $val2 = lookup_disc_2($row['registro'], $place, $select_type, $start, $end);
+      if($num_reg >= 11 and $num_reg < 22){
+        $val2 = lookup_disc_2($num_reg, $place, $select_type, $start, $end);
         $sheet3->setCellValue('D' . $rowNum, $val2[0]['pagado']);
         $sheet3->setCellValue('G' . $rowNum, $val2[0]['total']);
         $total_excentas  = $total_excentas + (int)$val2[0]['pagado'];

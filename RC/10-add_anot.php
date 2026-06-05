@@ -1,7 +1,13 @@
 <?php
   $page_title = 'Agregar No de Oficio';
   require_once('includes/load.php');
-  // Checkin What level user has permission to view this page
+  $user             = current_user();
+  $useradd          = $_SESSION["user_id"];
+  $select_type      = $_GET['select'];
+  $area             = remove_junk(ucfirst($user['user_dept']));
+  $place            = remove_junk(ucfirst($user['pla_us']));
+  $user_id            = remove_junk(ucfirst($user['id']));
+
 ?>
 <?php
   if(isset($_POST['10-add_anot'])){
@@ -13,8 +19,9 @@
 
    echo "<script>console.log('".$name."')</script>";
    echo "<script>console.log('".$num."')</script>";
+   echo "<script>console.log('".$place."')</script>";
 
-    $query  = "INSERT INTO name_doc_anot(name_doc, is_excent) VALUES ('{$name}', '{$num}');";
+    $query  = "INSERT INTO name_doc_anot(name_doc, is_excent, pla_us, user_id) VALUES ('{$name}', '{$num}', $place, $user_id);"; 
 
     if($db->query($query)){
       //sucess

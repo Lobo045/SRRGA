@@ -16,6 +16,22 @@
 ?>
 
 <?php
+// ── APROBAR ───────────────────────────────────────────────────────────────────
+if (isset($_GET['aprobar'])) {
+    $aid = intval($_GET['aprobar']);
+    $db->query("UPDATE anuncios SET aprobado='aprobado', activo=1 WHERE id = {$aid}");
+    $session->msg('s', "Anuncio aprobado.");
+    redirect('home-anuncios_admin', false);
+}
+
+// ── RECHAZAR ──────────────────────────────────────────────────────────────────
+if (isset($_GET['rechazar'])) {
+    $rid = intval($_GET['rechazar']);
+    $db->query("UPDATE anuncios SET aprobado='rechazado', activo=0 WHERE id = {$rid}");
+    $session->msg('d', "Anuncio rechazado.");
+    redirect('home-anuncios_admin', false);
+}
+
 // ── ARCHIVAR (toggle activo) ──────────────────────────────────────────────────
 if (isset($_GET['toggle'])) {
     $tid = intval($_GET['toggle']);
@@ -80,13 +96,13 @@ if (isset($_POST['anuncio_save'])) {
 
     if ($post_id > 0) {
         $db->query("UPDATE anuncios SET titulo='{$titulo}', contenido='{$contenido}',
-                    destino={$destino}, fecha_exp={$fecha_exp}, tipo='{$tipo}'{$imagen_sql} WHERE id={$post_id}");
+                    destino={$destino}, fecha_exp={$fecha_exp}, tipo='{$tipo}', aprobado='aprobado'{$imagen_sql} WHERE id={$post_id}");
         $session->msg('s', "Anuncio actualizado.");
     } else {
         $img_col = $imagen_sql ? ', imagen' : '';
         $img_val = $imagen_sql ? ", '" . $db->escape($fname) . "'" : '';
-        $db->query("INSERT INTO anuncios (titulo, contenido, destino, fecha_exp, tipo, user_id{$img_col})
-                    VALUES ('{$titulo}', '{$contenido}', {$destino}, {$fecha_exp}, '{$tipo}', {$uid}{$img_val})");
+        $db->query("INSERT INTO anuncios (titulo, contenido, destino, fecha_exp, tipo, user_id, aprobado{$img_col})
+                    VALUES ('{$titulo}', '{$contenido}', {$destino}, {$fecha_exp}, '{$tipo}', {$uid}, 'aprobado'{$img_val})");
         $session->msg('s', "Anuncio publicado.");
     }
     redirect('home-anuncios_admin', false);
@@ -220,6 +236,68 @@ if (isset($_POST['anuncio_save'])) {
   </div>
 </div>
 
+<!-- Pendientes de aprobación -->
+<?php
+  $pendientes = find_by_sql("SELECT a.*, ar.area_name, u.name AS autor, u.ap_pat
+                              FROM anuncios a
+                              LEFT JOIN user_area ar ON ar.id = a.destino
+                              LEFT JOIN users u ON u.id = a.user_id
+                              WHERE a.aprobado = 'pendiente'
+                              ORDER BY a.created_at ASC");
+?>
+<?php if (!empty($pendientes)): ?>
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-warning">
+      <div class="panel-format-neutral clearfix" style="background:#f39c12;color:#fff;">
+        <strong><span class="glyphicon-panel glyphicon-bell"></span>
+          Pendientes de aprobación
+          <span class="badge" style="background:#fff;color:#f39c12;"><?php echo count($pendientes); ?></span>
+        </strong>
+      </div>
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Solicitante</th>
+            <th>Título</th>
+            <th>Contenido</th>
+            <th>Área</th>
+            <th>Expira</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($pendientes as $p): ?>
+          <tr>
+            <td><?php echo $p['id']; ?></td>
+            <td><?php echo htmlspecialchars(ucfirst($p['autor']).' '.ucfirst($p['ap_pat'])); ?></td>
+            <td><?php echo htmlspecialchars($p['titulo']); ?></td>
+            <td style="font-size:12px;max-width:260px;"><?php echo nl2br(htmlspecialchars($p['contenido'])); ?></td>
+            <td>
+              <?php echo $p['destino'] == '0' ? '<span class="label label-info">Todos</span>'
+                : '<span class="label label-warning">'.htmlspecialchars($p['area_name'] ?? $p['destino']).'</span>'; ?>
+            </td>
+            <td><?php echo !empty($p['fecha_exp']) ? date('d/m/Y', strtotime($p['fecha_exp'])) : '—'; ?></td>
+            <td>
+              <a href="home-anuncios_admin?aprobar=<?php echo $p['id']; ?>" class="btn btn-xs btn-success"
+                 title="Aprobar" onclick="return confirm('¿Aprobar este anuncio?');">
+                <span class="glyphicon glyphicon-ok"></span> Aprobar
+              </a>
+              <a href="home-anuncios_admin?rechazar=<?php echo $p['id']; ?>" class="btn btn-xs btn-danger"
+                 title="Rechazar" onclick="return confirm('¿Rechazar este anuncio?');">
+                <span class="glyphicon glyphicon-remove"></span> Rechazar
+              </a>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- Lista de anuncios -->
 <div class="row">
   <div class="col-md-12">
@@ -245,6 +323,7 @@ if (isset($_POST['anuncio_save'])) {
           $todos = find_by_sql("SELECT a.*, ar.area_name
                                 FROM anuncios a
                                 LEFT JOIN user_area ar ON ar.id = a.destino
+                                WHERE a.aprobado != 'pendiente'
                                 ORDER BY a.created_at DESC");
           if (!empty($todos)): foreach ($todos as $an):
             $activo = $an['activo'] == '1';
@@ -268,7 +347,9 @@ if (isset($_POST['anuncio_save'])) {
             </td>
             <td><?php echo !empty($an['fecha_exp']) ? $an['fecha_exp'] : '—'; ?></td>
             <td>
-              <?php if ($expirado): ?>
+              <?php if ($an['aprobado'] === 'rechazado'): ?>
+                <span class="label label-danger">Rechazado</span>
+              <?php elseif ($expirado): ?>
                 <span class="label label-danger">Expirado</span>
               <?php elseif ($activo): ?>
                 <span class="label label-success">Activo</span>
