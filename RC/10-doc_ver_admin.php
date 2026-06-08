@@ -31,6 +31,7 @@
   $places = lookup_places();
 
   $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO", "","", "","", "","", "","FORMATO ÚNICO EXCENTO", "","", "","", "","", "",];
+  $mes_esp = ["","enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 ?>
 
