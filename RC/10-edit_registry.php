@@ -207,13 +207,14 @@ function showSelectedMenu1() {
 
       <td class="text-center" style="width: 5%;">
         <label for="data-1">No. folio:</label>
-          <input value="<?php print_r($alam[0]['fo_homo'])?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip" >
+          <input type="hidden" value="<?php print_r($alam[0]['fo_homo'])?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip">
+          <input value="<?php print_r($alam[0]['fo_homo'])?>" type="text" class="form-control" placeholder="#" title="Numero de folio" data-toggle="tooltip" disabled>
       </td>
 
-      <td class="text-center" style="width: 5%;">
+      <!-- <td class="text-center" style="width: 5%;">
         <label for="data-3" class="control-label">No. Cadena de acta:</label><br>
           <input value="<?php print_r($alam[0]['fo_uni'])?>" id="data-03" type="text" class="form-control" name="data-3" placeholder="(opcional)" title="Numero de cadena de acta" data-toggle="tooltip" >
-      </td>
+      </td> -->
 
       <td class="text-center" style="width: 10%;">
         <label for="data-4">INSTITUCION BANCARIA:</label>
