@@ -197,12 +197,12 @@ if (isset($_POST['download_excel'])) {
 
       $sheet1->setCellValue('H' . $rowNum, isset($nombre_doc[$num_reg]) ? $nombre_doc[$num_reg]['Name'] : '');
 
-      if($num_reg > 0 and $num_reg <= 11){
+      if($num_reg > 0 and $num_reg <= 10){
         $sheet1->setCellValue('I' . $rowNum, '1');
         $sheet1->setCellValue('L' . $rowNum, floatval($row['precio']));
 
       }
-      elseif($num_reg > 11 and $num_reg <= 21){
+      elseif($num_reg >= 11 and $num_reg <= 21){
         $sheet1->setCellValue('J' . $rowNum, '1');
         $sheet1->setCellValue('M' . $rowNum, floatval($row['precio']));
 
@@ -363,7 +363,7 @@ if (isset($_POST['download_excel'])) {
       $sheet3->setCellValue('B' . $rowNum, $val[0]['val']);
       $total_cantidad = $total_cantidad + (int)$val[0]['val'];
 
-      if($num_reg >= 1 and $num_reg < 11){
+      if($num_reg >= 1 and $num_reg <= 10){
         $val1 = lookup_disc_1($num_reg, $place, $select_type, $start, $end);
         $sheet3->setCellValue('C' . $rowNum, $val1[0]['pagado']);
         $sheet3->setCellValue('F' . $rowNum, $val1[0]['total']);
@@ -1352,9 +1352,9 @@ if (isset($_POST['download_excel_final'])) {
       'font' => ['bold' => false, 'size' => 10 ,'name' => 'Arial', 'color' => ['rgb' => '000000']]
     ]);
 
-    $unic_restantes = get_folios_mes(1, $place, $start, $end);
+    $unic_restantes = get_folios_mes_V2(1, $place, $start, $end);
     $last_folio = get_lastFolio_bydate(1, $place, $start, $end);
-    $id_unic_folio = !empty($last_folio) ? get_id_folio($last_folio[0]['fo_homo']) : [];
+    $id_unic_folio = !empty($last_folio[0]['fo_homo']) ? get_id_folio($last_folio[0]['fo_homo']) : [];
 
     $i = 0;
     $len = count($unic_restantes);
@@ -1559,9 +1559,9 @@ if (isset($_POST['download_excel_final'])) {
     ]);
 
 
-    $homo_restantes = get_folios_mes(2, $place, $start, $end);
+    $homo_restantes = get_folios_mes_V2(2, $place, $start, $end);
     $last_folio_homo = get_lastFolio_bydate(2, $place, $start, $end);
-    $id_homo_folio = !empty($last_folio_homo) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
+    $id_homo_folio = !empty($last_folio_homo[0]['fo_homo']) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
 
     $i = 0;
     $len = count($homo_restantes);

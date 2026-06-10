@@ -2047,6 +2047,15 @@ function lookup_formatokey($id){
     return find_by_sql($sql);
   }
 
+  function get_folios_mes_V2($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT DISTINCT d.id as id_find, f.id, f.pla_ent, f.restantes, d.ra1_entr, d.ra2_entr, f.last_move,d.first_mov, d.format_delive, f.pla_ent, f.select_type, d.assign_form_mov
+            FROM format_key f
+            LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
+            WHERE f.pla_ent = $place AND f.select_type = $select_type AND d.assign_form_mov >= '2026-05-01 00:00:00' ORDER BY id_find LIMIT 4";
+    return find_by_sql($sql);
+  }
+
   function get_delivered_mes($select_type, $place, $start, $end){
     global $db;
     $sql = "SELECT DISTINCT d.format_delive, d.id as id_find, f.id
@@ -2060,7 +2069,7 @@ function lookup_formatokey($id){
     global $db;
     $sql = "SELECT fo_homo FROM formato_almacen 
             WHERE select_type = $select_type AND lugar = $place AND date_reg 
-            BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' 
+            BETWEEN '$start 00:00:00' AND '$end 23:59:59' 
             ORDER BY fo_homo DESC LIMIT 1;";
     return find_by_sql($sql);
   }

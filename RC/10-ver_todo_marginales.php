@@ -37,16 +37,12 @@
       $pages = new Paginator;
       $pages->default_ipp = 10;
       $sql_forms = $box_rem = $db->query
-      ("SELECT DISTINCT id FROM formato_almacen WHERE lugar = '{$place}' AND select_type = '3' ORDER BY cancel DESC");
+      ("SELECT id FROM formato_almacen WHERE lugar = '{$place}' AND select_type = '3' ORDER BY cancel DESC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
       $pages->paginate();	     
       $result	=	$db->query
-      ("SELECT a.id, a.cancel, a.date_reg ,a.select_type ,a.select_type, p.place 
-        FROM formato_almacen a
-        LEFT JOIN places p ON a.lugar = p.id
-        WHERE a.lugar = {$place} and a.select_type = '3'
-        GROUP BY a.cancel DESC".$pages->limit.""); 
+      ("SELECT a.id, a.cancel, a.date_reg ,a.select_type ,a.select_type, p.place FROM formato_almacen a LEFT JOIN places p ON a.lugar = p.id WHERE a.lugar = {$place} and a.select_type = '3' GROUP BY a.id DESC".$pages->limit.""); 
     ?>
     <div>
       <div>
@@ -60,13 +56,12 @@
 		<table class="table table-bordered table-striped">
         <thead>
           <tr>
-                <th class="text-center" style="width: 1%;">#</th>
+                <th class="text-center" style="width: 1%;">ID Sistema</th>
                 <th class="text-center" style="width: 5%;">Fecha de Sistema:</th>
                 <th class="text-center" style="width: 5%;">Fecha de Registro:</th>
-
                 <th class="text-center" style="width: 5%;">Tipo de formato:</th>
                 <th class="text-center" style="width: 5%;">Lugar de registro:</th>
-                <th class="text-center" style="width: 2%;">Archivo de corte:</th>
+                <th class="text-center" style="width: 2%;">Editar Anotacion:</th>
           </tr>
         </thead>
         <tbody>
@@ -87,7 +82,6 @@
                 <td class="text-center"> <?php echo remove_junk($alm['id'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['cancel']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
-
                 <td class="text-center"> <?php echo $con; ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['place'])?></td>
                 <td class="text-center" <?php //Funcion de Botones?>>
