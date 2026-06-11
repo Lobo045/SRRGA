@@ -1,4 +1,4 @@
-<?php defined('SITE_ROOT'); ?>
+﻿<?php defined('SITE_ROOT'); ?>
 <?php
   $page_title = 'Agregar Formato';
   require_once('includes/load.php');
@@ -227,7 +227,7 @@ function showSelectedMenu1() {
         <input type="date" id="start" name="data-Day" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" name="data-1" >
       </td>
       <td class="text-center" style="width: 10%;">
-        <label for="data-20">Cantdad Excenta:</label>
+        <label for="data-20">Cantdad Exenta:</label>
         <input type="text" class="form-control form-number text-center" name="data-2" placeholder="No." title="Cantidad de Subsidios solicitados." data-toggle="tooltip" >
       </td>
       <td class="text-center" style="width: 10%;">

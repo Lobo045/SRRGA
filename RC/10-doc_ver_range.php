@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -21,7 +21,7 @@
 
   $select_type = $_GET['select_type'];
   $nombre_doc = get_name_doc();
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 
 ?>
 

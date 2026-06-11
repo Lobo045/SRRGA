@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -30,7 +30,7 @@
   $municipios = lookup_municipios();
   $places = lookup_places();
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO", "","", "","", "","", "","FORMATO ÚNICO EXCENTO", "","", "","", "","", "",];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO", "","", "","", "","", "","FORMATO ÚNICO EXENTO", "","", "","", "","", "",];
   $mes_esp = ["","enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 ?>
@@ -880,7 +880,7 @@ if (isset($_POST['download_excel'])) {
 
     $startRow = 7;
 
-    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXCENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
+    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
     $col = 'A';
     foreach ($headers as $header) {
       $sheet2->setCellValue($col . $startRow, $header);

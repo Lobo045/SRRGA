@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -26,7 +26,7 @@
 
   // $prueb = lookup_disc('11', $place, $select_type, $start, $end);
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO", "","", "","", "","", "","FORMATO ÚNICO EXCENTO", "","", "","", "","", "",];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO", "","", "","", "","", "","FORMATO ÚNICO EXENTO", "","", "","", "","", "",];
 
 ?>
 

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 ob_start(); // captura cualquier output inesperado (warnings PHP, etc.)
 require_once 'includes/load.php'; // conexión a la BD
 $page_title = 'Finalizados';
@@ -10,7 +10,7 @@ $select_type      = $_GET['select_type'];
 $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
-$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 $formatoUnicoPrecio = ["",70, NULL, 70];
 
 $fecha = date('Y/m/d');

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once 'includes/load.php'; // conexión a la BD
 $page_title = 'Finalizados';
 
@@ -9,7 +9,7 @@ $select_type      = $_GET['select_type'];
 $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
-$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 $fecha = date('Y/m/d');
 
 
@@ -207,7 +207,7 @@ while ($r = $result_select->fetch_assoc()) {
           <th>Numero de Folio</th>
           <th>Fecha de Registro</th>
           <th>Folio Sistema</th>
-          <th>Folio Unico (Para nacimento EXCENTO)</th>
+          <th>Folio Unico (Para nacimento EXENTO)</th>
           <th>Tipo de Formato</th>
           <th>Precio</th>
           <th>Banca</th>

@@ -1,4 +1,4 @@
-<?php defined('SITE_ROOT'); ?>
+﻿<?php defined('SITE_ROOT'); ?>
 <?php
   $page_title = 'Agregar Formato';
   require_once('includes/load.php');
@@ -17,7 +17,7 @@
   $alam = alam_select($id);
   $alamid = $alam[0]['id'];
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXENTO"];
   $formatoUnicoPrecio = ["",70, NULL, 70];
 
   $anotacionMarignal= get_name_doc_anot($place);

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Control Formatos (Oficialia)';
   require_once('includes/load.php');
   // Checkin What level user has permission to view this page
@@ -263,7 +263,7 @@
                 }elseif($alm['registro'] === '2'){
                   $con = 'FORMATO ÚNICO CANCELADO';
                 }elseif($alm['registro'] === '3'){
-                  $con = 'FORMATO ÚNICO EXCENTO';
+                  $con = 'FORMATO ÚNICO EXENTO';
                 }
                 ?>
 

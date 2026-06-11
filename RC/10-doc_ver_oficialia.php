@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -25,7 +25,7 @@
   $totalDocNameAnot = get_name_doc_anot($place);
 
   $tipos_formatos = ["","Formato Unico","Formato Homologado","Anotaciones Marginales"];
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO", "","", "","", "","", "","FORMATO ÚNICO EXCENTO", "","", "","", "","", "",];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO", "","", "","", "","", "","FORMATO ÚNICO EXENTO", "","", "","", "","", "",];
   $mes_esp = ["","enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 ?>
@@ -875,7 +875,7 @@ if (isset($_POST['download_excel'])) {
 
     $startRow = 7;
 
-    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXCENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
+    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
     $col = 'A';
     foreach ($headers as $header) {
       $sheet2->setCellValue($col . $startRow, $header);
@@ -1347,9 +1347,9 @@ if (isset($_POST['download_excel_final'])) {
       'font' => ['bold' => false, 'size' => 10 ,'name' => 'Arial', 'color' => ['rgb' => '000000']]
     ]);
 
-    $unic_restantes = get_folios_mes(1, $place, $start, $end);
-    $last_folio = get_lastFolio_bydate(1, $place, $start, $end); //21754476
-    $id_unic_folio = !empty($last_folio) ? get_id_folio($last_folio[0]['fo_homo']) : [];
+    $unic_restantes = get_folios_mes_V2(1, $place, $start, $end);
+    $last_folio = get_lastFolio_bydate(1, $place, $start, $end);
+    $id_unic_folio = !empty($last_folio[0]['fo_homo']) ? get_id_folio($last_folio[0]['fo_homo']) : [];
 
     $i = 0;
     $len = count($unic_restantes);
@@ -1554,9 +1554,9 @@ if (isset($_POST['download_excel_final'])) {
     ]);
 
 
-    $homo_restantes = get_folios_mes(2, $place, $start, $end);
+    $homo_restantes = get_folios_mes_V2(2, $place, $start, $end);
     $last_folio_homo = get_lastFolio_bydate(2, $place, $start, $end);
-    $id_homo_folio = !empty($last_folio_homo) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
+    $id_homo_folio = !empty($last_folio_homo[0]['fo_homo']) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
 
     $i = 0;
     $len = count($homo_restantes);

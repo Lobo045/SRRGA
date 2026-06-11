@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -21,7 +21,7 @@
 
   $select_type = $_GET['select_type'];
   $nombre_doc = get_name_doc();
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 
 ?>
 
@@ -871,7 +871,7 @@ if (isset($_POST['download_excel'])) {
 
     $startRow = 7;
 
-    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXCENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
+    $headers = ['Etiquetas de fila', 'INV INICIAL DEL MES' ,'FORMATO RECIBIDO' ,'PAGADAS', 'EXENTAS', 'CANCELADAS', 'INGRESO', 'SUBSIDIO'];  
     $col = 'A';
     foreach ($headers as $header) {
       $sheet2->setCellValue($col . $startRow, $header);
@@ -892,11 +892,11 @@ if (isset($_POST['download_excel'])) {
 
     $rowNum = 1 + $startRow;
     $count = 1;
-    $formatoUnico_excel= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO EXCENTO", "FORMATO ÚNICO CANCELADO"];
+    $formatoUnico_excel= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO EXENTO", "FORMATO ÚNICO CANCELADO"];
 
     while ($row = $result_estadisiticas->fetch_assoc()) {
       $sheet2->setCellValue('A8', 'FORMATO ÚNICO PAGADO');
-      $sheet2->setCellValue('A9', 'FORMATO ÚNICO EXCENTO');
+      $sheet2->setCellValue('A9', 'FORMATO ÚNICO EXENTO');
       $sheet2->setCellValue('A10', 'FORMATO ÚNICO CANCELADO');
 
       

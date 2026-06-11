@@ -1,4 +1,4 @@
-<script language="JavaScript" type="text/javascript" src=".\libs\css\ajax.js"></script>
+﻿<script language="JavaScript" type="text/javascript" src=".\libs\css\ajax.js"></script>
 <script src="../RC/libs/js/chart.js"></script>
 <?php
   $page_title = 'Control Formatos (Oficialia)';
@@ -34,7 +34,7 @@
   $masdosdias = date('Y-m-d', strtotime($fecha. '-3 day -0 month -0 Year'));
   $mascincodias = date('Y-m-d', strtotime($fecha. '-7 day -0 month -0 Year'));
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXCENTO"];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXENTO"];
 
   $colors = ['#1F6FEB','#3A86F2','#5A9BFF','#7CB0FF','#9EC5FF','#B7D3F2','#A8E0E5','#7FD4C6','#5BC9A8','#3FBD89','#2FB071','#8BC34A','#C8DA4E','#F3E562','#F7D06C','#F8B768','#F89A64','#F57670','#E85B79','#CE4E9F','#A946B8','#803FBF', '#FFFFF', '#7f7f7f'];
 

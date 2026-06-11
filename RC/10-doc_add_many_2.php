@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once 'includes/load.php'; // conexión a la BD
 $page_title = 'Finalizados';
 
@@ -9,7 +9,7 @@ $select_type      = $_GET['select_type'];
 $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
-$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 $fecha = date('Y/m/d');
 
 
@@ -209,7 +209,7 @@ while ($r = $result_select->fetch_assoc()) {
           <th>Numero de Folio</th>
           <th>Fecha de Registro <button class="btn btn-xs btn-default btn-fill-col" data-campo="date_reg" title="Rellenar celdas vacías">↓</button></th>
           <th>Folio Sistema <button class="btn btn-xs btn-default btn-fill-col" data-campo="fo_sis" title="Rellenar celdas vacías">↓</button></th>
-          <th>Folio Unico (Para nacimento EXCENTO)</th>
+          <th>Folio Unico (Para nacimento EXENTO)</th>
           <th>Tipo de Formato <button class="btn btn-xs btn-default btn-fill-col" data-campo="registro" title="Rellenar celdas vacías">↓</button></th>
           <th>Precio</th>
           <th>Banca <button class="btn btn-xs btn-default btn-fill-col" data-campo="banca" title="Rellenar celdas vacías">↓</button></th>

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once 'includes/load.php';
 require 'vendor/autoload.php'; // ✅ Excel support
 
@@ -48,7 +48,7 @@ $select_type = $_GET['select_type'];
 $user = current_user();
 $place = $user['pla_us'];
 
-$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
+$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXENTO"];
 $formatoUnicoPrecio = ["",70, NULL, 117];
 
 $fecha = date('Y/m/d');

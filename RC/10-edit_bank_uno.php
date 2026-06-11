@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -40,7 +40,7 @@
   // $prueb = lookup_disc('11', $place, $select_type, $start, $end);
 
   if($select_type === '1'){
-  $nombreformato= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXCENTO"];
+  $nombreformato= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
   }
   if($select_type === '2'){
   $nombreformato = get_name_doc();

@@ -1,4 +1,4 @@
-<script language="JavaScript" type="text/javascript" src=".\libs\css\ajax.js"></script>
+﻿<script language="JavaScript" type="text/javascript" src=".\libs\css\ajax.js"></script>
 <script src="../RC/libs/js/chart.js"></script>
 
 <?php
@@ -231,7 +231,7 @@
                 }elseif($alm['registro'] === '2'){
                   $con = 'FORMATO ÚNICO CANCELADO';
                 }elseif($alm['registro'] === '3'){
-                  $con = 'FORMATO ÚNICO EXCENTO';
+                  $con = 'FORMATO ÚNICO EXENTO';
                 }
                 ?>
 

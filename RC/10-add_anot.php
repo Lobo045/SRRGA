@@ -1,4 +1,4 @@
-<?php
+﻿<?php
   $page_title = 'Agregar No de Oficio';
   require_once('includes/load.php');
   $user             = current_user();
@@ -49,10 +49,10 @@
               <input type="name" class="form-control" name="name" required>
         </div>
         <div class="form-group">
-          <label for="status">Pagado o Excento</label>
+          <label for="status">Pagado o Exento</label>
             <select class="form-control" name="status">
               <option value="1">Pagado</option>
-              <option value="0">Excento</option>
+              <option value="0">Exento</option>
             </select>
         </div>
         <div class="form-group clearfix pull-right">

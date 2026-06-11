@@ -1,4 +1,4 @@
-<?php defined('SITE_ROOT'); ?>
+﻿<?php defined('SITE_ROOT'); ?>
 <?php
   $page_title = 'Agregar Formato';
   require_once('includes/load.php');
@@ -15,7 +15,7 @@
 
   $formatoHomologado = get_name_doc();
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXCENTO"];
+  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXENTO"];
   $formatoUnicoPrecio = ["",70, NULL, 70];
 
 
