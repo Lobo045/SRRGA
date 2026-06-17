@@ -8,6 +8,8 @@
   $place = $user['pla_us'];
 
   $place_equip = $_REQUEST['RC'];
+  $search      = isset($_GET['search']) ? $db->escape(trim($_GET['search'])) : '';
+  $where       = $search !== '' ? "WHERE p.place LIKE '%{$search}%'" : '';
 
 ?>
 
@@ -22,38 +24,52 @@
       <span>Documentos Finalizados</span>
     </strong>
     <div class="pull-right">
-      <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+      <a href="10-control_data_admin_area?instance=1" class="btn btn-danger"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+
       <a value="Reload Page" onclick="history.go(0)" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-repeat"></span>Recargar Datos</a>
     </div>
     </div>   
 
     <div class="panel-body">
+
+    <form method="get" action="" class="form-inline" style="margin-bottom:12px;">
+      <div class="input-group" style="max-width:350px;">
+        <input type="text" name="search" class="form-control" placeholder="Buscar oficialía..." value="<?php echo htmlspecialchars($search); ?>">
+        <span class="input-group-btn">
+          <button class="btn btn-primary" type="submit" hidden></button>
+          <?php if($search !== ''): ?>
+          <a href="10-finalized_doc_admin2" class="btn btn-default" title="Limpiar"><span class="glyphicon glyphicon-remove"></span></a>
+          <?php endif; ?>
+        </span>
+      </div>
+    </form>
+
     <?php
-      $condition		.=	"1"; 
+      $condition		.=	"1";
       $area  = remove_junk(ucfirst($user['user_dept']));
       //Main query
       $pages = new Paginator;
       $pages->default_ipp = 10;
-      $sql_forms = $box_rem = $db->query
-      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
-            COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
+      $sql_forms = $db->query
+      ("SELECT p.place
             FROM formato_almacen a
-            LEFT JOIN places p ON p.id = a.lugar 
+            LEFT JOIN places p ON p.id = a.lugar
+            {$where}
             GROUP BY a.lugar
-            ORDER BY total_registrados DESC");
+            ORDER BY COUNT(a.id) DESC");
 
-      ("SELECT DISTINCT id FROM cierre_formato ORDER BY last_move DESC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
-      $pages->paginate();	     
-      $result	=	$db->query
-      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, 
-            COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel, 
+      $pages->paginate();
+      $result = $db->query
+      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado,
+            COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel,
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
-            LEFT JOIN places p ON p.id = a.lugar 
+            LEFT JOIN places p ON p.id = a.lugar
+            {$where}
             GROUP BY a.lugar
-            ORDER BY total_registrados DESC".$pages->limit.""); 
+            ORDER BY total_registrados DESC".$pages->limit."");
     ?>
     <div>
       <div>

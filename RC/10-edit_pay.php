@@ -19,15 +19,34 @@
   }
 
   $registro = $registro[0];
+
+  $reg_select_type = $registro['select_type'];
+  if ($reg_select_type == '1') {
+    $nombreformato = ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXENTO"];
+  } elseif ($reg_select_type == '2') {
+    $nombreformato = get_name_doc();
+  } elseif ($reg_select_type == '3') {
+    $nombreformato = get_name_doc_anot($registro['place']);
+  } else {
+    $nombreformato = [];
+  }
+  $doc_types_saved = !empty($registro['doc_types'])
+    ? array_map('intval', explode(',', $registro['doc_types']))
+    : [];
 ?>
 
 <?php
 if (isset($_POST['10-edit_pay'])) {
 
-    $data_sd    = remove_junk($db->escape($_POST['start_date']));
-    $data_ed    = remove_junk($db->escape($_POST['end_date']));
-    $data_st    = intval($_POST['select_type']);
-    $fileTicket = $_FILES['file_ticket'];
+    $data_sd       = remove_junk($db->escape($_POST['start_date']));
+    $data_ed       = remove_junk($db->escape($_POST['end_date']));
+    $data_st       = intval($_POST['select_type']);
+    $data_23_tipos = isset($_POST['data-23']) ? array_map('intval', $_POST['data-23']) : [];
+    $data_23_csv   = $db->escape(implode(',', $data_23_tipos));
+    $folio_from    = (int)$data_sd;
+    $folio_to      = (int)$data_ed;
+    $reg_place     = (int)$registro['place'];
+    $fileTicket    = $_FILES['file_ticket'];
 
     $filePath   = $registro['file_path2'];
 
@@ -72,9 +91,24 @@ if (isset($_POST['10-edit_pay'])) {
     $sql .= "select_type = {$data_st}, ";
     $sql .= "fecha_inicio = '{$data_sd}', ";
     $sql .= "fecha_final = '{$data_ed}', ";
+    $sql .= "doc_types = '{$data_23_csv}', ";
     $sql .= "file_path2 = '{$filePath}' ";
     $sql .= "WHERE id = {$id}";
     $db->query($sql);
+
+    // Limpiar todos los folios que tenían este ticket ligado
+    $db->query("UPDATE formato_almacen SET id_ticket = NULL WHERE id_ticket = {$id}");
+
+    // Re-ligar solo los folios del nuevo rango y tipos seleccionados
+    if ($folio_from > 0 && $folio_to >= $folio_from && !empty($data_23_tipos)) {
+        $registros_in = implode(',', $data_23_tipos);
+        $db->query("UPDATE formato_almacen
+                    SET id_ticket = {$id}
+                    WHERE select_type = {$data_st}
+                      AND lugar       = {$reg_place}
+                      AND registro    IN ({$registros_in})
+                      AND fo_homo     BETWEEN {$folio_from} AND {$folio_to}");
+    }
 
     $session->msg('s', "Registro actualizado correctamente.");
     redirect('10-control_cierre', false);
@@ -125,6 +159,37 @@ if (isset($_POST['10-edit_pay'])) {
           <td class="text-center" style="width: 5%;"></td>
         </table>
 
+        <?php if (!empty($nombreformato)): ?>
+        <table class="table">
+          <tr>
+            <td colspan="4" style="padding: 10px 5%;">
+              <label>Tipos de Documento:</label>
+              <div style="border:1px solid #ddd; border-radius:4px; padding:10px 16px; background:#fff; display:flex; flex-wrap:wrap; gap:6px 24px;">
+              <?php $i = 1; while ($i < count($nombreformato)):
+                if ($reg_select_type == '1') {
+                  $doc_label = $nombreformato[$i];
+                } elseif ($reg_select_type == '2') {
+                  $doc_label = $nombreformato[$i][1];
+                } elseif ($reg_select_type == '3') {
+                  $doc_label = $nombreformato[$i]['name_doc'];
+                }
+                $checked = in_array($i, $doc_types_saved) ? 'checked' : '';
+              ?>
+                <label style="font-weight:normal; cursor:pointer; white-space:nowrap; margin:0;">
+                  <input type="checkbox" name="data-23[]" value="<?php echo $i; ?>" class="doc-check" <?php echo $checked; ?>>
+                  &nbsp;<?php echo htmlspecialchars($doc_label); ?>
+                </label>
+              <?php $i++; endwhile; ?>
+              </div>
+              <small>
+                <a href="#" id="checkAll">Seleccionar todos</a> &nbsp;|&nbsp;
+                <a href="#" id="uncheckAll">Limpiar</a>
+              </small>
+            </td>
+          </tr>
+        </table>
+        <?php endif; ?>
+
         <table class="table">
           <td class="text-center" style="width: 20%;"></td>
           <td class="text-center" style="width: 30%;">
@@ -160,6 +225,8 @@ document.querySelectorAll('input[type="file"]').forEach(function(input) {
     if (label) label.value = this.files[0] ? this.files[0].name : '';
   });
 });
+document.getElementById('checkAll')   && document.getElementById('checkAll').addEventListener('click',   function(e){ e.preventDefault(); document.querySelectorAll('.doc-check').forEach(function(c){ c.checked = true; }); });
+document.getElementById('uncheckAll') && document.getElementById('uncheckAll').addEventListener('click', function(e){ e.preventDefault(); document.querySelectorAll('.doc-check').forEach(function(c){ c.checked = false; }); });
 </script>
 
 <?php include_once('layouts/footer.php'); ?>

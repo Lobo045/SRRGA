@@ -136,8 +136,6 @@ while ($r = $result_select->fetch_assoc()) {
     td[contenteditable="true"] { background: #fff; cursor: text; }
     td[contenteditable="true"]:focus { background: #e8f0fe; outline: none; }
     select.form-select { width: 100%; padding: 3px; }
-    tr.fila-activa > td { background-color: #eaf4fb !important; }
-    .btn-fill-col { margin-left:4px; padding:1px 5px; font-size:11px; line-height:1.4; cursor:pointer; }
   </style>
 </head>
 <?php include_once('layouts/header.php'); ?>
@@ -200,21 +198,21 @@ while ($r = $result_select->fetch_assoc()) {
         <tr>
           <?php if($select_type === '1'): ?>
           <th>Numero de Folio</th>
-          <th>Fecha de Registro <button class="btn btn-xs btn-default btn-fill-col" data-campo="date_reg" title="Rellenar celdas vacías">↓</button></th>
-          <th>Tipo de Formato <button class="btn btn-xs btn-default btn-fill-col" data-campo="registro" title="Rellenar celdas vacías">↓</button></th>
-          <th>Banca <button class="btn btn-xs btn-default btn-fill-col" data-campo="banca" title="Rellenar celdas vacías">↓</button></th>
-          <th>Referencia Bancaria <button class="btn btn-xs btn-default btn-fill-col" data-campo="Ref_Banca" title="Rellenar celdas vacías">↓</button></th>
-          <th>Fecha de Transferencia <button class="btn btn-xs btn-default btn-fill-col" data-campo="date_dept" title="Rellenar celdas vacías">↓</button></th>
+          <th>Fecha de Registro</th>
+          <th>Tipo de Formato</th>
+          <th>Banca</th>
+          <th>Referencia Bancaria</th>
+          <th>Fecha de Transferencia</th>
           <?php elseif($select_type === '2'): ?>
           <th>Numero de Folio</th>
-          <th>Fecha de Registro <button class="btn btn-xs btn-default btn-fill-col" data-campo="date_reg" title="Rellenar celdas vacías">↓</button></th>
-          <th>Folio Sistema <button class="btn btn-xs btn-default btn-fill-col" data-campo="fo_sis" title="Rellenar celdas vacías">↓</button></th>
+          <th>Fecha de Registro</th>
+          <th>Folio Sistema</th>
           <th>Folio Unico (Para nacimento EXENTO)</th>
-          <th>Tipo de Formato <button class="btn btn-xs btn-default btn-fill-col" data-campo="registro" title="Rellenar celdas vacías">↓</button></th>
+          <th>Tipo de Formato</th>
           <th>Precio</th>
-          <th>Banca <button class="btn btn-xs btn-default btn-fill-col" data-campo="banca" title="Rellenar celdas vacías">↓</button></th>
-          <th>Referencia Bancaria <button class="btn btn-xs btn-default btn-fill-col" data-campo="Ref_Banca" title="Rellenar celdas vacías">↓</button></th>
-          <th>Fecha de Transferencia <button class="btn btn-xs btn-default btn-fill-col" data-campo="date_dept" title="Rellenar celdas vacías">↓</button></th>
+          <th>Banca</th>
+          <th>Referencia Bancaria</th>
+          <th>Fecha de Transferencia</th>
           <?php endif;?>
         </tr>
       </thead>
@@ -453,94 +451,6 @@ $('#selector-rango').on('change', function() {
   var partes = $(this).val().split('-');
   window.location = '10-doc_add_many?select_type=<?= $select_type ?>&inicio=' + partes[0] + '&fin=' + partes[1] + '&pagina=1&por_pagina=<?= $por_pagina ?>';
 });
-
-// ── Rellenar columna vacía ────────────────────────────────────────
-$('.btn-fill-col').on('click', function() {
-  var campo = $(this).data('campo');
-  var $celdas = allEditables().filter('[data-campo="' + campo + '"]');
-
-  // Buscar primer valor no vacío
-  var refVal = null;
-  $celdas.each(function() {
-    var v = $(this).is('td') ? $(this).text().trim() : $(this).val();
-    if (v) { refVal = v; return false; }
-  });
-  if (!refVal) { alert('No hay ningún valor de referencia en esta columna.'); return; }
-
-  var vacias = $celdas.filter(function() {
-    var v = $(this).is('td') ? $(this).text().trim() : $(this).val();
-    return !v;
-  }).length;
-  if (vacias === 0) { alert('Todas las celdas de esta columna ya tienen valor.'); return; }
-  if (!confirm('Se rellenarán ' + vacias + ' celda(s) vacía(s) con "' + refVal + '". ¿Continuar?')) return;
-
-  $celdas.each(function() {
-    var $el = $(this);
-    var v = $el.is('td') ? $el.text().trim() : $el.val();
-    if (v) return;
-    if ($el.is('td')) {
-      $el.text(refVal);
-    } else {
-      $el.val(refVal);
-    }
-    saveField({ campo: campo, valor: refVal, fo_homo: $el.data('reg'), date_reg: $el.data('date'), numb: $el.data('numb') }, $el);
-  });
-});
-
-// ── Navegación tipo Excel ─────────────────────────────────────────
-function allEditables() {
-  return $('td[contenteditable="true"], select.registro-select, input.fecha-registro, input.registro-fecha').filter(':visible');
-}
-
-function goToEl($el) {
-  if (!$el || !$el.length) return;
-  $el[0].focus();
-  if ($el.is('td[contenteditable]')) {
-    var r = document.createRange(), s = window.getSelection();
-    r.selectNodeContents($el[0]); r.collapse(false);
-    s.removeAllRanges(); s.addRange(r);
-  }
-}
-
-$(document)
-  .on('focus', 'td[contenteditable="true"], select.registro-select, input.fecha-registro, input.registro-fecha', function() {
-    $('tr.fila-activa').removeClass('fila-activa');
-    $(this).closest('tr').addClass('fila-activa');
-  })
-  .on('keydown', 'td[contenteditable="true"], select.registro-select, input.fecha-registro, input.registro-fecha', function(e) {
-    var $el   = $(this);
-    var $all  = allEditables();
-    var idx   = $all.index(this);
-    var campo = $el.data('campo');
-    var reg   = parseInt($el.data('reg'));
-
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      goToEl($all.eq(e.shiftKey ? idx - 1 : idx + 1));
-
-    } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      goToEl($all.filter('[data-campo="' + campo + '"][data-reg="' + (reg + 1) + '"]').first());
-
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      goToEl($all.filter('[data-campo="' + campo + '"][data-reg="' + (reg - 1) + '"]').first());
-
-    } else if (e.ctrlKey && e.key === 'd') {
-      e.preventDefault();
-      var $above = $all.filter('[data-campo="' + campo + '"][data-reg="' + (reg - 1) + '"]');
-      if (!$above.length) return;
-      var val = $above.is('td') ? $above.text().trim() : $above.val();
-      if (!val) return;
-      if ($el.is('td')) {
-        $el.text(val).trigger('blur');
-      } else {
-        $el.val(val).trigger('change');
-      }
-      var $next = $all.filter('[data-campo="' + campo + '"][data-reg="' + (reg + 1) + '"]');
-      if ($next.length) setTimeout(function() { goToEl($next.first()); }, 150);
-    }
-  });
 </script>
 
 <?php include_once('layouts/footer.php'); ?>

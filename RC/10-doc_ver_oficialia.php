@@ -19,6 +19,23 @@
   $end = $_GET['end_date'];
   $select_type = $_GET['select_type'];
 
+  if (isset($_GET['debug_folios'])) {
+    $tipo = isset($_GET['tipo']) ? (int)$_GET['tipo'] : (int)$select_type;
+    $result_debug = get_folios_mes($tipo, $place, $start, $end);
+    $last_debug   = get_lastFolio_bydate($tipo, $place, $start, $end);
+    $id_debug     = !empty($last_debug[0]['fo_homo']) ? get_id_folio($last_debug[0]['fo_homo']) : [];
+    echo '<pre style="background:#f4f4f4;padding:16px;font-size:13px">';
+    echo "<b>place:</b> {$place}  <b>tipo:</b> {$tipo}  <b>start:</b> {$start}  <b>end:</b> {$end}\n\n";
+    echo "<b>get_folios_mes (" . count($result_debug) . " filas):</b>\n";
+    print_r($result_debug);
+    echo "\n<b>get_lastFolio_bydate:</b>\n";
+    print_r($last_debug);
+    echo "\n<b>get_id_folio:</b>\n";
+    print_r($id_debug);
+    echo '</pre>';
+    exit;
+  }
+
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
 
@@ -1347,29 +1364,25 @@ if (isset($_POST['download_excel_final'])) {
       'font' => ['bold' => false, 'size' => 10 ,'name' => 'Arial', 'color' => ['rgb' => '000000']]
     ]);
 
-    $unic_restantes = get_folios_mes_V2(1, $place, $start, $end);
-    $last_folio = get_lastFolio_bydate(1, $place, $start, $end);
-    $id_unic_folio = !empty($last_folio[0]['fo_homo']) ? get_id_folio($last_folio[0]['fo_homo']) : [];
+    $unic_restantes  = get_folios_mes_full(1, $place, $start, $end);
+    $total_temp_unic = 0;
 
     $i = 0;
     $len = count($unic_restantes);
     while ($i < $len) {
       $cords = $i + 21;
-      if(!empty($id_unic_folio) && $unic_restantes[$i]['id_find'] === $id_unic_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $last_folio[0]['fo_homo']);
-        $total_temp_unic = (int)$unic_restantes[$i]['ra2_entr'] - (int)$last_folio[0]['fo_homo'];
-        $sheet1->setCellValue('I'.$cords , $total_temp_unic);
-
-      }elseif(!empty($id_unic_folio) && $unic_restantes[$i]['id_find'] > $id_unic_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']);
-        $sheet1->setCellValue('I'.$cords , $unic_restantes[$i]['format_delive']);
-        $total_temp_unic = ($total_temp_unic ?? 0) + (int)$unic_restantes[$i]['format_delive'];
-
-      }else{
-        $sheet1->setCellValue('F'.$cords , $unic_restantes[$i]['ra1_entr']);
-        $sheet1->setCellValue('I'.$cords , 0);
+      $lote  = $unic_restantes[$i];
+      if ((int)$lote['usados_en_mes'] > 0) {
+        $desde    = (int)$lote['ultimo_usado'];
+        $restante = (int)$lote['ra2_entr'] - (int)$lote['ultimo_usado'];
+      } else {
+        $desde    = (int)$lote['ra1_entr'];
+        $restante = (int)$lote['format_delive'];
       }
-        $sheet1->setCellValue('H'.$cords , $unic_restantes[$i]['ra2_entr']);
+      $sheet1->setCellValue('F'.$cords, $desde);
+      $sheet1->setCellValue('H'.$cords, $lote['ra2_entr']);
+      $sheet1->setCellValue('I'.$cords, $restante);
+      $total_temp_unic += $restante;
       $i++;
     }
 
@@ -1554,29 +1567,25 @@ if (isset($_POST['download_excel_final'])) {
     ]);
 
 
-    $homo_restantes = get_folios_mes_V2(2, $place, $start, $end);
-    $last_folio_homo = get_lastFolio_bydate(2, $place, $start, $end);
-    $id_homo_folio = !empty($last_folio_homo[0]['fo_homo']) ? get_id_folio($last_folio_homo[0]['fo_homo']) : [];
+    $homo_restantes  = get_folios_mes_full(2, $place, $start, $end);
+    $total_temp_homo = 0;
 
     $i = 0;
     $len = count($homo_restantes);
     while ($i < $len) {
       $cords = $i + 60;
-      if(!empty($id_homo_folio) && $homo_restantes[$i]['id_find'] === $id_homo_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $last_folio_homo[0]['fo_homo']);
-        $total_temp_homo = (int)$homo_restantes[$i]['ra2_entr'] - (int)$last_folio_homo[0]['fo_homo'];
-        $sheet1->setCellValue('I'.$cords , $total_temp_homo);
-
-      }elseif(!empty($id_homo_folio) && $homo_restantes[$i]['id_find'] > $id_homo_folio[0]['id']){
-        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']);
-        $sheet1->setCellValue('I'.$cords , $homo_restantes[$i]['format_delive']);
-        $total_temp_homo = ($total_temp_homo ?? 0) + (int)$homo_restantes[$i]['format_delive'];
-
-      }else{
-        $sheet1->setCellValue('F'.$cords , $homo_restantes[$i]['ra1_entr']);
-        $sheet1->setCellValue('I'.$cords , 0);
+      $lote  = $homo_restantes[$i];
+      if ((int)$lote['usados_en_mes'] > 0) {
+        $desde    = (int)$lote['ultimo_usado'];
+        $restante = (int)$lote['ra2_entr'] - (int)$lote['ultimo_usado'];
+      } else {
+        $desde    = (int)$lote['ra1_entr'];
+        $restante = (int)$lote['format_delive'];
       }
-        $sheet1->setCellValue('H'.$cords , $homo_restantes[$i]['ra2_entr']);
+      $sheet1->setCellValue('F'.$cords, $desde);
+      $sheet1->setCellValue('H'.$cords, $lote['ra2_entr']);
+      $sheet1->setCellValue('I'.$cords, $restante);
+      $total_temp_homo += $restante;
       $i++;
     }
 
@@ -1947,8 +1956,8 @@ if (isset($_POST['download_excel_final'])) {
           <th class="text-center" style="width: 1%;">#</th>
           <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
           <th class="text-center" style="width: 5%;">No. DE FOLIO HOMOLOGADO:</th>
-          <th class="text-center" style="width: 20%;"> FOLIO SISTEMA :</th>
-          <th class="text-center" style="width: 20%;"> FOLIO FORMATO ÚNICO (NAC):</th>
+          <th class="text-center" style="width: 10%;"> FOLIO SISTEMA :</th>
+          <th class="text-center" style="width: 10%;"> FOLIO FORMATO ÚNICO (NAC):</th>
           <th class="text-center" style="width: 20%;">TIPO DE REGISTRO:</th>
           <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
           <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
@@ -1993,11 +2002,11 @@ if (isset($_POST['download_excel_final'])) {
             <td class="text-center" <?php //Funcion de Botones?>>
 
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
-            <?php endif ?>
             <?php if($val['id_ticket'] !== NULL): ?>
-                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=1&place=<?php echo $place;?>"  title="Archivo Uno" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-            </td>            
+                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>" class="btn btn-info btn-xs"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
+            <?php endif ?>
+            </td>   
+
 
 <?php endif ?> 
 <?php if($select_type === '2'): ?> 
@@ -2015,7 +2024,12 @@ if (isset($_POST['download_excel_final'])) {
 
             <td class="text-center" <?php //Funcion de Botones?>>
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+            <?php if($val['id_ticket'] !== NULL): ?>
+                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>" class="btn btn-info btn-xs"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
+            <?php endif ?>
             </td>            
+
+                   
 <?php endif ?> 
 <?php if($select_type === '3'): 
   ?> 

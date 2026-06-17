@@ -222,14 +222,19 @@ page_require_level(9);
   </strong>
     <div class="pull-right">
     <a href="10-finalized_doc_admin2" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-search"></span>Ver todo</a>
-    <a href="10-doc_ver_admin" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-equalizer"></span>Reportes</a>
+    <a href="10-doc_ver_admin?select_type=0&data30=0&data19=0&start_date=0&end_date=0" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-equalizer"></span>Reportes</a>
 
     <!-- <a href="32-search_application_a" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-search"></span>Busqueda</a> -->
     <!-- <a href="32-add_data_menu" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-plus-sign"></span>Agregar Orden</a> -->
     </div>
     </div>
     <div class="panel-body">
-      <table class="table table-bordered table-striped" >
+      <div class="row" style="margin-bottom:10px;">
+        <div class="col-md-4">
+          <input type="text" id="filtro-oficalia" class="form-control" placeholder="Buscar oficialía...">
+        </div>
+      </div>
+      <table class="table table-bordered table-striped" id="tabla-formatos">
       <thead>
       <tr>
       <th class="text-center">#</th>
@@ -338,5 +343,15 @@ page_require_level(9);
 </div>
 </div></div>
 
+
+<script>
+document.getElementById('filtro-oficalia').addEventListener('input', function() {
+  var texto = this.value.toLowerCase();
+  document.querySelectorAll('#tabla-formatos tbody tr').forEach(function(fila) {
+    var lugar = fila.cells[1] ? fila.cells[1].textContent.toLowerCase() : '';
+    fila.style.display = lugar.includes(texto) ? '' : 'none';
+  });
+});
+</script>
 
 <?php include_once('layouts/footer.php'); ?>

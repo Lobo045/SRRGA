@@ -1696,7 +1696,7 @@ function search_all_keyFormats($place, $select_type) {
           FROM format_key a
           LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro
           WHERE a.select_type = {$select_type} AND a.pla_ent = {$place} AND a.process = 1
-          ORDER BY f.ra1_entr desc limit 3";
+          ORDER BY f.ra1_entr desc limit 5";
   return find_by_sql($sql);
 }
 
@@ -2038,21 +2038,13 @@ function lookup_formatokey($id){
     return find_by_sql($sql);
   }
 
-  function get_folios_mes($select_type, $place, $start, $end){
+  function get_folios_mes($select_type, $place, $start, $end)
+  {
     global $db;
-    $sql = "SELECT DISTINCT d.id as id_find, f.id, f.pla_ent, f.restantes, d.ra1_entr, d.ra2_entr, f.last_move,d.first_mov, d.format_delive, f.pla_ent, f.select_type
+    $sql = "SELECT DISTINCT d.id as id_find, f.id, f.pla_ent, f.restantes, d.ra1_entr, d.ra2_entr, f.last_move, d.first_mov, d.format_delive, f.pla_ent, f.select_type, d.assign_form_mov
             FROM format_key f
             LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
-            WHERE f.pla_ent = $place AND f.select_type = $select_type AND f.last_move BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' ORDER BY id_find LIMIT 4";
-    return find_by_sql($sql);
-  }
-
-  function get_folios_mes_V2($select_type, $place, $start, $end){
-    global $db;
-    $sql = "SELECT DISTINCT d.id as id_find, f.id, f.pla_ent, f.restantes, d.ra1_entr, d.ra2_entr, f.last_move,d.first_mov, d.format_delive, f.pla_ent, f.select_type, d.assign_form_mov
-            FROM format_key f
-            LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
-            WHERE f.pla_ent = $place AND f.select_type = $select_type AND d.assign_form_mov >= '2026-05-01 00:00:00' ORDER BY id_find LIMIT 4";
+            WHERE f.pla_ent = {$place} AND f.select_type = {$select_type} AND d.assign_form_mov <= '{$end} 00:00:00' AND f.restantes != 0 ORDER BY id_find LIMIT 4;";
     return find_by_sql($sql);
   }
 
@@ -2065,7 +2057,7 @@ function lookup_formatokey($id){
     return find_by_sql($sql);
   }
 
-    function get_lastFolio_bydate($select_type, $place, $start, $end){
+  function get_lastFolio_bydate($select_type, $place, $start, $end){
     global $db;
     $sql = "SELECT fo_homo FROM formato_almacen 
             WHERE select_type = $select_type AND lugar = $place AND date_reg 
@@ -2073,10 +2065,40 @@ function lookup_formatokey($id){
             ORDER BY fo_homo DESC LIMIT 1;";
     return find_by_sql($sql);
   }
+
+  function get_first_bydate($select_type, $place, $start, $end){
+    global $db;
+    $sql = "SELECT fo_homo FROM formato_almacen 
+            WHERE select_type = $select_type AND lugar = $place AND date_reg 
+            BETWEEN '$start 00:00:00' AND '$end 23:59:59' 
+            ORDER BY fo_homo ASC LIMIT 1;";
+    return find_by_sql($sql);
+  }
   
   function get_id_folio($folio_num){
     global $db;
     $sql = "SELECT id FROM rc_format_delivery WHERE $folio_num BETWEEN ra1_entr AND ra2_entr;";
+    return find_by_sql($sql);
+  }
+
+  function get_folios_mes_full($select_type, $place, $start, $end)
+  {
+    global $db;
+    $sql = "SELECT d.id as id_find, d.ra1_entr, d.ra2_entr, d.format_delive, f.restantes,
+                   COUNT(a.fo_homo) AS usados_en_mes,
+                   MAX(a.fo_homo)   AS ultimo_usado,
+                   MIN(a.fo_homo)   AS primero_usado
+            FROM format_key f
+            LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
+            LEFT JOIN formato_almacen a
+              ON  a.fo_homo BETWEEN d.ra1_entr AND d.ra2_entr
+              AND a.select_type = f.select_type
+              AND a.lugar       = f.pla_ent
+              AND a.date_reg    BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
+            WHERE f.pla_ent = {$place} AND f.select_type = {$select_type} AND f.restantes != 0
+            GROUP BY d.id
+            ORDER BY d.id
+            LIMIT 4";
     return find_by_sql($sql);
   }
 

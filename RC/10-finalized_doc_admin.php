@@ -8,6 +8,8 @@
   $place = $user['pla_us'];
 
   $place_equip = $_REQUEST['RC'];
+  $search      = isset($_GET['search']) ? $db->escape(trim($_GET['search'])) : '';
+  $where       = $search !== '' ? "WHERE p.place LIKE '%{$search}%'" : '';
 
 ?>
 
@@ -28,22 +30,39 @@
     </div>   
 
     <div class="panel-body">
+
+    <form method="get" action="" class="form-inline" style="margin-bottom:12px;">
+      <div class="input-group" style="max-width:350px;">
+        <input type="text" name="search" class="form-control" placeholder="Buscar oficialía..." value="<?php echo htmlspecialchars($search); ?>">
+        <span class="input-group-btn">
+          <button class="btn btn-primary" type="submit" hidden></button>
+          <?php if($search !== ''): ?>
+          <a href="10-finalized_doc_admin" class="btn btn-default" title="Limpiar"><span class="glyphicon glyphicon-remove"></span></a>
+          <?php endif; ?>
+        </span>
+      </div>
+    </form>
+
     <?php
-      $condition		.=	"1"; 
+      $condition		.=	"1";
       $area  = remove_junk(ucfirst($user['user_dept']));
       //Main query
       $pages = new Paginator;
       $pages->default_ipp = 10;
-      $sql_forms = $box_rem = $db->query
-      ("SELECT DISTINCT id FROM cierre_formato ORDER BY last_move DESC");
+      $sql_forms = $db->query
+      ("SELECT DISTINCT a.id FROM cierre_formato a
+        LEFT JOIN places p ON a.place = p.id
+        {$where}
+        ORDER BY a.last_move DESC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
-      $pages->paginate();	     
-      $result	=	$db->query
-      ("SELECT a.id, a.last_move, a.select_type, p.place, a.place as place_id,a.fecha_inicio, a.fecha_final, a.file_path1, a.file_path2 
+      $pages->paginate();
+      $result = $db->query
+      ("SELECT a.id, a.last_move, a.select_type, p.place, a.place as place_id, a.fecha_inicio, a.fecha_final, a.file_path1, a.file_path2
         FROM cierre_formato a
         LEFT JOIN places p ON a.place = p.id
-        GROUP BY a.last_move DESC".$pages->limit.""); 
+        {$where}
+        GROUP BY a.id DESC".$pages->limit."");
     ?>
     <div>
       <div>
@@ -88,9 +107,8 @@
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_inicio'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_final']); ?></td>
                 <td class="text-center" <?php //Funcion de Botones?>>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=1"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-doc_ver_admin?select_type=<?php echo (int)$alm['select_type'];?>&data19=<?php echo (int)$alm['place_id'];?>&start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-search"></span></a>  
+                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="ver Archivo" data-toggle="tooltip" class="btn btn-danger btn-xs"><span class="glyphicon glyphicon-file"></span></a>
+                  <a href="10-doc_ver_admin_range?select_type=<?php echo (int)$alm['select_type'];?>&data19=<?php echo (int)$alm['place_id'];?>&start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>"  title="Ver Folios" data-toggle="tooltip" class="btn btn-info btn-xs"><span class="glyphicon glyphicon-search"></span></a>  
 
                 </td>
           </tr>

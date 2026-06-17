@@ -47,6 +47,10 @@
           <label class="control-label text-center">Peso de Documento:</label>
           <p class="form-view"><?php echo bytes(remove_junk($docs_view['file_size_i']));?></p>
         </td>
+        <td class="text-center" style="width: 10%;">
+          <label class="control-label text-center">Telefono:</label>
+          <p class="form-view"><?php echo remove_junk(decri_d_form($docs_view['tel_cont']));?></p>
+        </td>
       </table>
 
       <?php if($doc_edit['file_size_i'] <> '0'):{?>

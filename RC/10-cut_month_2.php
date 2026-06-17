@@ -9,6 +9,16 @@
   $select_type  = $_GET['select_type'] ?? null;
 
   $last_submit  = !is_null($select_type) ? get_last_ticket_number($select_type, $place) : [];
+
+  if($select_type === '1'){
+    $nombreformato= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
+  }
+  if($select_type === '2'){
+    $nombreformato = get_name_doc();
+  }
+  if($select_type === '3'){
+    $nombreformato = get_name_doc_anot($place);
+  }
 ?>
 
 <?php
@@ -16,9 +26,12 @@ if (isset($_POST['10-cut_month_2'])) {
 
     $user_id        = remove_junk(ucfirst($user["id"]));
 
-    $data_23        = $select_type;
     $data_sd        = remove_junk($db->escape($_POST['start_date']));
     $data_ed        = remove_junk($db->escape($_POST['end_date']));
+    $data_23_tipos  = isset($_POST['data-23']) ? array_map('intval', $_POST['data-23']) : [];
+    $data_23_csv    = $db->escape(implode(',', $data_23_tipos));
+    $folio_from     = (int)$data_sd;
+    $folio_to       = (int)$data_ed;
     $fileTicket     = $_FILES['file_ticket'];
 
     $Day            = date('d');
@@ -35,9 +48,21 @@ if (isset($_POST['10-cut_month_2'])) {
     }
 
     global $db;
-    $sql = "INSERT INTO cierre_formato(select_type, place, fecha_inicio, fecha_final, file_path2)
-            VALUES ({$data_23}, {$place}, '{$data_sd}', '{$data_ed}', '{$filePath}');";
+    $sql = "INSERT INTO cierre_formato(select_type, place, fecha_inicio, fecha_final, file_path2, doc_types)
+            VALUES ({$select_type}, {$place}, '{$data_sd}', '{$data_ed}', '{$filePath}', '{$data_23_csv}');";
     $db->query($sql);
+    $cierre_id = $db->insert_id();
+
+    if ($cierre_id && $folio_from > 0 && $folio_to >= $folio_from && !empty($data_23_tipos)) {
+        $registros_in = implode(',', $data_23_tipos);
+        $sql_upd = "UPDATE formato_almacen
+                    SET id_ticket = {$cierre_id}
+                    WHERE select_type = {$select_type}
+                      AND lugar       = {$place}
+                      AND registro    IN ({$registros_in})
+                      AND fo_homo     BETWEEN {$folio_from} AND {$folio_to}";
+        $db->query($sql_upd);
+    }
 
     // Ticket
     if ($fileTicket['error'] === UPLOAD_ERR_OK) {
@@ -94,16 +119,40 @@ if (isset($_POST['10-cut_month_2'])) {
     </table>
 
     <table class="table">
-      <td class="text-center" style="width: 5%;"></td>
-      <td class="text-center" style="width: 10%;">
-        <label for="start_date">Desde:</label>
-        <input value="<?php echo $last_submit[0]['fecha_final'] ?? ''; ?>" type="text" id="start_date" name="start_date" class="form-control form-number text-center" required>
-      </td>
-      <td class="text-center" style="width: 10%;">
-        <label for="end_date">Hasta:</label>
-        <input value="" type="text" id="end_date" name="end_date" class="form-control form-number text-center" required>
-      </td>
-      <td class="text-center" style="width: 5%;"></td>
+      <tr>
+        <td style="width: 5%;"></td>
+        <td class="text-center" style="width: 15%;">
+          <label for="start_date">Desde:</label>
+          <input value="<?php echo $last_submit[0]['fecha_final'] ?? ''; ?>" type="text" id="start_date" name="start_date" class="form-control form-number text-center" required>
+        </td>
+        <td class="text-center" style="width: 15%;">
+          <label for="end_date">Hasta:</label>
+          <input value="" type="text" id="end_date" name="end_date" class="form-control form-number text-center" required>
+        </td>
+        <td style="width: 5%;"></td>
+      </tr>
+      <tr>
+        <td colspan="4" style="padding: 10px 5%;">
+          <label>Tipos de Documento:</label>
+          <div style="border:1px solid #ddd; border-radius:4px; padding:10px 16px; background:#fff; display:flex; flex-wrap:wrap; gap:6px 24px;">
+          <?php $i = 1; while ($i < count($nombreformato)):
+            if($select_type === '1'){
+              $doc_label = $nombreformato[$i];
+            }elseif($select_type === '2'){
+              $doc_label = $nombreformato[$i][1];
+            }elseif($select_type === '3'){
+              $doc_label = $nombreformato[$i]['name_doc'];
+            }
+          ?>
+            <label style="font-weight:normal; cursor:pointer; white-space:nowrap; margin:0;">
+              <input type="checkbox" name="data-23[]" value="<?php echo $i ?>" class="doc-check">
+              &nbsp;<?php echo htmlspecialchars($doc_label); ?>
+            </label>
+          <?php $i++; endwhile; ?>
+          </div>
+          <small><a href="#" id="checkAll">Seleccionar todos</a> &nbsp;|&nbsp; <a href="#" id="uncheckAll">Limpiar</a></small>
+        </td>
+      </tr>
     </table>
 
     <table class="table">
@@ -136,6 +185,8 @@ document.querySelectorAll('input[type="file"]').forEach(function(input) {
     if (label) label.value = this.files[0] ? this.files[0].name : '';
   });
 });
+document.getElementById('checkAll')  && document.getElementById('checkAll').addEventListener('click',   function(e){ e.preventDefault(); document.querySelectorAll('.doc-check').forEach(function(c){ c.checked = true; }); });
+document.getElementById('uncheckAll') && document.getElementById('uncheckAll').addEventListener('click', function(e){ e.preventDefault(); document.querySelectorAll('.doc-check').forEach(function(c){ c.checked = false; }); });
 </script>
 
 <?php else: ?>
