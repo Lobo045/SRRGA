@@ -381,7 +381,11 @@ function date_dayabc($fecha) {
 
 }
 
-
+function date_anio($fecha) {
+    $split_fecha = explode("-", $fecha);
+    $anio = $split_fecha[0];
+    return $anio;
+}
 /*--------------------------------------------------------------*/
 /* Function para Predicion
 /*--------------------------------------------------------------*/
