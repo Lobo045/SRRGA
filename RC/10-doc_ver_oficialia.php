@@ -67,7 +67,7 @@ if (isset($_POST['download_excel'])) {
         WHERE lugar = {$place}
         AND select_type = {$select_type}
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY fo_homo DESC";
+      ORDER BY fo_homo ASC";
 
     $result_finalizados = $db->query($query_finalizados);
 

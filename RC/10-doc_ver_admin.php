@@ -70,7 +70,7 @@ if (isset($_POST['download_excel'])) {
         WHERE lugar = {$place}
         AND select_type = {$select_type}
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY fo_homo DESC";
+      ORDER BY fo_homo ASC";
 
     $result_finalizados = $db->query($query_finalizados);
 
@@ -552,10 +552,6 @@ if (isset($_POST['download_excel'])) {
     ]);
 
     $sheet2->getStyle('A6:F6')->getAlignment()->setWrapText(true);
-
-    // foreach (range('A', 'B') as $col) {
-    //   $sheet3->getColumnDimension($col)->setAutoSize(true);
-    // }
     // ==============================
     // Exportar el archivo
     // ==============================
