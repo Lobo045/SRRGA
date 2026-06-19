@@ -20,8 +20,8 @@ $data_3      = $_GET['data_3'];
 $data_4      = $_GET['data_4'];
 $data_5      = $_GET['data_5'];
 $data_6      = $_GET['data_6'];
-$data_23      = $_GET['data_23'];
-$data_16      = $_GET['data_16'];
+$data_23     = $_GET['data_23'];
+$data_16     = $_GET['data_16'];
 
 
 // ====== GUARDADO AJAX - debe ir ANTES de cualquier redirect ======

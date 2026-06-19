@@ -1154,10 +1154,13 @@ if (isset($_POST['download_excel_final'])) {
     $oficialia_num = $infoPlace[0][0];
     $Municipio_nam = strtoupper($infoPlace[0][1]);
 
+    $anio = date_anio($start);
+    $mes = date_mouth($start);
+
     $sheet1->setCellValue('B1', 'DIRECCION GENERAL DEL REGISTRO CIVIL');
     $sheet1->setCellValue('B2', 'DEPARTAMENTO DE CONTROL Y OPERACIONES');
     $sheet1->setCellValue('B3', 'REPORTE MENSUAL DE MOVIMIENTOS CORRESPONDIENTE AL MES');
-    $sheet1->setCellValue('B4', $mes.' de '.$año);
+    $sheet1->setCellValue('B4', $mes.' de '.$anio);
     $sheet1->setCellValue('B5', 'OFICIALIA No. '.$oficialia_num.' DE '.$Municipio_nam.' N.L.');
     $sheet1->setCellValue('B7', 'FORMATO ÚNICO');
 
