@@ -166,7 +166,7 @@ while ($r = $result_select->fetch_assoc()) {
     #cell-val-preview { color: #444; font-size: 12px; }
 
     .excel-scroll-wrap {
-      overflow-x: auto;
+      overflow-x: hidden;
       max-height: 62vh;
       overflow-y: auto;
       border: 1px solid #bbb;
@@ -175,19 +175,21 @@ while ($r = $result_select->fetch_assoc()) {
     table.excel-table {
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 100%;
+      width: 100%;
       margin-bottom: 0;
     }
     table.excel-table thead th {
       background: #217346;
       color: #fff;
-      padding: 5px 10px;
+      padding: 5px 6px;
       position: sticky;
       top: 0;
       z-index: 10;
       border: 1px solid #1a5c38;
-      white-space: nowrap;
+      white-space: normal;
+      word-break: break-word;
       font-weight: 600;
+      font-size: 11px;
       text-align: center;
       vertical-align: middle;
     }
@@ -225,11 +227,11 @@ while ($r = $result_select->fetch_assoc()) {
       text-align: center;
       color: #555;
       border-right: 2px solid #bbb;
-      min-width: 70px;
+      width: 60px;
     }
 
     /* Celda editable */
-    td[contenteditable="true"] { cursor: text; min-width: 90px; }
+    td[contenteditable="true"] { cursor: text; }
 
     /* Inputs/selects dentro de celdas */
     table.excel-table td input.form-control,
@@ -241,7 +243,6 @@ while ($r = $result_select->fetch_assoc()) {
       font-size: 12px;
       background: transparent;
       width: 100%;
-      min-width: 90px;
     }
     table.excel-table td input.form-control:focus,
     table.excel-table td select.form-control:focus {
@@ -292,10 +293,11 @@ while ($r = $result_select->fetch_assoc()) {
       height: 28px;
       font-size: 12px;
       padding: 2px 6px;
-      min-width: 120px;
+      min-width: 90px;
+      max-width: 200px;
     }
-    .excel-filter-group.filtro-fecha .form-control { min-width: 145px; }
-    .excel-filter-group.filtro-tipo  .form-control { min-width: 190px; }
+    .excel-filter-group.filtro-fecha .form-control { min-width: 120px; }
+    .excel-filter-group.filtro-tipo  .form-control { min-width: 150px; }
     #excel-search-count { font-size: 12px; color: #666; align-self: center; }
     tr.fila-oculta { display: none; }
     tr.fila-resaltada td { background-color: #fffde7 !important; }
