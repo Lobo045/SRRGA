@@ -29,7 +29,6 @@ $inicio = intval($_GET['inicio']);
 }else{
   $inicio = $ult_res[0]['fo_homo'];
 }
-// $inicio = isset($_GET['inicio']) ? intval($_GET['inicio']) : $ult_res[0]['fo_homo'];
 
 $fin = isset($_GET['fin']) ? intval($_GET['fin']) : $format_info[0]['ra2_entr'];
 $id_key_format = (int)$format_info[0]['id'];
