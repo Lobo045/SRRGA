@@ -49,6 +49,20 @@
 
 
 <?php
+if (isset($_POST['action']) && $_POST['action'] === 'validate_folios') {
+  $inicio = (int)$_POST['inicio'];
+  $fin    = (int)$_POST['fin'];
+  if ($inicio < 1 || $fin < 1 || $fin < $inicio) {
+    echo json_encode(['valid' => false, 'msg' => 'El rango no es válido.']);
+  } else {
+    $valid = lookUp_keyValue($select_type, $place, $inicio, $fin);
+    echo json_encode(['valid' => $valid, 'msg' => $valid ? '' : 'Los folios no pertenecen a un rango asignado a esta oficialía.']);
+  }
+  exit;
+}
+?>
+
+<?php
 if (isset($_POST['download_excel'])) {
   if (ob_get_length()) ob_end_clean();
 
@@ -1861,6 +1875,9 @@ if (isset($_POST['download_excel_final'])) {
       <span>Documentos Finalizados</span>
     </strong>
     <div class="pull-right">
+      <button type="button" class="btn btn-success" data-toggle="modal" data-target="#modalAgregarFolios">
+        <span class="glyphicon glyphicon-search"></span> Buscar Folios
+      </button>
       <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>" class="btn btn-danger"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
       <a value="Reload Page" onclick="history.go(0)" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-repeat"></span>Recargar Datos</a>
     </div>
@@ -1917,12 +1934,12 @@ if (isset($_POST['download_excel_final'])) {
       $pages = new Paginator;
       $pages->default_ipp = 10;
         $sql_forms = $box_rem = $db->query
-        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC");
+        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
       $pages->paginate();	
       $result	=	$db->query
-      ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC ".$pages->limit.""); 
+        ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC ".$pages->limit.""); 
 
     ?>
               <table class="table">
@@ -2096,5 +2113,76 @@ if (isset($_POST['download_excel_final'])) {
     </div>
 
 </div>
+
+<!-- Modal Agregar Folios -->
+<div class="modal fade" id="modalAgregarFolios" tabindex="-1" role="dialog" aria-labelledby="modalAgregarFoliosLabel">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="modalAgregarFoliosLabel">
+          <span class="glyphicon glyphicon-plus"></span> Agregar Folios
+        </h4>
+      </div>
+      <form id="formAgregarFolios" data-no-loader>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="modal-inicio">Desde (folio):</label>
+            <input type="number" id="modal-inicio" class="form-control" placeholder="Ej: 1001" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="modal-fin">Hasta (folio):</label>
+            <input type="number" id="modal-fin" class="form-control" placeholder="Ej: 1050" min="1" required>
+          </div>
+          <div id="modal-folios-error" class="alert alert-danger" style="display:none; margin-bottom:0;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success">
+            <span class="glyphicon glyphicon-arrow-right"></span> Ir a Folios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('formAgregarFolios').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var inicio  = document.getElementById('modal-inicio').value;
+  var fin     = document.getElementById('modal-fin').value;
+  var $err    = document.getElementById('modal-folios-error');
+  var $btn    = this.querySelector('button[type="submit"]');
+  $err.style.display = 'none';
+  if (!inicio || !fin) return;
+
+  $btn.disabled = true;
+  $btn.textContent = 'Validando...';
+
+  $.ajax({
+    url: '',
+    type: 'POST',
+    data: { action: 'validate_folios', inicio: inicio, fin: fin },
+    dataType: 'json',
+    success: function(res) {
+      if (res.valid) {
+        window.location.href = '10-doc_add_many?select_type=<?php echo $select_type ?>&inicio=' + encodeURIComponent(inicio) + '&fin=' + encodeURIComponent(fin);
+      } else {
+        $err.textContent = res.msg || 'Rango no válido.';
+        $err.style.display = 'block';
+        $btn.disabled = false;
+        $btn.innerHTML = '<span class="glyphicon glyphicon-arrow-right"></span> Ir a Folios';
+      }
+    },
+    error: function() {
+      $err.textContent = 'Error de conexión. Intente de nuevo.';
+      $err.style.display = 'block';
+      $btn.disabled = false;
+      $btn.innerHTML = '<span class="glyphicon glyphicon-arrow-right"></span> Ir a Folios';
+    }
+  });
+});
+</script>
 
   <?php include_once('layouts/footer.php'); ?>

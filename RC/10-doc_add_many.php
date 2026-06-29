@@ -14,7 +14,7 @@ $fecha = date('Y/m/d');
 
 
 
-$format_info = search_keyFormat($user['pla_us'], $select_type);
+$format_info = search_keyFormat_notCero($user['pla_us'], $select_type);
 if($format_info[0] === NULL){
     $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
     redirect('10-control_reception_neo?select_type='.$select_type);
@@ -106,11 +106,15 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
     $select_type_ofi = remove_junk($db->escape($_POST['select_type'])); // Final 
 
     if(lookUp_keyValue($select_type, $place, $inicio_ofi, $fin_ofi)){
-      
-      $session->msg("s", "El documento con el folio {$inicio_ofi} ha sido cancelado");
       redirect('10-doc_add_many?select_type='.$select_type_ofi.'&inicio='.$inicio_ofi.'&fin='.$fin_ofi);
-
-    }else{
+    }
+    elseif(lookUp_keyValue_start($select_type, $place, $inicio_ofi)){
+      redirect('10-doc_add_many?select_type='.$select_type_ofi.'&inicio='.$inicio_ofi.'&fin='.$inicio_ofi);
+    }
+    elseif(lookUp_keyValue_end($select_type, $place, $fin_ofi)){
+      redirect('10-doc_add_many?select_type='.$select_type_ofi.'&inicio='.$fin_ofi.'&fin='.$fin_ofi);
+    }
+    else{
       $session->msg("d", "Favor de elegir un rango dentro de {$format_info[0]['ra1_entr']} a {$format_info[0]['ra2_entr']}");
       redirect('10-control_reception_neo?select_type='.$select_type);
     }

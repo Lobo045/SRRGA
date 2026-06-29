@@ -1564,7 +1564,7 @@ function get_name_doc() {
 function alm_1_select($user_location, $format){
     $sql  =" SELECT * FROM formato_almacen";
     $sql  .=" WHERE select_type = {$format} AND lugar = {$user_location}";
-    $sql  .=" ORDER BY Id DESC LIMIT 5";
+    $sql  .=" ORDER BY fo_homo DESC LIMIT 5";
     return find_by_sql($sql);
 }
 function alam_select($id){
@@ -1687,6 +1687,16 @@ $sql  ="SELECT a.id, a.id_fo_pro , a.ofi_ent, a.mun_ent, a.pla_ent, a.restantes,
         LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro 
         WHERE a.select_type = {$select_type} and a.pla_ent = $place and a.restantes <> 0 and a.process = 1
         ORDER BY last_move ASC
+        LIMIT 1;";
+    return find_by_sql($sql);
+}
+
+function search_keyFormat_notCero($place, $select_type){
+$sql  ="SELECT a.id, a.id_fo_pro , a.ofi_ent, a.mun_ent, a.pla_ent, a.restantes, a.process, a.select_type, a.last_move, f.ra1_entr, f.ra2_entr
+        From format_key a 
+        LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro 
+        WHERE a.select_type = {$select_type} and a.pla_ent = $place and a.process = 1
+        ORDER BY last_move desc
         LIMIT 1;";
     return find_by_sql($sql);
 }
@@ -1915,6 +1925,33 @@ $sql  ="SELECT a.id, f.ra1_entr, f.ra2_entr
     $result = $db->query($sql);
     return($db->num_rows($result) === 0 ? false : true);
   }
+
+  function lookUp_keyValue_start($select_type, $place, $start){
+    global $db;
+    $sql = "  SELECT a.id, f.ra1_entr, f.ra2_entr
+              From format_key a 
+              LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro 
+              WHERE a.select_type = {$select_type} and a.pla_ent = {$place} and a.process = 1
+              AND {$start} >= f.ra1_entr
+              AND {$start} <= f.ra2_entr
+              ORDER BY last_move ASC  ";
+    $result = $db->query($sql);
+    return($db->num_rows($result) === 0 ? false : true);
+  }
+
+  function lookUp_keyValue_end($select_type, $place, $end){
+    global $db;
+    $sql = "  SELECT a.id, f.ra1_entr, f.ra2_entr
+              From format_key a 
+              LEFT JOIN rc_format_delivery f ON f.id = a.id_fo_pro 
+              WHERE a.select_type = {$select_type} and a.pla_ent = {$place} and a.process = 1
+              AND {$end} <= f.ra2_entr
+              AND {$end} >= f.ra1_entr
+              ORDER BY last_move ASC";
+    $result = $db->query($sql);
+    return($db->num_rows($result) === 0 ? false : true);
+  }
+
 
   
 function lookup_cierre($place){
