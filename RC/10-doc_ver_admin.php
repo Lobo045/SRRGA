@@ -1375,7 +1375,7 @@ if (isset($_POST['download_excel_final'])) {
       $cords = $i + 21;
       $lote  = $unic_restantes[$i];
       if ((int)$lote['usados_en_mes'] > 0) {
-        $desde    = (int)$lote['ultimo_usado'];
+        $desde    = (int)$lote['ultimo_usado'] + 1;
         $restante = (int)$lote['ra2_entr'] - (int)$lote['ultimo_usado'];
       } else {
         $desde    = (int)$lote['ra1_entr'];
@@ -1578,7 +1578,7 @@ if (isset($_POST['download_excel_final'])) {
       $cords = $i + 60;
       $lote  = $homo_restantes[$i];
       if ((int)$lote['usados_en_mes'] > 0) {
-        $desde    = (int)$lote['ultimo_usado'];
+        $desde    = (int)$lote['ultimo_usado'] + 1;
         $restante = (int)$lote['ra2_entr'] - (int)$lote['ultimo_usado'];
       } else {
         $desde    = (int)$lote['ra1_entr'];

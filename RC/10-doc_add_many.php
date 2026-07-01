@@ -24,8 +24,6 @@ $all_ranges = search_all_keyFormats($place, $select_type);
 
 if(isset($_GET['inicio'])){
 $inicio = intval($_GET['inicio']);
-}elseif($format_info[0]['ra1_entr'] > $ult_res[0]['fo_homo'] ){
-  $inicio = $format_info[0]['ra1_entr']; //creo que no importa
 }else{
   $inicio = $ult_res[0]['fo_homo'];
 }
