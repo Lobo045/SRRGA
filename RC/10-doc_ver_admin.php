@@ -912,9 +912,7 @@ if (isset($_POST['download_excel'])) {
 
     $rowNum = 1 + $startRow;
     $count = 1;
-    while ($row = $result_estadisiticas->fetch_assoc()) {
-      $sheet2->setCellValue('A' . $rowNum, $formatoUnico[$row['registro']]);
-      
+    while ($row = $result_estadisiticas->fetch_assoc()) {      
       $val = lookup_disc($row['registro'], $place, $select_type, $start, $end);
 
       $sheet2->getStyle('A'.$rowNum.':H'.$rowNum)->applyFromArray([
@@ -927,22 +925,28 @@ if (isset($_POST['download_excel'])) {
       ]);
       if($row['registro'] === '1'){
         $val1 = lookup_disc_1($row['registro'], $place, $select_type, $start, $end);
-        $sheet2->setCellValue('B' . $rowNum, '');
-        $sheet2->setCellValue('C' . $rowNum, '');
+        $NewRowNum = (int)$startRow + 1;
+        $sheet2->setCellValue('A' . $NewRowNum, "FORMATO ÚNICO PAGADO");
+        $sheet2->setCellValue('B' . $NewRowNum, '');
+        $sheet2->setCellValue('C' . $NewRowNum, '');
 
-        $sheet2->setCellValue('D' . $rowNum, $val1[0]['pagado']);
-        $sheet2->setCellValue('G' . $rowNum, $val1[0]['total']);
+        $sheet2->setCellValue('D' . $NewRowNum, $val1[0]['pagado']);
+        $sheet2->setCellValue('G' . $NewRowNum, $val1[0]['total']);
         $total_Pagadas = $total_Pagadas + (int)$val1[0]['pagado'];
         $total_ingresos = $total_ingresos + (int)$val1[0]['total'];
       }
       elseif($row['registro'] === '2'){
-        $sheet2->setCellValue('E' . $rowNum, $val[0]['val']);
+        $NewRowNum = (int)$startRow + 3;
+        $sheet2->setCellValue('A' . $NewRowNum, "FORMATO ÚNICO CANCELADO");
+        $sheet2->setCellValue('F' . $NewRowNum, $val[0]['val']);
         $canceladas  =  $canceladas  + (int)$val[0]['val'];
       }
       elseif($row['registro'] === '3'){
+        $NewRowNum = (int)$startRow + 2;
+        $sheet2->setCellValue('A' . $NewRowNum, "FORMATO ÚNICO EXENTO");
         $val2 = lookup_disc_2($row['registro'], $place, $select_type, $start, $end);
-        $sheet2->setCellValue('F' . $rowNum, $val2[0]['pagado']);
-        $sheet2->setCellValue('H' . $rowNum, $val2[0]['total']);
+        $sheet2->setCellValue('E' . $NewRowNum, $val2[0]['pagado']);
+        $sheet2->setCellValue('H' . $NewRowNum, $val2[0]['total']);
         $total_excentas  = $total_excentas + (int)$val2[0]['pagado'];
         $total_subsidio  = $total_subsidio + (int)$val2[0]['total'];
       }
@@ -979,7 +983,7 @@ if (isset($_POST['download_excel'])) {
         AND select_type = {$select_type}
         AND registro = 2
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY date_reg DESC";
+      ORDER BY date_reg ASC";
 
     $result_cancelados = $db->query($query_cancelados);
     $sheet3 = $spreadsheet->createSheet();
@@ -1755,11 +1759,11 @@ if (isset($_POST['download_excel_final'])) {
 
     $rowNum++;
     $sheet1->mergeCells('B'.$rowNum.':I'.$rowNum);
-    $sheet1->setCellValue('B'.$rowNum, 'OFICIAL VIGÉSIMO SÉPTIMO DEL REGISTRO CIVIL');
+    $sheet1->setCellValue('B'.$rowNum, 'OFICIAL -- DEL REGISTRO CIVIL');
 
     $rowNum++;
     $sheet1->mergeCells('B'.$rowNum.':I'.$rowNum);
-    $sheet1->setCellValue('B'.$rowNum, 'Monterrey N.L. a 12 de marzo de 2026');
+    $sheet1->setCellValue('B'.$rowNum, 'Monterrey N.L. a ');
 
     $rowLast = $rowNum -2;
     $sheet1->getStyle('B'.$rowLast.':I'.$rowNum)->applyFromArray([

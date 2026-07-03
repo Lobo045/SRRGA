@@ -14,9 +14,9 @@ $fecha = date('Y/m/d');
 
 
 
-$format_info = search_keyFormat_notCero($user['pla_us'], $select_type);
+$format_info = search_keyFormat($user['pla_us'], $select_type);
 if($format_info[0] === NULL){
-    $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA ");
+    $session->msg("d", "NO TIENE NUMEROS DE FOLIO PARA REGISTRAR");
     redirect('10-control_reception_neo?select_type='.$select_type);
 }
 $ult_res    = lookuplast_format($place, $select_type);
@@ -24,6 +24,8 @@ $all_ranges = search_all_keyFormats($place, $select_type);
 
 if(isset($_GET['inicio'])){
 $inicio = intval($_GET['inicio']);
+}elseif($format_info[0]['ra1_entr'] > $ult_res[0]['fo_homo'] ){
+  $inicio = $format_info[0]['ra1_entr'];
 }else{
   $inicio = $ult_res[0]['fo_homo'];
 }
@@ -343,7 +345,7 @@ while ($r = $result_select->fetch_assoc()) {
         <?php endif ?>
 
         <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>" class="btn btn-danger"><span class='glyphicon glyphicon-circle-arrow-left'></span> Regresar </a>
-        <a href="10-doc_add_many?select_type=<?php echo $select_type ?>" class="btn btn-success"><span class='glyphicon glyphicon-save'></span> Guardar </a>
+        <a href="10-doc_add_many?select_type=<?php echo $select_type ?>" class="btn btn-success"><span class='glyphicon glyphicon-refresh'></span> Recargar Pagina </a>
       </div>
     </div>
     
@@ -589,8 +591,13 @@ while ($r = $result_select->fetch_assoc()) {
 
 <script>
 // === Guardado AJAX con reintento automático ===
+var pendingSaves = 0; // operaciones de guardado en curso (incluye reintentos)
+
 function saveField(data, element, retries) {
-  retries = (retries === undefined) ? 3 : retries;
+  var esInicial = (retries === undefined);
+  retries = esInicial ? 3 : retries;
+  if (esInicial) pendingSaves++;
+
   var $td = element.is('td') ? element : element.closest('td');
   $td.addClass('cell-saving').removeClass('cell-saved cell-error');
 
@@ -605,8 +612,9 @@ function saveField(data, element, retries) {
       try { parsed = JSON.parse(trimmed); } catch(e) {}
 
       if (trimmed === 'ok' || (parsed && parsed.status === 'ok')) {
+        pendingSaves--;
         $td.addClass('cell-saved').removeClass('cell-saving');
-        setTimeout(function() { $td.removeClass('cell-saved'); }, 1200);
+        setTimeout(function() { $td.removeClass('cell-saved'); }, 12000);
         if (parsed && parsed.precio !== undefined) {
           $('td[data-campo="precio"][data-reg="' + data.fo_homo + '"]').text(parsed.precio);
         }
@@ -626,31 +634,64 @@ function reintentarGuardado(data, element, retries, msg) {
     $td.css('background', '#ffe0a0');
     setTimeout(function() { saveField(data, element, retries - 1); }, 3000);
   } else {
+    pendingSaves--;
     $td.addClass('cell-error').removeClass('cell-saving');
     console.log(msg + ' (fo_homo=' + data.fo_homo + ', campo=' + data.campo + ')');
   }
 }
 
+// Evita que el usuario salga mientras haya guardados en curso (red lenta / reintentos)
+window.addEventListener('beforeunload', function(e) {
+  if (pendingSaves > 0) {
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  }
+});
+
+// Le dice al loader global (layouts/header.php) cuándo puede aparecer el
+// diálogo de confirmación, para que sepa distinguir "permanecer" de "salir".
+window.__loaderCancelGuard = function() { return pendingSaves > 0; };
+
+// Recuerda el valor original de cada celda para no volver a guardar si el
+// usuario sólo entró y salió sin cambiar nada (blur/change se disparan igual).
+$('td[contenteditable="true"]').each(function() { $(this).data('orig', $(this).text().trim()); });
+$('.registro-select, .registro-fecha, .fecha-registro').each(function() { $(this).data('orig', $(this).val()); });
+
 $('td[contenteditable="true"]').on('blur', function() {
   var td = $(this);
   var valor = td.text().trim();
-  if (valor === '') return;
+  console.log('[blur td]', td.data('campo'), 'reg=' + td.data('reg'), 'orig=' + JSON.stringify(td.data('orig')), 'valor=' + JSON.stringify(valor));
+  if (valor === '' || valor === td.data('orig')) return;
+  td.data('orig', valor);
   saveField({ campo: td.data('campo'), valor: valor, fo_homo: td.data('reg'), numb: td.data('numb') }, td);
 });
 
 $('.registro-select').on('change', function() {
   var select = $(this);
-  saveField({ campo: select.data('campo'), valor: select.val(), fo_homo: select.data('reg'), date_reg: select.data('date') }, select);
+  var valor = select.val();
+  console.log('[change select]', select.data('campo'), 'reg=' + select.data('reg'), 'orig=' + JSON.stringify(select.data('orig')), 'valor=' + JSON.stringify(valor));
+  if (valor === select.data('orig')) return;
+  select.data('orig', valor);
+  saveField({ campo: select.data('campo'), valor: valor, fo_homo: select.data('reg'), date_reg: select.data('date') }, select);
 });
 
 $('.registro-fecha').on('change', function() {
   var fecha = $(this);
-  saveField({ campo: fecha.data('campo'), valor: fecha.val(), fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
+  var valor = fecha.val();
+  console.log('[change registro-fecha]', fecha.data('campo'), 'reg=' + fecha.data('reg'), 'orig=' + JSON.stringify(fecha.data('orig')), 'valor=' + JSON.stringify(valor));
+  if (valor === fecha.data('orig')) return;
+  fecha.data('orig', valor);
+  saveField({ campo: fecha.data('campo'), valor: valor, fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
 });
 
 $('.fecha-registro').on('change', function() {
   var fecha = $(this);
-  saveField({ campo: fecha.data('campo'), valor: fecha.val(), fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
+  var valor = fecha.val();
+  console.log('[change fecha-registro]', fecha.data('campo'), 'reg=' + fecha.data('reg'), 'orig=' + JSON.stringify(fecha.data('orig')), 'valor=' + JSON.stringify(valor));
+  if (valor === fecha.data('orig')) return;
+  fecha.data('orig', valor);
+  saveField({ campo: fecha.data('campo'), valor: valor, fo_homo: fecha.data('reg'), numb: fecha.data('numb') }, fecha);
 });
 
 $('#por_pagina').on('change', function() {
@@ -690,6 +731,7 @@ $('.btn-fill-col').on('click', function() {
     } else {
       $el.val(refVal);
     }
+    $el.data('orig', refVal);
     saveField({ campo: campo, valor: refVal, fo_homo: $el.data('reg'), date_reg: $el.data('date'), numb: $el.data('numb') }, $el);
   });
 });

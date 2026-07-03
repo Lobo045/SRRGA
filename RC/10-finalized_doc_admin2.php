@@ -11,6 +11,28 @@
   $search      = isset($_GET['search']) ? $db->escape(trim($_GET['search'])) : '';
   $where       = $search !== '' ? "WHERE p.place LIKE '%{$search}%'" : '';
 
+  $fecha_view = date('d/m/Y');
+  $fecha = date('Y-m-d');
+  $month = date('Y-m');
+  $only_month = date('m');
+  $year = date('Y');
+
+    $count_mes    = date_total_admin_month($month);
+    $inhumation_o = get_unic_formats_month($month);
+    $inhumation_c = lookup_cierre_admin_month($month);
+    $fecha1 = $month.'-01';
+    $day_end = '31';
+    if($only_month === '01' || $only_month === '03' || $only_month === '05' || $only_month === '06' || $only_month === '07' || $only_month === '08' || $only_month === '10' || $only_month === '12'){
+      $day_end = '31';
+    }elseif($only_month === '04' || $only_month === '06' || $only_month === '09' || $only_month === '11'){
+      $day_end = '30';
+    }
+    elseif($only_month === '02'){
+      $day_end = '28';
+    }
+    $fecha2 = $month.'-'.$day_end;
+    $total_folios = $count_mes[0]['total'] - $count_mes[0]['marginal'];
+
 ?>
 
 <?php include_once('layouts/header.php'); ?>
@@ -62,7 +84,7 @@
       $pages->mid_range = 9;
       $pages->paginate();
       $result = $db->query
-      ("SELECT p.place, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado,
+      ("SELECT p.place, a.lugar, p.pla_mun_id, COUNT(CASE WHEN a.select_type = 1 THEN 1 END) AS unico, COUNT(CASE WHEN a.select_type = 2 THEN 1 END) AS homologado, COUNT(CASE WHEN select_type = 3 THEN 1 END) AS marginal,
             COUNT(CASE WHEN a.select_type = 1 and a.registro = 2 THEN 1 END) AS unico_cancel, COUNT(CASE WHEN a.select_type = 2 and a.registro = 21 THEN 1 END) AS homologado_cancel,
             COUNT(a.id) AS total_registrados, (SELECT SUM(restantes) FROM format_key WHERE pla_ent = a.lugar  AND process = 1) AS total_restantes
             FROM formato_almacen a
@@ -101,7 +123,9 @@
 
           <tr>
                 <td class="text-center"> <?php echo $n?></td>
-                <td class="text-center"> <?php echo remove_junk($alm['place']); ?></td>
+                <td class="text-center"><a href="10-doc_ver_admin?select_type=0&data30=<?php echo remove_junk($alm['pla_mun_id']); ?>&data19=<?php echo remove_junk($alm['lugar']); ?>&start_date=<?php echo $fecha1 ?>&end_date=<?php echo $fecha2 ?>"  title="Desglose" data-toggle="tooltip" style="color: black;">
+                  <?php echo remove_junk($alm['place']); ?>
+                </a></td>
                 <td class="text-center"> <?php echo remove_junk($alm['unico'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['unico_cancel'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['homologado'])?></td>

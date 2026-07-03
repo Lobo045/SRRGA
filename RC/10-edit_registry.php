@@ -280,7 +280,6 @@ function showSelectedMenu1() {
             
           </option>
         <?php endwhile; ?>
-        ?>
         </select>
       </td>
       <td class="text-center" style="width: 20%;"></td>
