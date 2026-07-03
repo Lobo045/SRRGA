@@ -197,7 +197,7 @@
               <?php echo $data_us_applicant ?>
             </b> en esta Dirección, misma por la que peticiona el exento de pago de derechos por el concepto de<b
               class='t-letter'>
-              <?php echo $data_200?>
+              <?php echo $data_200?> 
             </b><b class='t-letter'>
               <?php echo $data_4_t?>
             </b> al respecto, se solicita lo siguiente:
@@ -315,8 +315,8 @@
               <?php echo $data_12?>
             </b> en esta Dirección, misma por la que peticiona<b class='t-letter'>
               <?php echo $data_us_sub?>
-            </b> el exento de pago de derechos por el concepto de<b class='t-letter'>
-              <?php echo $data_200?>
+            </b> el exento de pago de derechos por el concepto de <b class='t-letter'>
+              <?php echo $data_200?> 
             </b><b class='t-letter'>
               <?php echo $data_4_t?>
             </b> al respecto, se solicita lo siguiente:
@@ -427,7 +427,7 @@
         <div class='body-2'>
           <table>
             <td>
-            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b><b class='t-letter'><?php echo $data_us_par?></b> a esta Dirección misma por la que peticiona el exento de pago de derechos por concepto de<b class='t-letter'><?php echo $data_200?></b><b class='t-letter'><?php echo $data_4_t?> a causa de la enfermedad denominada SARS-CoV-2(COVID-19)</b> correspondiente al mes de <b class='t-letter'><?php echo $date_mouth?> del <?php echo $date_year?></b> al respecto, se solicita lo siguiente:</p>
+            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b><b class='t-letter'><?php echo $data_us_par?></b> a esta Dirección misma por la que peticiona el exento de pago de derechos por concepto de <b class='t-letter'><?php echo $data_200?></b> <b class='t-letter'><?php echo $data_4_t?> a causa de la enfermedad denominada SARS-CoV-2(COVID-19)</b> correspondiente al mes de <b class='t-letter'><?php echo $date_mouth?> del <?php echo $date_year?></b> al respecto, se solicita lo siguiente:</p>
             <p class='text-justify'>Para el efecto de realizar con transparencia una correcta aplicación  del subsidio otorgado por la Secretaría de Finanzas y Tesorería General del Estado de Nuevo León, esta Dirección General solicita la validación y visto bueno de la solicitud remitida por el solicitante, particularmente para que sea otorgado el subsidio.</p>
             <p class='text-justify'>1.- La Coordinación de Oficialías, analice que se cumpla con los requisitos registrales en caso de ser solicitada una inscripción. En caso de ser solicitado algún trámite que no sea considerado legalmente una inscripción de acta, valore el impacto del servicio frente a las oficialías del Estado y en cualquier caso valide dando visto bueno para tal efecto.</p>
             <p class='text-justify'>2.- La Coordinación de Atención al Usuario, valide la identidad del solicitante con el servicio peticionado y otorgue el visto bueno confirme que el subsidio se pueda generar.</p>
@@ -517,7 +517,7 @@
         <div class='body-2'>
           <table>
             <td>
-            <p class='text-justify'>En atencion a la solicitud presentada a esta Dirección por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b> con el número de oficio <b class='t-letter'><?php echo $data_12?></b>, en el que solicita el exento de pago de derechos por el concepto de<b class='t-letter'><?php echo $data_200?></b><b class='t-letter'><?php echo $data_4_t?></b> registradas en el mes de <b class='t-letter'><?php echo $date_mouth?> del <?php echo $date_year?></b>, en el módulo adscrito a dicha oficialía; al respecto, se solicita lo siguiente:</p>
+            <p class='text-justify'>En atencion a la solicitud presentada a esta Dirección por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b> con el número de oficio <b class='t-letter'><?php echo $data_12?></b>, en el que solicita el exento de pago de derechos por el concepto de <b class='t-letter'><?php echo $data_200?></b> <b class='t-letter'><?php echo $data_4_t?></b> registradas en el mes de <b class='t-letter'><?php echo $date_mouth?> del <?php echo $date_year?></b>, en el módulo adscrito a dicha oficialía; al respecto, se solicita lo siguiente:</p>
             <p class='text-justify'>Para el efecto de realizar con transparencia una correcta aplicación  del subsidio otorgado por la Secretaría de Finanzas y Tesorería General del Estado de Nuevo León, esta Dirección General solicita la validación y visto bueno de la solicitud remitida por el solicitante, particularmente para que sea otorgado el subsidio.</p>
             <p class='text-justify'>1.- La Coordinación de Oficialías, analice que se cumpla con los requisitos registrales en caso de ser solicitada una inscripción. En caso de ser solicitado algún trámite que no sea considerado legalmente una inscripción de acta, valore el impacto del servicio frente a las oficialías del Estado y en cualquier caso valide dando visto bueno para tal efecto.</p>
             <p class='text-justify'>2.- La Coordinación de Atención al Usuario, valide la identidad del solicitante con el servicio peticionado y otorgue el visto bueno y confirme que el subsidio se pueda generar.</p>
@@ -607,7 +607,7 @@
         <div class='body-2'>
           <table>
             <td>
-            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b>con el número de oficio <b class='t-letter'><?php echo $data_12?></b> en esta Dirección, misma por la que peticiona el exento de pago de derechos por el concepto de<b class='t-letter'><?php echo $data_200?></b><b class='t-letter'><?php echo $data_4_t?></b> al respecto, se solicita lo siguiente:</p>
+            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b>con el número de oficio <b class='t-letter'><?php echo $data_12?></b> en esta Dirección, misma por la que peticiona el exento de pago de derechos por el concepto de <b class='t-letter'><?php echo $data_200?></b> <b class='t-letter'><?php echo $data_4_t?></b> al respecto, se solicita lo siguiente:</p>
             <p class='text-justify'>Para el efecto de realizar con transparencia una correcta aplicación  del subsidio otorgado por la Secretaría de Finanzas y Tesorería General del Estado de Nuevo León, esta Dirección General solicita la validación y visto bueno de la solicitud remitida por el solicitante, particularmente para que sea otorgado el subsidio.</p>
             <p class='text-justify'>1.- La Coordinación de Oficialías, analice que se cumpla con los requisitos registrales en caso de ser solicitada una inscripción. En caso de ser solicitado algún trámite que no sea considerado legalmente una inscripción de acta, valore el impacto del servicio frente a las oficialías del Estado y en cualquier caso valide dando visto bueno para tal efecto.</p>
             <p class='text-justify'>2.- La Coordinación de Atención al Usuario, valide la identidad del solicitante con el servicio peticionado y otorgue el visto bueno y confirme que el subsidio se pueda generar.</p>
@@ -697,7 +697,7 @@
         <div class='body-2'>
           <table>
             <td>
-            <p class='text-justify'>En atención a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b> en esta Dirección, misma por la que peticiona el exento de pago de derechos por el concepto de<b class='t-letter'><?php echo $data_200?></b><b class='t-letter'><?php echo $data_4_t?></b>  al respecto, se solicita lo siguiente:</p>
+            <p class='text-justify'>En atención a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b> en esta Dirección, misma por la que peticiona el exento de pago de derechos por el concepto de <b class='t-letter'><?php echo $data_200?></b> <b class='t-letter'><?php echo $data_4_t?></b>  al respecto, se solicita lo siguiente:</p>
             <p class='text-justify'>Para el efecto de realizar con transparencia una correcta aplicación  del subsidio otorgado por la Secretaría de Finanzas y Tesorería General del Estado de Nuevo León, esta Dirección General solicita la validación y visto bueno de la solicitud remitida por el solicitante, particularmente para que sea otorgado el subsidio.</p>
             <p class='text-justify'>1.- La Coordinación de Oficialías, analice que se cumpla con los requisitos registrales en caso de ser solicitada una inscripción. En caso de ser solicitado algún trámite que no sea considerado legalmente una inscripción de acta, valore el impacto del servicio frente a las oficialías del Estado y valide en cualquier caso dando visto bueno para tal efecto.</p>
             <p class='text-justify'>2.- La Coordinación de Atención al Usuario, valide la identidad del solicitante con el servicio peticionado y otorgue el visto bueno y confirme que el subsidio se pueda generar.</p>
@@ -789,7 +789,7 @@
         <div class='body-2'>
           <table>
             <td>
-            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b>con el número de oficio <b class='t-letter'><?php echo $data_12?></b> en esta Dirección, misma por la que peticiona<b class='t-letter'><?php echo $data_us_sub?></b> el exento de pago de derechos por el concepto de<b class='t-letter'><?php echo $data_200?></b><b class='t-letter'><?php echo $data_4_t?></b> al respecto, se solicita lo siguiente:</p>
+            <p class='text-justify'>En atencion a la solicitud presentada por <?php echo $data_11_f?><b class='t-letter'><?php echo $data_us_applicant?>, <?php echo $data_9?></b><b class='t-letter'><?php echo $data_depende?></b>con el número de oficio <b class='t-letter'><?php echo $data_12?></b> en esta Dirección, misma por la que peticiona<b class='t-letter'><?php echo $data_us_sub?></b> el exento de pago de derechos por el concepto de <b class='t-letter'><?php echo $data_200?></b> <b class='t-letter'><?php echo $data_4_t?></b> al respecto, se solicita lo siguiente:</p>
             <p class='text-justify'>Para el efecto de realizar con transparencia una correcta aplicación del subsidio otorgado por la Secretaría de Finanzas y Tesorería General del Estado de Nuevo León, esta Dirección General solicita la validación y visto bueno de la solicitud remitida por el solicitante, particularmente para que sea otorgado el subsidio.</p>
             <p class='text-justify'>1.- La Coordinación de Oficialías, analice que se cumpla con los requisitos registrales; en caso de ser solicitada una inscripción. En caso de ser solicitado algún trámite que no sea considerado legalmente una inscripción de acta, valore el impacto del servicio frente a las oficialías del Estado y en cualquier caso valide dando visto bueno para tal efecto.</p>
             <p class='text-justify'>2.- La Coordinación de Atención al Usuario, valide la identidad del solicitante con el servicio peticionado y otorgue el visto bueno y confirme que el subsidio se pueda generar.</p>
