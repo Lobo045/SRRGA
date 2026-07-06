@@ -62,17 +62,21 @@ Un único registro vigente por `lugar_id` (restricción `UNIQUE`): configurar un
 - `sum_all_lugares_con_codigo()` → todos los `places` con `LEFT JOIN` a `rc_sum_lugar_codigo`, para la tabla de Administración (trae el cifrado tal cual; el descifrado se hace en la página al mostrarlo, fila por fila).
 
 Todo alta/reemplazo de código se registra con `sum_log('rc_sum_lugar_codigo', $lugar_id, '<ACCION>', '<detalle>', $useradd)`:
-- `'CONFIGURAR_CODIGO'` cuando lo hace el propio lugar desde `12-mis_requisiciones.php`.
+- `'CONFIGURAR_CODIGO'` cuando lo hace el propio lugar desde `12-mi_codigo_lugar.php`.
 - `'RESET_CODIGO_ADMIN'` cuando lo hace Administración desde la página nueva.
 - En ambos casos, **el valor del código nunca se incluye en `log_detalle`** (ni en claro ni cifrado) — el detalle solo indica quién/cuándo, ej. `"Lugar ID:{$lugar_id}"`.
 
 ## Páginas
 
-### `RC/12-mis_requisiciones.php` (lugar) — nuevo panel "Mi Código de Lugar"
-- Mismo control de acceso que ya tiene la página (`page_require_level(9)` + `pla_us > 0`).
-- Muestra el código actual descifrado (vía `sum_get_lugar_codigo` + `decri_d_block`) o "Aún no configurado" si no existe.
-- Formulario con un input de texto (maxlength 8, patrón `[A-Za-z0-9]{8}`, obligatorio) y botón "Guardar / Reemplazar código". Sirve tanto para configurarlo la primera vez como para resetearlo después — no hay distinción de flujo, siempre es "capturar el código actual".
+### `RC/12-mis_requisiciones.php` (lugar) — navegación
+Se agrega un botón nuevo "Info del Código" junto a "Nueva Requisición", que enlaza a `12-mi_codigo_lugar.php` (página separada, no un panel inline — ajuste pedido tras la primera versión de este spec).
+
+### `RC/12-mi_codigo_lugar.php` (lugar) — página nueva
+- Mismo control de acceso que `12-mis_requisiciones.php` (`page_require_level(9)` + `pla_us > 0`).
+- Muestra el código actual descifrado (vía `sum_get_lugar_codigo` + `decri_d_block`) o "Aún no configurado" si no existe, junto con la fecha de última actualización (`last_mov`).
+- Formulario aparte con un input de texto (maxlength 8, patrón `[A-Za-z0-9]{8}`, obligatorio) y botón "Guardar / Reemplazar código". Sirve tanto para configurarlo la primera vez como para resetearlo después — no hay distinción de flujo, siempre es "capturar el código actual".
 - Al guardar: valida formato (exactamente 8 caracteres alfanuméricos) en servidor, llama `sum_set_lugar_codigo`, `sum_log('CONFIGURAR_CODIGO')`, mensaje de éxito, recarga la misma página.
+- Botón "Regresar" → `12-mis_requisiciones`.
 
 ### `RC/12-control_codigos_lugares_a.php` (Administración) — página nueva
 - Acceso: bloquea si `$secure_dep !== '8' && $secure_dep !== '1'` (mismo patrón que `12-control_requisiciones_a.php`, `12-control_pedidos_a.php`).
