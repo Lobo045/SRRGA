@@ -82,8 +82,10 @@ Se agrega un botón nuevo "Info del Código" junto a "Nueva Requisición", que e
 - Acceso: bloquea si `$secure_dep !== '8' && $secure_dep !== '1'` (mismo patrón que `12-control_requisiciones_a.php`, `12-control_pedidos_a.php`).
 - Tabla con los 166 lugares (`sum_all_lugares_con_codigo()`): nombre del lugar, código actual descifrado (o "No configurado"), fecha de última modificación (`last_mov`).
 - Filtro de texto simple en JS (client-side, sin recargar) por nombre de lugar — la tabla es larga y no hay paginación en el servidor, igual de simple que el resto de tablas administrativas del módulo.
-- Por fila: input + botón "Guardar" para capturar/reemplazar el código de ese lugar puntual (misma validación de formato que en la página del lugar).
-- Al guardar: `sum_set_lugar_codigo`, `sum_log('RESET_CODIGO_ADMIN')`, mensaje de éxito, recarga la misma página.
+- Por fila, dos formas de reemplazar el código de ese lugar:
+  - Input + botón "Guardar" (captura manual, misma validación de formato que en la página del lugar).
+  - Botón "Generar y Guardar" (con confirmación `confirm()`): genera un código aleatorio de 8 caracteres server-side con `sum_generar_codigo_lugar()` (usa `random_int`, charset `A-Z0-9`) y lo guarda de inmediato, sin pasar por el campo de texto.
+- Al guardar (por cualquiera de las dos vías): `sum_set_lugar_codigo`, `sum_log('RESET_CODIGO_ADMIN')` (el detalle indica si fue generado aleatoriamente), mensaje de éxito — en el caso de generación aleatoria, el mensaje incluye el código nuevo para que el admin lo pueda comunicar al lugar — recarga la misma página (la tabla ya muestra el código actualizado, descifrado).
 - Botón "Regresar" → `12-control_requisiciones_a`.
 
 ### `RC/12-control_requisiciones_a.php` — navegación
