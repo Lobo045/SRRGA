@@ -44,9 +44,12 @@ Agregar la rama `select_type === '2'` a `RC/10-add_registry_range.php` y `RC/10-
 
 3. **Columnas de la tabla**, condicionadas a `$select_type`:
    - select=1: sin cambios (Folio, Fecha de Registro, Tipo de Formato, Banca, Referencia Bancaria, Fecha de Transferencia).
-   - select=2: Folio, Fecha de Registro, **Folio Sistema** (celda vacía, editable), **Folio Único NAC** (celda vacía, editable), Tipo de Registro (`<select>` con `get_name_doc()`, precargado con el valor de `$data_23` recibido por querystring pero editable por fila), Banca, Referencia Bancaria, Fecha de Transferencia.
+   - select=2 (columnas, en este orden — igual a `10-doc_add_many.php`): Numero de Folio, Fecha de Registro, **Folio Sistema** (celda vacía, editable), **Folio Único NAC — para nacimiento EXENTO** (celda vacía, editable), Tipo de Formato (`<select>` con `get_name_doc()`, precargado con el valor de `$data_23` recibido por querystring pero editable por fila), **Precio**, Banca, Referencia Bancaria, Fecha de Transferencia.
    - En ambos casos, Banca/Referencia/Fecha de Depósito/Fecha de Registro se precargan con los valores del formulario inicial (`$data_4`, `$data_5`, `$data_6`, `$data_16`) igual que hoy.
-   - Sin columna de Precio visible en la tabla de captura (igual que select=1: el precio se calcula únicamente al guardar, no se previsualiza en pantalla).
+   - **Columna Precio (select=2, corrección tras revisión con el usuario)**: sí es visible en la tabla (a diferencia de lo planteado en la primera versión de este spec). Es de solo lectura (el usuario no la edita a mano — decisión ya tomada en brainstorming) y se calcula automáticamente vía AJAX:
+     - Al cargar la página, y cada vez que el usuario cambia "Tipo de Formato" o "Fecha de Registro" en una fila, se dispara una llamada a un endpoint nuevo y ligero en `10-bulk_registry_range.php` (`action=calc_precio`, recibe `registro` + `date_reg`) que corre `lookup_precio_homo($registro, $date_reg)` y devuelve el precio (o `null` si `registro == 22` Cancelado, o si no hay precio vigente) en JSON. La celda Precio de esa fila se actualiza con la respuesta.
+     - Este valor mostrado es solo una vista previa: el precio real que se guarda en base de datos se recalcula igual (con la misma función) dentro del handler `bulk_save` al momento de guardar — no se confía en el valor que viajó desde el cliente.
+   - select=1 no tiene columna Precio (sin cambio respecto a hoy: se calcula únicamente al guardar, con `$precio_map` fijo, sin vista previa).
 
 4. **AJAX `bulk_save`**: el cálculo de `$precio` por fila se vuelve condicional según `$select_type_int`:
    - `select_type == 1`: sin cambios (`$precio_map = [1 => 70, 2 => 0, 3 => 70]`).
