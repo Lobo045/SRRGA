@@ -83,7 +83,9 @@
     </script>
     <?php
 
-    $precio = $formatoUnicoPrecio[$data_23];
+    if ($select_type === '1') {
+      $precio = $formatoUnicoPrecio[$data_23];
+    }
 
     redirect('10-bulk_registry_range?select_type='.$select_type.'&inicio='.$data_1.'&fin='.$data_12.'&data_2='.$data_2.'&data_3='.$data_3.'&data_4='.$data_4.'&data_5='.$data_5.'&data_6='.$data_6.'&data_23='.$data_23.'&data_16='.$data_16);
 
@@ -185,8 +187,8 @@ function showSelectedMenu1() {
       </strong>
     </div>
     <div class="panel-body">
-      <a href="10-add_registry?select=1" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-chevron-right"></span></span> Formato Unico</a>
-      <a href="10-add_registry?select=2" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-chevron-right"></span>Formato Homologado</a>
+      <a href="10-add_registry_range?select=1" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-chevron-right"></span></span> Formato Unico</a>
+      <a href="10-add_registry_range?select=2" class="btn btn-primary"><span class="glyphicon-btn-xl glyphicon-chevron-right"></span>Formato Homologado</a>
 
       <a class="btn btn-danger" href="10-control_reception"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
     </div>
@@ -273,6 +275,99 @@ function showSelectedMenu1() {
         <button type="submit" name="10-add_registry_range" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
       </td>
     </table> 
+
+
+
+    </div></div></div></div>
+    </form>
+  <?php endif;?>
+
+<?php if($select_type === '2'): ?>
+  <form method="post" action="10-add_registry_range?select=<?php echo remove_junk($select_type); ?>" enctype="multipart/form-data" class="clearfix">
+    <div class="row"><div class="col-md-12"><div class="panel panel-default">
+    <div class="panel-format-neutral clearfix">
+    <strong><span class="glyphicon glyphicon-home"></span> <span>Ingresar Folios por Rango</span></strong>
+    <div class="pull-right">
+
+    </div>
+    </div>
+
+    <table class="table">
+      <tr><th class="text-center" style="width: 30%;">Datos de Formato:</th></tr>
+    </table>
+
+    <table class="table">
+      <td class="text-center" style="width: 5%;">
+        <label for="data-16" class="control-label">Fecha De Registro:</label><br>
+        <input id="data-16" type="date" id="start" name="data-16" value="1" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+      </td>
+
+      <td class="text-center" style="width: 10%;">
+        <label for="data-2">FOLIO SISTEMA:</label>
+          <input id="data-2" type="text" class="form-control text-center" name="data-2" placeholder="Numero de Folio de Sistema" title="Numero de Acta" data-toggle="tooltip">
+      </td>
+
+      <td class="text-center" style="width: 10%;">
+        <label for="data-3">FOLIO ÚNICO (Para nacimiento EXENTO):</label>
+          <input id="data-3" type="text" class="form-control text-center" name="data-3" placeholder="(Solo nacimiento)" title="Solo nacimiento" data-toggle="tooltip">
+      </td>
+
+      <td class="text-center" style="width: 10%;">
+        <label for="data-23">TIPO DE FORMATO:</label>
+        <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector' required>
+        <option value="">[Seleccionar]</option>
+        <?php foreach ($formatoHomologado as $op): ?>
+          <option value="<?php echo $op['id'] ?>">
+            <?php echo htmlspecialchars($op['Name']) ?>
+          </option>
+        <?php endforeach; ?>
+        </select>
+      </td>
+      <td class="text-center" style="width: 2%;"></td>
+
+      <td class="text-center" style="width: 5%;">
+        <label for="data-1">No. folio: (inicio)</label>
+          <input value="<?php echo $noFolio ?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip">
+      </td>
+
+      <td class="text-center" style="width: 5%;">
+        <label for="data-12">No. folio: (final)</label>
+          <input value="" id="data-012" type="text" class="form-control" name="data-12" placeholder="#" title="Numero de folio" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 2%;"></td>
+
+    </table>
+
+    <table class="table">
+    <tr><th class="text-center" style="width: 30%;">Datos de Formato Pagado:</th></tr>
+    </table>
+
+    <table class="table menu-content">
+      <td class="text-center" style="width: 10%;">
+        <label for="data-4">BANCA:</label>
+          <input id="data-04" type="text" class="form-control" name="data-4" placeholder="Ej. Afirme, Banamex, etc." title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip" >
+      </td>
+      <td class="text-center" style="width: 10%;">
+        <label for="data-5">REFERENCIA BANCARIA:</label>
+          <input id="data-05" type="text" class="form-control" name="data-5" placeholder="#" title="Numero de referencia del depósito" data-toggle="tooltip" >
+      </td>
+
+      <td class="text-center" style="width: 5%;">
+        <label for="data-6" class="control-label">Fecha De Transferencia:</label><br>
+        <input id="data-06" type="date" id="start" name="data-6" value="" min="2010-01-01" max="2050-12-31" class="form-control form-number text-center" title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+      </td>
+    </table>
+
+
+    <table class="table">
+      <td class="text-center" style="width: 40%;"></td>
+      <td class="text-center" style="width: 5%;">
+      <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+      </td>
+      <td class="text-center" style="width: 5%;">
+        <button type="submit" name="10-add_registry_range" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+      </td>
+    </table>
 
 
 

@@ -12,6 +12,8 @@ $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
 $unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
 $formatoUnicoPrecio = ["",70, NULL, 70];
+$formatoHomologado = get_name_doc();
+define('CANCELADO_HOMOLOGADO_ID', 22);
 
 $fecha = date('Y/m/d');
 
@@ -23,6 +25,29 @@ $data_6      = $_GET['data_6'];
 $data_23     = $_GET['data_23'];
 $data_16     = $_GET['data_16'];
 
+$precioDefault = null;
+if ($select_type === '2' && intval($data_23) && intval($data_23) !== CANCELADO_HOMOLOGADO_ID && $data_16) {
+  $precio_row_default = lookup_precio_homo(intval($data_23), $db->escape($data_16));
+  $precioDefault = isset($precio_row_default[0]['price']) ? $precio_row_default[0]['price'] : null;
+}
+
+// ====== VISTA PREVIA DE PRECIO (solo Formato Homologado) ======
+if (isset($_POST['action']) && $_POST['action'] === 'calc_precio') {
+  ob_end_clean();
+  header('Content-Type: application/json');
+
+  $registro_int = intval($_POST['registro'] ?? 0);
+  $date_reg     = $db->escape($_POST['date_reg'] ?? '');
+  $precio       = null;
+
+  if ($select_type === '2' && $registro_int && $registro_int !== CANCELADO_HOMOLOGADO_ID && $date_reg !== '') {
+    $precio_row = lookup_precio_homo($registro_int, $date_reg);
+    $precio     = isset($precio_row[0]['price']) ? floatval($precio_row[0]['price']) : null;
+  }
+
+  echo json_encode(['precio' => $precio]);
+  exit;
+}
 
 // ====== GUARDADO AJAX - debe ir ANTES de cualquier redirect ======
 if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
@@ -55,9 +80,25 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
     $date_dept = $db->escape($row['date_dept'] ?? '');
     $fo_sis    = $db->escape($row['fo_sis']    ?? '');
     $fo_uni    = $db->escape($row['fo_uni']    ?? '');
-    $registro_int = intval($row['registro'] ?? 0);
-    $precio_map   = [1 => 70, 2 => 0, 3 => 70];
-    $precio       = array_key_exists($registro_int, $precio_map) ? $precio_map[$registro_int] : 'NULL';
+    $registro_int  = intval($row['registro'] ?? 0);
+    $precio_manual = trim((string)($row['precio'] ?? ''));
+
+    if ($precio_manual !== '' && is_numeric($precio_manual)) {
+      // El usuario capturó/editó el precio a mano en la celda: se respeta tal cual.
+      $precio = floatval($precio_manual);
+    } elseif ($select_type_int === 1) {
+      $precio_map = [1 => 70, 2 => 0, 3 => 70];
+      $precio     = array_key_exists($registro_int, $precio_map) ? $precio_map[$registro_int] : 'NULL';
+    } elseif ($select_type_int === 2) {
+      if ($registro_int === CANCELADO_HOMOLOGADO_ID) {
+        $precio = 'NULL';
+      } else {
+        $precio_row = lookup_precio_homo($registro_int, $date_reg);
+        $precio     = isset($precio_row[0]['price']) ? floatval($precio_row[0]['price']) : 'NULL';
+      }
+    } else {
+      $precio = 'NULL';
+    }
 
     $values[] = "($fo_homo, $select_type_int, $place_int, '$date_reg', '$registro', $precio, '$banca', '$ref', '$date_dept', '$fo_sis', '$fo_uni')";
     $count++;
@@ -228,8 +269,12 @@ foreach ($folios_grupos as $g) {
     <div class="panel-heading clearfix">
       <strong>
       <span class="glyphicon-panel glyphicon-th"></span>
+      <?php if($select_type === '2'): ?>
+      <span> Folios de Formato Homologado </span>
+      <?php else: ?>
       <span> Folios de Formato Unico </span>
-      </strong>      
+      <?php endif; ?>
+      </strong>
       <div class="pull-right">
         <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>" class="btn btn-danger"><span class='glyphicon glyphicon-circle-arrow-left'></span> Cancelar </a>
         <button id="guardarTodo" class="btn btn-success"><span class='glyphicon glyphicon-save'></span> Guardar</button>
@@ -258,8 +303,14 @@ foreach ($folios_grupos as $g) {
         <tr>
           <th>Numero de Folio</th>
           <th>Fecha de Registro</th>
-          <!-- <th> No. Cadena de acta:</th> -->
+          <?php if($select_type === '2'): ?>
+          <th>Folio Sistema</th>
+          <th>Folio Unico (Para nacimento EXENTO)</th>
           <th>Tipo de Formato</th>
+          <th>Precio</th>
+          <?php else: ?>
+          <th>Tipo de Formato</th>
+          <?php endif; ?>
           <th>Banca</th>
           <th>Referencia Bancaria</th>
           <th>Fecha de Transferencia</th>
@@ -270,7 +321,7 @@ foreach ($folios_grupos as $g) {
 
           <?php if ($gi > 0): ?>
             <tr data-existente="1">
-              <td colspan="6" class="text-center text-muted" style="background:#f0f2f7;font-size:12px;padding:5px 0;letter-spacing:.05em;">
+              <td colspan="<?= $select_type === '2' ? 9 : 6 ?>" class="text-center text-muted" style="background:#f0f2f7;font-size:12px;padding:5px 0;letter-spacing:.05em;">
                 &#8943; Rango <?= $folios_grupos[$gi-1]['to'] ?> &rarr; <?= $grupo['from'] ?> &#8943;
               </td>
             </tr>
@@ -286,27 +337,58 @@ foreach ($folios_grupos as $g) {
               <?php if($existe): ?><span class="label label-success" style="font-size:10px;vertical-align:middle;">&#10003; Registrado</span><?php endif; ?>
             </td>
 
-            <?php if($existe): ?>
-              <td><input value="<?= htmlspecialchars(substr($dato['date_reg'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
-              <td><select class="form-control" disabled>
-                <?php $n = 1; foreach ($unic_format as $op): ?>
-                  <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
-                <?php $n++; endforeach; ?>
-              </select></td>
-              <td><?= htmlspecialchars($dato['banca'] ?? '') ?></td>
-              <td><?= htmlspecialchars($dato['Ref_Banca'] ?? '') ?></td>
-              <td><input value="<?= htmlspecialchars(substr($dato['date_dept'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+            <?php if($select_type === '2'): ?>
+              <?php if($existe): ?>
+                <td><input value="<?= htmlspecialchars(substr($dato['date_reg'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+                <td><?= htmlspecialchars($dato['fo_sis'] ?? '') ?></td>
+                <td><?= htmlspecialchars($dato['fo_uni'] ?? '') ?></td>
+                <td><select class="form-control" disabled>
+                  <?php foreach ($formatoHomologado as $op): ?>
+                    <option value="<?= $op['id'] ?>" <?= ($dato['registro'] ?? '') == $op['id'] ? 'selected' : '' ?>><?= htmlspecialchars($op['Name']) ?></option>
+                  <?php endforeach; ?>
+                </select></td>
+                <td><?= htmlspecialchars($dato['precio'] ?? '') ?></td>
+                <td><?= htmlspecialchars($dato['banca'] ?? '') ?></td>
+                <td><?= htmlspecialchars($dato['Ref_Banca'] ?? '') ?></td>
+                <td><input value="<?= htmlspecialchars(substr($dato['date_dept'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+              <?php else: ?>
+                <td><input value="<?= htmlspecialchars($data_16 ?? '') ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31"></td>
+                <td contenteditable="true" data-campo="fo_sis" data-reg="<?= $i ?>"><?= htmlspecialchars($data_2 ?? '') ?></td>
+                <td contenteditable="true" data-campo="fo_uni" data-reg="<?= $i ?>"><?= htmlspecialchars($data_3 ?? '') ?></td>
+                <td><select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php foreach ($formatoHomologado as $op): ?>
+                    <option value="<?= $op['id'] ?>" <?= ($data_23 ?? '') == $op['id'] ? 'selected' : '' ?>><?= htmlspecialchars($op['Name']) ?></option>
+                  <?php endforeach; ?>
+                </select></td>
+                <td class="precio-preview" contenteditable="true" data-campo="precio" data-reg="<?= $i ?>"><?= htmlspecialchars($precioDefault !== null ? $precioDefault : '') ?></td>
+                <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_4 ?? '') ?></td>
+                <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_5 ?? '') ?></td>
+                <td><input value="<?= htmlspecialchars($data_6 ?? '') ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31"></td>
+              <?php endif; ?>
             <?php else: ?>
-              <td><input value="<?= htmlspecialchars($data_16 ?? '') ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31"></td>
-              <td><select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
-                <option value="">-- Seleccionar --</option>
-                <?php $n = 1; foreach ($unic_format as $op): ?>
-                  <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
-                <?php $n++; endforeach; ?>
-              </select></td>
-              <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_4 ?? '') ?></td>
-              <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_5 ?? '') ?></td>
-              <td><input value="<?= htmlspecialchars($data_6 ?? '') ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31"></td>
+              <?php if($existe): ?>
+                <td><input value="<?= htmlspecialchars(substr($dato['date_reg'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+                <td><select class="form-control" disabled>
+                  <?php $n = 1; foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                  <?php $n++; endforeach; ?>
+                </select></td>
+                <td><?= htmlspecialchars($dato['banca'] ?? '') ?></td>
+                <td><?= htmlspecialchars($dato['Ref_Banca'] ?? '') ?></td>
+                <td><input value="<?= htmlspecialchars(substr($dato['date_dept'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
+              <?php else: ?>
+                <td><input value="<?= htmlspecialchars($data_16 ?? '') ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31"></td>
+                <td><select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
+                  <option value="">-- Seleccionar --</option>
+                  <?php $n = 1; foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                  <?php $n++; endforeach; ?>
+                </select></td>
+                <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_4 ?? '') ?></td>
+                <td contenteditable="true" data-campo="Ref_Banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_5 ?? '') ?></td>
+                <td><input value="<?= htmlspecialchars($data_6 ?? '') ?>" type="date" data-campo="date_dept" data-reg="<?= $i ?>" class="form-control registro-fecha" min="2010-01-01" max="2050-12-31"></td>
+              <?php endif; ?>
             <?php endif; ?>
           </tr>
           <?php endfor; ?>
@@ -406,6 +488,37 @@ $('#guardarTodo').on('click', function(e) {
     }
   );
 });
+
+<?php if ($select_type === '2'): ?>
+// Vista previa de precio (Formato Homologado): se recalcula solo cuando el
+// usuario cambia el Tipo de Formato o la Fecha de Registro de una fila; el
+// precio real y definitivo siempre se recalcula en el servidor al guardar.
+function actualizarPrecioPreview($fila) {
+  var $celda = $fila.find('td.precio-preview');
+  if (!$celda.length) return;
+
+  var registro = $fila.find('select[data-campo="registro"]').val();
+  var fecha    = $fila.find('input[data-campo="date_reg"]').val();
+
+  if (!registro || !fecha) { $celda.text(''); return; }
+
+  $.ajax({
+    url: '',
+    method: 'POST',
+    dataType: 'json',
+    data: { action: 'calc_precio', registro: registro, date_reg: fecha },
+    success: function(res) {
+      $celda.text(res && res.precio !== null && res.precio !== undefined ? res.precio : '');
+    }
+  });
+}
+
+$(document).on('change', '.registro-select, .fecha-registro', function() {
+  var $tr = $(this).closest('tr');
+  if ($tr.attr('data-existente') === '1') return;
+  actualizarPrecioPreview($tr);
+});
+<?php endif; ?>
 </script>
 
 <?php include_once('layouts/footer.php'); ?>

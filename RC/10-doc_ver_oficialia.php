@@ -1793,7 +1793,7 @@ if (isset($_POST['download_excel_final'])) {
 
     $sheet1->getStyle('I15:I18')
     ->getNumberFormat()
-    ->setFormatCode('$#,##0.00');
+    ->setFormatCode('$#,##0.00'); 
 
     $sheet1->getStyle('F35:F57')
     ->getNumberFormat()

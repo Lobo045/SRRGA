@@ -303,6 +303,7 @@ function generateRandomHexColor() {
   <div class="pull-right">
   <a href="10-doc_ver_oficialia?select_type=2" class="btn btn-primary" name="10-doc_ver_oficialia?select_type=2"><span class="glyphicon glyphicon-list-alt"></span> Ver todo </a>
   <a href="10-edit_bank?select_type=2" class="btn btn-primary" name="10-edit_bank?select_type=2"><span class="glyphicon glyphicon-edit"></span> Editar Por Rango </a>
+  <a href="10-add_registry_range?select=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
   <a href="10-doc_add_many?select_type=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
   <!-- <a href="10-add_registry?select=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a> -->
   </div>

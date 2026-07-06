@@ -51,9 +51,18 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   }
 
   $db->query("START TRANSACTION");
-  $check = $db->query("SELECT id FROM formato_almacen WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int FOR UPDATE");
+  $check = $db->query("SELECT id, $campo AS valor_actual FROM formato_almacen WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int FOR UPDATE");
+  $sin_cambio = false;
   if ($check->num_rows > 0) {
-    $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+    $row = $check->fetch_assoc();
+    // Si el valor mandado es igual al que ya está guardado, no hay nada que
+    // escribir: evita relanzar el UPDATE (y el recálculo de precio de abajo)
+    // cuando el cliente reenvía un valor sin cambios reales (p.ej. al hacer
+    // clic en una celda y salir sin editarla).
+    $sin_cambio = ((string)$row['valor_actual'] === (string)$valor);
+    if (!$sin_cambio) {
+      $db->query("UPDATE formato_almacen SET $campo = '{$db->escape($valor)}' WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+    }
   } else {
     if ($campo === 'date_reg') {
       $db->query("INSERT INTO formato_almacen (fo_homo, select_type, lugar, date_reg) VALUES ($fo_homo, $select_type_int, $place_int, '{$db->escape($valor)}')");
@@ -65,31 +74,33 @@ if (isset($_POST['action']) && $_POST['action'] === 'save') {
   $db->query("COMMIT");
 
   $precio_resp = null;
-  if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '2') {
-    if ($campo === 'date_reg') {
-      $valor    = $_POST['numb'];
-      $date_reg = $_POST['valor'];
+  if (!$sin_cambio) {
+    if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '2') {
+      if ($campo === 'date_reg') {
+        $valor    = $_POST['numb'];
+        $date_reg = $_POST['valor'];
+      }
+      $temp   = lookup_precio_homo($valor, $date_reg);
+      $precio = $temp[0][0];
+      if ($valor === '22') {
+        $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+        $precio_resp = '';
+      } else {
+        $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+        $precio_resp = $precio;
+      }
     }
-    $temp   = lookup_precio_homo($valor, $date_reg);
-    $precio = $temp[0][0];
-    if ($valor === '22') {
-      $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
-      $precio_resp = '';
-    } else {
-      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
-      $precio_resp = $precio;
-    }
-  }
-  if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '1') {
-    if ($campo === 'date_reg') {
-      $valor = $_POST['numb'];
-    }
-    $precio = 0;
-    if ($valor !== '2') $precio = 70;
-    if ($valor === '2') {
-      $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
-    } else {
-      $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+    if (($campo === 'registro' || $campo === 'date_reg') && $select_type === '1') {
+      if ($campo === 'date_reg') {
+        $valor = $_POST['numb'];
+      }
+      $precio = 0;
+      if ($valor !== '2') $precio = 70;
+      if ($valor === '2') {
+        $db->query("UPDATE formato_almacen SET precio = NULL, fo_sis = NULL, fo_uni = NULL, Banca = NULL, Ref_Banca = NULL, date_dept = NULL WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+      } else {
+        $db->query("UPDATE formato_almacen SET precio = $precio WHERE fo_homo = $fo_homo AND lugar = $place_int AND select_type = $select_type_int");
+      }
     }
   }
   if ($precio_resp !== null) {
@@ -658,11 +669,23 @@ window.__loaderCancelGuard = function() { return pendingSaves > 0; };
 $('td[contenteditable="true"]').each(function() { $(this).data('orig', $(this).text().trim()); });
 $('.registro-select, .registro-fecha, .fecha-registro').each(function() { $(this).data('orig', $(this).val()); });
 
+// El evento "input" sólo ocurre cuando el usuario realmente edita (tecleo,
+// pegado, borrado, IME). Enfocar y salir de una celda sin tocar nada NUNCA
+// dispara "input", así que usamos esta bandera como el único disparador real
+// de guardado: evita el viaje al servidor por completo cuando no hubo edición
+// (a diferencia de comparar texto en el blur, que puede dar falsos positivos
+// por normalización interna del navegador al enfocar una celda ya llena).
+$(document).on('input', 'td[contenteditable="true"]', function() {
+  $(this).data('dirty', true);
+});
+
 $('td[contenteditable="true"]').on('blur', function() {
   var td = $(this);
   var valor = td.text().trim();
-  console.log('[blur td]', td.data('campo'), 'reg=' + td.data('reg'), 'orig=' + JSON.stringify(td.data('orig')), 'valor=' + JSON.stringify(valor));
-  if (valor === '' || valor === td.data('orig')) return;
+  var dirty = !!td.data('dirty');
+  td.data('dirty', false);
+  console.log('[blur td]', td.data('campo'), 'reg=' + td.data('reg'), 'dirty=' + dirty, 'orig=' + JSON.stringify(td.data('orig')), 'valor=' + JSON.stringify(valor));
+  if (!dirty || valor === '' || valor === td.data('orig')) return;
   td.data('orig', valor);
   saveField({ campo: td.data('campo'), valor: valor, fo_homo: td.data('reg'), numb: td.data('numb') }, td);
 });
@@ -797,7 +820,7 @@ $(document)
       var val = $above.is('td') ? $above.text().trim() : $above.val();
       if (!val) return;
       if ($el.is('td')) {
-        $el.text(val).trigger('blur');
+        $el.data('dirty', true).text(val).trigger('blur');
       } else {
         $el.val(val).trigger('change');
       }
