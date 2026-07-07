@@ -166,6 +166,7 @@ Registros de los formatos documentales gestionados por el módulo de Almacén. E
 |---|---|
 | Prefijo `rc_alm_` | Tablas del módulo Almacén |
 | Prefijo `rc_brig_` | Tablas del módulo Brigadas |
+| Prefijo `rc_sum_` | Tablas del módulo Suministros — ver [08-MODULO-SUMINISTROS.md](08-MODULO-SUMINISTROS.md) |
 | Campo `active` | `'1'` = activo, `'0'` = inactivo en casi todas las tablas de catálogo |
 | Campo `id` | Clave primaria auto-incremental en todas las tablas |
 | Fechas en `DATETIME` | Formato `YYYY-MM-DD HH:MM:SS` generado por `make_date()` |

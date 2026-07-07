@@ -15,6 +15,7 @@ Todos los módulos se cargan desde `RC/includes/load.php`. Cada módulo tiene su
 | 6 | Digi | `6-Digi.php` | Digitalización de documentos |
 | 10 | Alma | `10-Alma.php` | Almacén: recepción, formatos, reportes documentales |
 | 11 | Brig | `11-Brig.php` | Brigadas de campo |
+| 12 | Sum | `includes/12-Sum.php` | Suministros: catálogo, pedidos, stock, distribución, requisiciones de lugares — ver [08-MODULO-SUMINISTROS.md](08-MODULO-SUMINISTROS.md) |
 | 32 | Mod-10 | `32-mod-10.php` | Inhumaciones y actas de defunción |
 | — | ¤ | `¤-judgment.php` | Juzgados civiles |
 | — | ♤ | `♤-Brig.php` | Brigadas especiales |
@@ -108,6 +109,16 @@ Función auxiliar: `find_inst_brig($table)` — devuelve dependencias habilitada
 
 ---
 
+### Módulo 12 — Suministros (`includes/12-Sum.php`)
+
+Control de insumos de oficina: catálogo de productos, pedidos de compra, recepción, stock, distribución a lugares, y requisiciones que los lugares levantan hacia Administración. A diferencia de los demás módulos, sus páginas de operación viven directamente en `RC/12-*.php` (sin el patrón `add_/edit_/control_` genérico de la sección "Convención de Páginas" de abajo, aunque sigue la misma idea).
+
+**Documentación completa:** [08-MODULO-SUMINISTROS.md](08-MODULO-SUMINISTROS.md)
+
+**Tablas relacionadas:** `rc_sum_productos`, `rc_sum_pedidos`, `rc_sum_pedidos_det`, `rc_sum_recepcion`, `rc_sum_recepcion_det`, `rc_sum_stock`, `rc_sum_distribucion`, `rc_sum_distribucion_det`, `rc_sum_requisicion`, `rc_sum_requisicion_det`, `rc_sum_lugar_codigo`, `rc_sum_log`
+
+---
+
 ### Módulo 32 — Inhumaciones (`32-mod-10.php`)
 
 Sistema completo de gestión de actas de defunción e inhumaciones (~37 KB):
@@ -194,6 +205,7 @@ autoloader Composer
 → 6-Digi.php
 → 10-Alma.php
 → 11-Brig.php
+→ 12-Sum.php
 → 32-mod-10.php
 → ¤-judgment.php / ♤-Brig.php
 → sql.php
