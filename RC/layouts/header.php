@@ -282,7 +282,6 @@ function myTimer() {
 ?>
 
 
-
 <div class="page ">
 <div class="container-fluid">
 
@@ -328,6 +327,46 @@ toggleBtn.addEventListener("click", () => {
 
   function showLoader() {
     loader.classList.add('active');
+    // Sólo vigilamos una posible cancelación si la página actual expone un
+    // "guard" de beforeunload (p.ej. cambios sin guardar). En páginas
+    // normales, sin ese guard no puede aparecer el diálogo nativo, así que
+    // no tocamos el loader y se comporta como siempre (se oculta al cargar
+    // la nueva página, sin importar cuánto tarde la red).
+    if (typeof window.__loaderCancelGuard === 'function') {
+      vigilarCancelacion();
+    }
+  }
+
+  // Si el usuario responde "Permanecer" en el diálogo nativo de
+  // beforeunload, la página nunca se descarga y el loader se quedaría
+  // activo para siempre. El diálogo modal genera un "blur" al abrirse y un
+  // "focus" al cerrarse; si tras ese focus seguimos en la misma página
+  // (nunca se disparó "pagehide"), es que el usuario decidió quedarse:
+  // ocultamos el loader. No volvemos a consultar __loaderCancelGuard() acá
+  // porque, mientras el diálogo estuvo abierto, un guardado en curso pudo
+  // haber terminado en segundo plano y el valor ya no reflejaría por qué
+  // apareció el diálogo — el propio blur/focus ya es prueba suficiente.
+  function vigilarCancelacion() {
+    var navego = false;
+    var huboDialogo = false;
+
+    function onBlur() { huboDialogo = true; }
+    function onPageHide() { navego = true; limpiar(); }
+    function onFocus() {
+      if (huboDialogo && !navego) {
+        loader.classList.remove('active');
+      }
+      limpiar();
+    }
+    function limpiar() {
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('pagehide', onPageHide);
+    }
+
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('pagehide', onPageHide);
   }
 
   // Clicks en links que cambian la URL

@@ -1,4 +1,3 @@
-
 <?php
 // date_default_timezone_set("America/Monterrey"); //Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
 date_default_timezone_set("America/Chihuahua"); //Zona Horaria (Si lis datos grabar con una hora adelantada o atrazada cambiar este dato)
@@ -11,7 +10,7 @@ include_once('libs/composer/vendor/autoload.php');
 define("URL_SEPARATOR", '/');
 define("DS", DIRECTORY_SEPARATOR);
 
-// -----------------------------------------------------------------------
+// ----------------------------------------------------------------------
 // DEFINE ROOT PATHS
 // -----------------------------------------------------------------------
 defined('SITE_ROOT')? null: define('SITE_ROOT', realpath(dirname(__FILE__)));
@@ -35,6 +34,7 @@ require_once(LIB_PATH_INC.'5-Equip.php');
 require_once(LIB_PATH_INC.'6-Digi.php');
 require_once(LIB_PATH_INC.'10-Alma.php');
 require_once(LIB_PATH_INC.'11-Brig.php');
+require_once(LIB_PATH_INC.'12-Sum.php');
 require_once(LIB_PATH_INC.'32-mod-10.php');
 require_once(LIB_PATH_INC.'¤-judgment.php');
 require_once(LIB_PATH_INC.'♤-Brig.php');
@@ -68,4 +68,3 @@ include_once('libs/php/count_v_err_user_validate.php');
 include_once('libs/php/count_v_idle_validate.php');
 include_once('libs/php/count_v_idle_ip_validate.php');
 require_once(LIB_PATH_INC.'ø-unknown.php');
-?>
