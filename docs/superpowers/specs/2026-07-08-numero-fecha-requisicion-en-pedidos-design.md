@@ -9,16 +9,18 @@ Se necesita poder saber, para cada pedido, con qué número de requisición y en
 
 ## Alcance
 
-- Dos columnas nuevas en `rc_sum_pedidos`: `ped_req_folio`, `ped_req_fecha`. Ambas opcionales.
-- `12-add_pedido_tabla_a.php` captura ambos campos (etiquetas "Número de Requisición" / "Fecha de Requisición").
-- `12-cargar_stock_a.php` captura los mismos dos campos (mismas columnas de BD, etiquetas "Número de Requisición" / "Fecha de Entrega") y, al confirmar, crea un pedido con estado Completo además de lo que ya hace (crear/actualizar productos, sumar stock).
-- `12-view_pedido_a.php` muestra ambos campos si existen.
+- Dos columnas nuevas en `rc_sum_pedidos`: `ped_req_folio`, `ped_req_fecha`.
+- `12-add_pedido_tabla_a.php` captura ambos campos en pantalla (etiquetas "Número de Requisición" / "Fecha de Requisición"), **opcionales**.
+- `12-cargar_stock_a.php` **ya no** captura estos campos en pantalla — vienen como dos columnas más en el Excel (`ped_req_folio`, `ped_req_fecha`), **obligatorias en cada fila**. Al confirmar, las filas válidas se agrupan por combinación (folio, fecha) y se crea **un pedido por cada grupo distinto**, cada uno con estado Completo.
+- `12-plantilla_stock_a.php` genera la plantilla con las 8 columnas (las 6 de siempre + las 2 nuevas).
+- `12-view_pedido_a.php` muestra ambos campos si existen, sin distinguir si el pedido vino de captura manual o de una carga de Excel.
 
 Fuera de alcance:
-- `12-control_pedidos_a.php` (la tabla/listado) no cambia — no se agregan columnas ahí, según lo decidido.
-- No se crea un registro en `rc_sum_recepcion` para la carga vía Excel — el pedido nace directamente en estado Completo con `cant_sol = cant_rec` en cada línea, sin pasar por el flujo de recepción parcial (que sigue existiendo tal cual para pedidos normales).
-- No se valida el número de requisición contra `rc_sum_requisicion` — es texto libre en ambos casos (ya se decidió así), no un vínculo a una requisición real del sistema.
+- `12-control_pedidos_a.php` (la tabla/listado) no cambia — no se agregan columnas ahí.
+- No se crea un registro en `rc_sum_recepcion` para los pedidos generados por Excel — nacen directamente en estado Completo con `cant_sol = cant_rec` en cada línea, sin pasar por el flujo de recepción parcial (que sigue existiendo tal cual para pedidos normales).
+- No se valida el número de requisición contra `rc_sum_requisicion` — es texto libre en ambos casos, no un vínculo a una requisición real del sistema.
 - `12-add_pedido_a.php` (el formulario uno-por-uno, ya sin enlazar en la navegación) no se toca.
+- No hay límite de cuántos pedidos distintos puede generar una sola carga de Excel — si el archivo trae 10 combinaciones distintas de requisición, se crean 10 pedidos.
 
 ## Modelo de datos
 
@@ -45,23 +47,31 @@ Al guardar: se leen de `$_POST`, se pasan a `sum_add_pedido(...)` como los dos p
 
 ## `12-cargar_stock_a.php`
 
-En el formulario de subida (paso inicial, antes del `<input type="file">`), dos campos nuevos y opcionales:
-- **Número de Requisición** — mismo input que en Pedidos.
-- **Fecha de Entrega** — `<input type="date">` (mismo dato que `ped_req_fecha`, solo cambia la etiqueta visible porque en este contexto el stock ya llegó físicamente).
+**Ya no hay campos de requisición en la pantalla de subida** — se quitan los dos que se habían agregado. En su lugar, el Excel trae dos columnas más al final:
 
-Ambos valores viajan en el formulario de "Subir" hacia la vista previa (junto con el archivo) y se guardan en `$_SESSION['stock_import_preview']` igual que ya se guardan `nuevos`/`actualizar`/`errores`, para que sobrevivan hasta el paso de "Confirmar".
+| Columna | Obligatoria | Formato |
+|---|---|---|
+| `ped_req_folio` | Sí | Texto, máx. 20 caracteres |
+| `ped_req_fecha` | Sí | Fecha (cualquier formato que Excel/PhpSpreadsheet entregue como texto; se parsea con `strtotime()` y se normaliza a `Y-m-d`) |
+
+`$expected_headers` pasa a tener 8 elementos. Por fila, además de las validaciones que ya existen (nombre, precio, tipo, unidad, cantidad), se agregan:
+- `ped_req_folio` vacío o mayor a 20 caracteres → error de fila.
+- `ped_req_fecha` vacío o no interpretable por `strtotime()` → error de fila.
+
+Las filas válidas ("nuevos" y "actualizar") guardan también `req_folio` y `req_fecha_normalizada` (formato `Y-m-d`) en cada registro que ya se arma para la vista previa. Las tablas de vista previa ganan dos columnas más ("Requisición", "Fecha") para mostrar esto fila por fila antes de confirmar.
 
 ### Cambios en `action=confirmar`
 
-Reemplaza el bloque actual (que solo llama `sum_add_producto`/`sum_update_producto` + `sum_update_stock_add` en un loop) por:
+Reemplaza el bloque actual (que crea un solo pedido) por uno que agrupa y crea varios:
 
-1. Generar folio `PED-{año}-{consecutivo}`, igual mecanismo que `12-add_pedido_tabla_a.php` (`SELECT COUNT(id) FROM rc_sum_pedidos WHERE YEAR(first_mov)='{año}'`).
-2. `sum_add_pedido($desc, $folio, $useradd, $req_folio, $req_fecha)` — `$desc` se genera automático, ej. `"Carga de stock inicial vía Excel"` (no se agrega un campo de descripción nuevo en esta página, para no duplicar los dos campos ya aprobados).
-3. Por cada fila de "Nuevos": `sum_add_producto(...)` (como ya hace) → con el `prod_id` resultante, `sum_add_pedido_det_recibido($ped_id, $prod_id, $cantidad)` (nuevo, en vez de nada) → `sum_update_stock_add($prod_id, $cantidad)` (como ya hace).
-4. Por cada fila de "Actualizar": `sum_update_producto(...)` (como ya hace) → `sum_add_pedido_det_recibido($ped_id, $prod_id, $cantidad)` (nuevo) → `sum_update_stock_add($prod_id, $cantidad)` (como ya hace).
-5. `sum_update_pedido_estado($ped_id)` (función ya existente) — al tener `cant_sol = cant_rec` en todas las líneas, calcula y deja el pedido en estado Completo automáticamente, sin lógica nueva.
-6. `sum_log('rc_sum_pedidos', $ped_id, 'CREAR', "Folio: {$folio} (carga Excel)", $useradd)` — reemplaza el log genérico `CARGA_MASIVA_STOCK` que existe hoy, para que quede registrado como la creación de un pedido (consistente con cómo se loguea un pedido normal) en vez de un evento aparte.
-7. Mensaje de éxito actualizado para mencionar el folio del pedido creado, además de los conteos de nuevos/actualizados.
+1. Combinar `$pendiente['nuevos']` + `$pendiente['actualizar']` en una sola lista, y agruparla por la clave `"{$req_folio}|{$req_fecha}"` (`array` de grupos, cada uno con sus filas).
+2. Por cada grupo (cada combinación distinta de requisición/fecha):
+   a. Generar un folio de pedido `PED-{año}-{consecutivo}` nuevo (el consecutivo se seguido incrementando en memoria dentro del mismo request, para que cada grupo tenga folio distinto sin volver a consultar la BD en cada iteración — solo la consulta `SELECT COUNT(id)` inicial, una vez, antes del loop de grupos).
+   b. `sum_add_pedido('Carga de stock inicial vía Excel', $folio_pedido, $useradd, $req_folio_del_grupo, $req_fecha_del_grupo)`.
+   c. Por cada fila del grupo: `sum_add_producto(...)` o `sum_update_producto(...)` (según corresponda, como ya hace hoy) → `sum_add_pedido_det_recibido($ped_id, $prod_id, $cantidad)` → `sum_update_stock_add($prod_id, $cantidad)`.
+   d. `sum_update_pedido_estado($ped_id)` — deja ese pedido del grupo en estado Completo.
+   e. `sum_log('rc_sum_pedidos', $ped_id, 'CREAR', "Folio: {$folio_pedido} (carga Excel, Req: {$req_folio_del_grupo})", $useradd)`.
+3. Mensaje de éxito final lista todos los folios de pedido creados (ej. *"Carga completada: 2 pedidos creados (PED-2026-0010, PED-2026-0011). 12 productos nuevos, 3 actualizados en total."*).
 
 ## `12-view_pedido_a.php`
 
@@ -73,5 +83,6 @@ Esta misma etiqueta ("Fecha de Requisición") se usa aquí incluso para pedidos 
 
 ## Manejo de errores / validaciones
 
-- Ambos campos, en ambas páginas, son opcionales — no hay validación de formato más allá de `maxlength="20"` en el texto y el `type="date"` nativo del navegador para la fecha.
+- En `12-add_pedido_tabla_a.php`, ambos campos son opcionales — no hay validación de formato más allá de `maxlength="20"` en el texto y el `type="date"` nativo del navegador para la fecha.
+- En `12-cargar_stock_a.php`, ambos son obligatorios por fila: vacíos, o fecha no interpretable por `strtotime()`, marcan esa fila como error (no bloquea las demás filas del archivo, mismo comportamiento que los demás errores de fila ya existentes).
 - Si la carga de Excel falla en `sum_add_pedido` (no debería, ya que `$db->query()` truena con `die()` ante cualquier error SQL real), el comportamiento es el mismo que ya existe hoy en el resto del módulo ante ese caso límite: no hay manejo especial adicional.
