@@ -4,6 +4,7 @@ require_once('includes/load.php');
 page_require_level(9);
 
 $user       = current_user();
+$useradd    = (int)$_SESSION['user_id'];
 $secure_dep = remove_junk(ucfirst($user['user_dept']));
 
 if ($secure_dep !== '8' && $secure_dep !== '10' && $secure_dep !== '1') {
@@ -11,8 +12,25 @@ if ($secure_dep !== '8' && $secure_dep !== '10' && $secure_dep !== '1') {
   redirect('home.php', false);
 }
 
-$tipos  = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
-$tbadge = ['', 'info', 'success', 'warning'];
+// ── Abrir caja ──────────────────────────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'abrir_caja') {
+  $prod_id = (int)$_POST['prod_id'];
+  if ($prod_id && sum_abrir_caja($prod_id, $useradd)) {
+    sum_log('rc_sum_productos', $prod_id, 'ABRIR_CAJA', 'Caja abierta desde Control de Stock', $useradd);
+    $session->msg('s', 'Caja abierta correctamente.');
+  } else {
+    $session->msg('d', 'No se pudo abrir la caja (verifica que haya cajas cerradas disponibles).');
+  }
+  redirect('12-control_stock_al');
+}
+
+$categorias = sum_all_categorias();
+$tipos  = [''];
+$tbadge = [''];
+foreach ($categorias as $c) {
+  $tipos[$c['id']]  = $c['cat_nombre'];
+  $tbadge[$c['id']] = $c['cat_color'];
+}
 
 // ── Filtros / paginación (todo por GET, sin recargar todo el stock de un jalón) ──
 $buscar_f   = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
@@ -113,9 +131,9 @@ $qs_filtros = '&tipo=' . urlencode($tipo_f) . '&estado=' . urlencode($estado_f) 
         <label>Tipo:</label>
         <select name="tipo" class="form-control">
           <option value="">Todos</option>
-          <?php for ($t = 1; $t <= 3; $t++): ?>
-          <option value="<?php echo $t; ?>" <?php echo (string)$tipo_f === (string)$t ? 'selected' : ''; ?>><?php echo $tipos[$t]; ?></option>
-          <?php endfor; ?>
+          <?php foreach ($categorias as $c): ?>
+          <option value="<?php echo (int)$c['id']; ?>" <?php echo (string)$tipo_f === (string)$c['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($c['cat_nombre'], ENT_QUOTES); ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
       <div class="form-group" style="margin-left:8px;">
@@ -154,17 +172,22 @@ $qs_filtros = '&tipo=' . urlencode($tipo_f) . '&estado=' . urlencode($estado_f) 
           <th>Producto</th>
           <th class="text-center" style="width:14%;">Tipo</th>
           <th class="text-center" style="width:9%;">Unidad</th>
-          <th class="text-center" style="width:11%;">Cantidad</th>
-          <th class="text-center" style="width:15%;">Último ingreso</th>
-          <th class="text-center" style="width:15%;">Último egreso</th>
+          <th class="text-center" style="width:13%;">Cantidad</th>
+          <th class="text-center" style="width:14%;">Último ingreso</th>
+          <th class="text-center" style="width:14%;">Último egreso</th>
+          <th class="text-center" style="width:8%;">Acciones</th>
         </tr>
       </thead>
       <tbody>
         <?php if ($stock): $n = $offset + 1; foreach ($stock as $s):
-          $cant = (int)$s['cantidad'];
-          if ($cant === 0) {
+          $cant        = (int)$s['cantidad'];
+          $cant_cajas  = (int)$s['cant_cajas'];
+          $piezas_caja = (int)$s['prod_piezas_caja'];
+          $es_doble_unidad = $piezas_caja > 1;
+          $total_equivalente = $es_doble_unidad ? ($cant + $cant_cajas * $piezas_caja) : $cant;
+          if ($total_equivalente === 0) {
             $row_class = 'danger';
-          } elseif ($cant <= 5) {
+          } elseif ($total_equivalente <= 5) {
             $row_class = 'warning';
           } else {
             $row_class = '';
@@ -179,7 +202,10 @@ $qs_filtros = '&tipo=' . urlencode($tipo_f) . '&estado=' . urlencode($estado_f) 
           </td>
           <td class="text-center"><?php echo remove_junk($s['prod_unidad']); ?></td>
           <td class="text-center">
-            <?php if ($cant === 0): ?>
+            <?php if ($es_doble_unidad): ?>
+              <div><?php echo $cant_cajas; ?> cajas cerradas</div>
+              <div><?php echo $cant; ?> <?php echo remove_junk($s['prod_unidad_pieza']); ?> sueltas</div>
+            <?php elseif ($cant === 0): ?>
               <span class="label label-danger">Sin stock</span>
             <?php elseif ($cant <= 5): ?>
               <span class="label label-warning"><?php echo $cant; ?></span>
@@ -193,9 +219,22 @@ $qs_filtros = '&tipo=' . urlencode($tipo_f) . '&estado=' . urlencode($estado_f) 
           <td class="text-center">
             <?php echo $s['last_exit'] ? read_date($s['last_exit']) : '<span class="text-muted">—</span>'; ?>
           </td>
+          <td class="text-center">
+            <?php if ($es_doble_unidad): ?>
+            <form method="POST" action="<?php echo $_SERVER['PHP_SELF']; ?>" style="display:inline;"
+              onsubmit="return confirm('¿Abrir 1 caja de <?php echo remove_junk($s['prod_nombre']); ?>? Pasará a <?php echo $piezas_caja; ?> <?php echo remove_junk($s['prod_unidad_pieza']); ?> sueltas.');">
+              <input type="hidden" name="action" value="abrir_caja">
+              <input type="hidden" name="prod_id" value="<?php echo (int)$s['prod_id']; ?>">
+              <button type="submit" class="btn btn-default btn-xs" title="Abrir caja" data-toggle="tooltip"
+                <?php echo $cant_cajas < 1 ? 'disabled' : ''; ?>>
+                <span class="glyphicon-btn-s glyphicon-inbox"></span> Abrir caja
+              </button>
+            </form>
+            <?php endif; ?>
+          </td>
         </tr>
         <?php endforeach; else: ?>
-        <tr><td colspan="8" class="text-center text-muted">No hay productos que coincidan con el filtro.</td></tr>
+        <tr><td colspan="9" class="text-center text-muted">No hay productos que coincidan con el filtro.</td></tr>
         <?php endif; ?>
       </tbody>
     </table>

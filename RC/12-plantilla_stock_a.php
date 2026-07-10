@@ -22,7 +22,7 @@ $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();
 
 $sheet->fromArray(
-  ['prod_nombre', 'prod_clave', 'prod_precio', 'prod_tipo', 'prod_unidad', 'cantidad'],
+  ['prod_nombre', 'prod_clave', 'prod_precio', 'prod_tipo', 'prod_unidad', 'cantidad', 'cant_cajas', 'ped_req_folio', 'ped_req_fecha'],
   NULL, 'A1'
 );
 

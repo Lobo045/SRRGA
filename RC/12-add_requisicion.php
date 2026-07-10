@@ -54,7 +54,11 @@ if (isset($_POST['12-add_requisicion'])) {
 }
 
 $productos = sum_all_productos();
-$tipos     = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
+$categorias = sum_all_categorias();
+$tipos = [''];
+foreach ($categorias as $c) {
+  $tipos[$c['id']] = $c['cat_nombre'];
+}
 
 // Agrupar por tipo, igual que en Nuevo Pedido
 $por_tipo = [];

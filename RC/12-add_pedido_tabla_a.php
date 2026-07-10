@@ -14,6 +14,8 @@ if ($secure_dep !== '8' && $secure_dep !== '1') {
 
 if (isset($_POST['12-add_pedido_tabla_a'])) {
   $desc      = remove_junk($_POST['ped_desc']);
+  $req_folio = remove_junk($_POST['ped_req_folio']);
+  $req_fecha = remove_junk($_POST['ped_req_fecha']);
   $checados  = isset($_POST['prod_check']) ? $_POST['prod_check'] : [];
   $cantidades = isset($_POST['cant_sol']) ? $_POST['cant_sol'] : [];
 
@@ -35,7 +37,7 @@ if (isset($_POST['12-add_pedido_tabla_a'])) {
   $r     = $db->fetch_assoc($db->query("SELECT COUNT(id) AS cnt FROM rc_sum_pedidos WHERE YEAR(first_mov)='{$year}'"));
   $folio = 'PED-' . $year . '-' . str_pad((int)$r['cnt'] + 1, 4, '0', STR_PAD_LEFT);
 
-  $ped_id = sum_add_pedido($desc, $folio, $useradd);
+  $ped_id = sum_add_pedido($desc, $folio, $useradd, $req_folio, $req_fecha);
 
   if ($ped_id) {
     foreach ($lineas as $l) {
@@ -52,7 +54,11 @@ if (isset($_POST['12-add_pedido_tabla_a'])) {
 }
 
 $productos = sum_all_productos();
-$tipos     = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
+$categorias = sum_all_categorias();
+$tipos = [''];
+foreach ($categorias as $c) {
+  $tipos[$c['id']] = $c['cat_nombre'];
+}
 
 // Agrupar por tipo, igual que en Control de Stock
 $por_tipo = [];
@@ -88,11 +94,24 @@ ksort($por_tipo);
   </div>
   <div class="panel-body">
     <div class="row">
-      <div class="col-md-8">
+      <div class="col-md-6">
         <div class="form-group">
           <label>Descripción / Motivo <small class="text-muted">(opcional)</small></label>
           <input type="text" name="ped_desc" class="form-control" maxlength="300"
             placeholder="Ej: Reposición mensual de papelería">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-group">
+          <label>Número de Requisición <small class="text-muted">(opcional)</small></label>
+          <input type="text" name="ped_req_folio" class="form-control" maxlength="20"
+            placeholder="Ej: REQ-2026-0003">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="form-group">
+          <label>Fecha de Requisición <small class="text-muted">(opcional)</small></label>
+          <input type="date" name="ped_req_fecha" class="form-control">
         </div>
       </div>
     </div>

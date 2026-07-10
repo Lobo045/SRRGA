@@ -14,6 +14,8 @@ $tables = [
     `prod_desc`   VARCHAR(300) DEFAULT NULL,
     `prod_tipo`   TINYINT(1) NOT NULL DEFAULT '1',
     `prod_unidad` VARCHAR(30) NOT NULL DEFAULT 'pza',
+    `prod_piezas_caja`  INT(11) DEFAULT NULL,
+    `prod_unidad_pieza` VARCHAR(30) DEFAULT NULL,
     `us_add`      INT(11) NOT NULL DEFAULT '0',
     `us_mod`      INT(11) NOT NULL DEFAULT '0',
     `active`      TINYINT(1) NOT NULL DEFAULT '1',
@@ -77,6 +79,7 @@ $tables = [
     `id`         INT(11) NOT NULL AUTO_INCREMENT,
     `prod_id`    INT(11) NOT NULL,
     `cantidad`   INT(11) NOT NULL DEFAULT '0',
+    `cant_cajas` INT(11) NOT NULL DEFAULT '0',
     `last_entry` DATETIME DEFAULT NULL,
     `last_exit`  DATETIME DEFAULT NULL,
     `last_mov`   DATETIME DEFAULT NULL,
@@ -154,6 +157,18 @@ $tables = [
     PRIMARY KEY (`id`),
     UNIQUE KEY `lugar_id` (`lugar_id`)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8",
+
+  'rc_sum_categorias' => "CREATE TABLE IF NOT EXISTS `rc_sum_categorias` (
+    `id`         INT(11) NOT NULL AUTO_INCREMENT,
+    `cat_nombre` VARCHAR(50) NOT NULL,
+    `cat_color`  VARCHAR(20) NOT NULL DEFAULT 'default',
+    `us_add`     INT(11) NOT NULL DEFAULT '0',
+    `us_mod`     INT(11) NOT NULL DEFAULT '0',
+    `active`     TINYINT(1) NOT NULL DEFAULT '1',
+    `first_mov`  DATETIME DEFAULT NULL,
+    `last_mov`   DATETIME DEFAULT NULL,
+    PRIMARY KEY (`id`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8",
 ];
 
 foreach ($tables as $name => $sql) {
@@ -175,6 +190,48 @@ if ((int)$col_row['c'] === 0) {
     ADD COLUMN `prod_precio` DECIMAL(10,2) NOT NULL DEFAULT '0.00' AFTER `prod_clave`");
   $ok[] = 'rc_sum_productos (prod_clave, prod_precio agregadas)';
 }
+
+// Migración: agrega ped_req_folio / ped_req_fecha si la tabla ya existía sin estas columnas
+$col_check2 = $db->query("SELECT COUNT(*) AS c FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'rc_sum_pedidos' AND column_name = 'ped_req_folio'");
+$col_row2 = $db->fetch_array($col_check2);
+if ((int)$col_row2['c'] === 0) {
+  $db->query("ALTER TABLE `rc_sum_pedidos`
+    ADD COLUMN `ped_req_folio` VARCHAR(20) DEFAULT NULL AFTER `ped_desc`,
+    ADD COLUMN `ped_req_fecha` DATE DEFAULT NULL AFTER `ped_req_folio`");
+  $ok[] = 'rc_sum_pedidos (ped_req_folio, ped_req_fecha agregadas)';
+}
+
+// Migración: agrega prod_piezas_caja / prod_unidad_pieza si la tabla ya existía sin estas columnas
+$col_check3 = $db->query("SELECT COUNT(*) AS c FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'rc_sum_productos' AND column_name = 'prod_piezas_caja'");
+$col_row3 = $db->fetch_array($col_check3);
+if ((int)$col_row3['c'] === 0) {
+  $db->query("ALTER TABLE `rc_sum_productos`
+    ADD COLUMN `prod_piezas_caja` INT(11) DEFAULT NULL AFTER `prod_unidad`,
+    ADD COLUMN `prod_unidad_pieza` VARCHAR(30) DEFAULT NULL AFTER `prod_piezas_caja`");
+  $ok[] = 'rc_sum_productos (prod_piezas_caja, prod_unidad_pieza agregadas)';
+}
+
+// Migración: agrega cant_cajas si la tabla ya existía sin esta columna
+$col_check4 = $db->query("SELECT COUNT(*) AS c FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'rc_sum_stock' AND column_name = 'cant_cajas'");
+$col_row4 = $db->fetch_array($col_check4);
+if ((int)$col_row4['c'] === 0) {
+  $db->query("ALTER TABLE `rc_sum_stock`
+    ADD COLUMN `cant_cajas` INT(11) NOT NULL DEFAULT '0' AFTER `cantidad`");
+  $ok[] = 'rc_sum_stock (cant_cajas agregada)';
+}
+
+// Siembra de las 4 categorías iniciales, conservando sus IDs (1-4) para que
+// rc_sum_productos.prod_tipo siga apuntando a lo mismo sin migrar datos.
+// INSERT IGNORE: seguro de re-ejecutar, no duplica ni pisa ediciones ya hechas.
+$date = make_date();
+$db->query("INSERT IGNORE INTO rc_sum_categorias (id, cat_nombre, cat_color, active, first_mov, last_mov) VALUES
+  (1, 'Papelería', 'info', 1, '{$date}', '{$date}'),
+  (2, 'Limpieza', 'success', 1, '{$date}', '{$date}'),
+  (3, 'Consumible/Otro', 'warning', 1, '{$date}', '{$date}'),
+  (4, 'Tóner', 'default', 1, '{$date}', '{$date}')");
 ?>
 <!DOCTYPE html>
 <html lang="es">

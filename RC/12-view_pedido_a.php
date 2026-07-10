@@ -23,8 +23,13 @@ if (!$pedido) {
 $detalle = sum_pedido_det($id);
 $estados = ['', 'Pendiente', 'Parcial', 'Completo', 'Cancelado'];
 $badges  = ['', 'warning',  'info',    'success',  'danger'];
-$tipos   = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
-$tbadges = ['', 'info',      'success',  'warning'];
+$categorias = sum_all_categorias();
+$tipos   = [''];
+$tbadges = [''];
+foreach ($categorias as $c) {
+  $tipos[$c['id']]   = $c['cat_nombre'];
+  $tbadges[$c['id']] = $c['cat_color'];
+}
 ?>
 <?php include_once('layouts/header.php'); ?>
 
@@ -78,6 +83,18 @@ $tbadges = ['', 'info',      'success',  'warning'];
       </div>
       <div class="col-md-3">
         <p><strong>Creado por:</strong><br><?php echo remove_junk($pedido['user_name']); ?></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3">
+        <p><strong>Número de Requisición:</strong><br>
+          <?php echo $pedido['ped_req_folio'] ? remove_junk($pedido['ped_req_folio']) : '<span class="text-muted">—</span>'; ?>
+        </p>
+      </div>
+      <div class="col-md-3">
+        <p><strong>Fecha de Requisición:</strong><br>
+          <?php echo $pedido['ped_req_fecha'] ? read_dateofftime($pedido['ped_req_fecha']) : '<span class="text-muted">—</span>'; ?>
+        </p>
       </div>
     </div>
     <?php if ($pedido['ped_desc']): ?>

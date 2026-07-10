@@ -14,8 +14,13 @@ if ($secure_dep !== '8' && $secure_dep !== '1') {
 
 $estados = ['', 'Pendiente', 'En Proceso', 'Editada', 'Cerrada', 'Negada', 'Cancelada'];
 $badges  = ['', 'warning',   'info',       'primary', 'success', 'danger', 'default'];
-$tipos   = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
-$tbadges = ['', 'info',      'success',  'warning'];
+$categorias = sum_all_categorias();
+$tipos   = [''];
+$tbadges = [''];
+foreach ($categorias as $c) {
+  $tipos[$c['id']]   = $c['cat_nombre'];
+  $tbadges[$c['id']] = $c['cat_color'];
+}
 
 // ── Actualizar estado / nota ─────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_estado') {

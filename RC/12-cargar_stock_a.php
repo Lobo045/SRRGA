@@ -14,13 +14,18 @@ if ($secure_dep !== '8' && $secure_dep !== '1') {
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
-$expected_headers = ['prod_nombre', 'prod_clave', 'prod_precio', 'prod_tipo', 'prod_unidad', 'cantidad'];
-$tipos_labels     = ['', 'Papelería', 'Limpieza', 'Consumible/Otro'];
-$tipo_map = [
-  'papelería'        => 1, 'papeleria'        => 1,
-  'limpieza'         => 2,
-  'consumible/otro'  => 3, 'consumible / otro' => 3,
-];
+$expected_headers = ['prod_nombre', 'prod_clave', 'prod_precio', 'prod_tipo', 'prod_unidad', 'cantidad', 'cant_cajas', 'ped_req_folio', 'ped_req_fecha'];
+
+$categorias   = sum_all_categorias();
+$tipos_labels = [''];
+$tipo_map     = [];
+$sin_acentos  = ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n'];
+foreach ($categorias as $c) {
+  $tipos_labels[$c['id']] = $c['cat_nombre'];
+  $nombre_norm = mb_strtolower(trim($c['cat_nombre']), 'UTF-8');
+  $tipo_map[$nombre_norm] = (int)$c['id'];
+  $tipo_map[strtr($nombre_norm, $sin_acentos)] = (int)$c['id']; // variante sin acentos (ej. "toner", "papeleria")
+}
 
 $vista   = 'form';
 $nuevos  = [];
@@ -43,27 +48,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     redirect('12-cargar_stock_a');
   }
 
+  // Combinar nuevos + actualizar y agrupar por combinación de requisición/fecha:
+  // cada grupo distinto se vuelve su propio pedido.
+  $todas = array_merge($pendiente['nuevos'], $pendiente['actualizar']);
+  $grupos = [];
+  foreach ($todas as $fila) {
+    $clave_grupo = $fila['req_folio'] . '|' . $fila['req_fecha'];
+    $grupos[$clave_grupo]['req_folio'] = $fila['req_folio'];
+    $grupos[$clave_grupo]['req_fecha'] = $fila['req_fecha'];
+    $grupos[$clave_grupo]['filas'][] = $fila;
+  }
+
+  $year = date('Y');
+  $r    = $db->fetch_assoc($db->query("SELECT COUNT(id) AS cnt FROM rc_sum_pedidos WHERE YEAR(first_mov)='{$year}'"));
+  $consecutivo = (int)$r['cnt'];
+
   $n_nuevos = 0;
-  foreach ($pendiente['nuevos'] as $fila) {
-    $prod_id = (int)sum_add_producto($fila['nombre'], $fila['clave'], $fila['precio'], '', $fila['tipo'], $fila['unidad'], $useradd);
-    if ($prod_id) {
-      sum_update_stock_add($prod_id, $fila['cantidad']);
-      $n_nuevos++;
-    }
-  }
-
   $n_actualizados = 0;
-  foreach ($pendiente['actualizar'] as $fila) {
-    $ok = sum_update_producto($fila['id'], $fila['nombre'], $fila['clave'], $fila['precio'], $fila['desc_actual'], $fila['tipo'], $fila['unidad'], $useradd);
-    if ($ok) {
-      sum_update_stock_add($fila['id'], $fila['cantidad']);
-      $n_actualizados++;
+  $folios_creados = [];
+
+  foreach ($grupos as $grupo) {
+    $consecutivo++;
+    $folio_pedido = 'PED-' . $year . '-' . str_pad($consecutivo, 4, '0', STR_PAD_LEFT);
+    $folios_creados[] = $folio_pedido;
+
+    $ped_id = sum_add_pedido('Carga de stock inicial vía Excel', $folio_pedido, $useradd, $grupo['req_folio'], $grupo['req_fecha']);
+
+    foreach ($grupo['filas'] as $fila) {
+      // Total en piezas equivalentes, para que el detalle del pedido muestre una
+      // sola cifra trazable sin importar cómo quedó repartido el stock (cajas/piezas).
+      $total_piezas = $fila['cantidad'] + $fila['cant_cajas'] * $fila['piezas_caja'];
+
+      if (isset($fila['id'])) {
+        // Actualizar producto existente (sin tocar su configuración de doble-unidad)
+        $ok = sum_update_producto($fila['id'], $fila['nombre'], $fila['clave'], $fila['precio'], $fila['desc_actual'], $fila['tipo'], $fila['unidad'], $useradd);
+        if ($ok) {
+          sum_add_pedido_det_recibido($ped_id, $fila['id'], $total_piezas);
+          sum_update_stock_add_full($fila['id'], $fila['cantidad'], $fila['cant_cajas']);
+          $n_actualizados++;
+        }
+      } else {
+        // Producto nuevo (siempre de unidad única, no se puede activar doble-unidad desde el Excel)
+        $prod_id = (int)sum_add_producto($fila['nombre'], $fila['clave'], $fila['precio'], '', $fila['tipo'], $fila['unidad'], $useradd);
+        if ($prod_id) {
+          sum_add_pedido_det_recibido($ped_id, $prod_id, $total_piezas);
+          sum_update_stock_add_full($prod_id, $fila['cantidad'], $fila['cant_cajas']);
+          $n_nuevos++;
+        }
+      }
     }
+
+    sum_update_pedido_estado($ped_id);
+    sum_log('rc_sum_pedidos', $ped_id, 'CREAR', "Folio: {$folio_pedido} (carga Excel, Req: {$grupo['req_folio']})", $useradd);
   }
 
-  sum_log('rc_sum_productos', 0, 'CARGA_MASIVA_STOCK', "{$n_nuevos} nuevos, {$n_actualizados} actualizados", $useradd);
+  $lista_folios = implode(', ', $folios_creados);
+  $n_pedidos = count($folios_creados);
+  $texto_pedidos = $n_pedidos === 1 ? "1 pedido creado ({$lista_folios})" : "{$n_pedidos} pedidos creados ({$lista_folios})";
 
-  $session->msg('s', "Carga completada: {$n_nuevos} productos nuevos, {$n_actualizados} actualizados.");
+  $session->msg('s', "Carga completada: {$texto_pedidos}. {$n_nuevos} productos nuevos, {$n_actualizados} actualizados en total.");
   redirect('12-cat_producto_a');
 }
 
@@ -88,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     redirect('12-cargar_stock_a');
   }
 
-  $header = array_map(function ($h) { return strtolower(trim((string)$h)); }, array_slice($rows[0], 0, 6));
+  $header = array_map(function ($h) { return strtolower(trim((string)$h)); }, array_slice($rows[0], 0, 9));
   if ($header !== $expected_headers) {
     $session->msg('d', 'Los encabezados del archivo no coinciden con la plantilla. Se esperaba: ' . implode(', ', $expected_headers) . '.');
     redirect('12-cargar_stock_a');
@@ -108,6 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $tipo_raw   = trim((string)($row[3] ?? ''));
     $unidad     = trim((string)($row[4] ?? ''));
     $cant_raw   = str_replace(',', '', trim((string)($row[5] ?? '')));
+    $cant_cajas_raw = str_replace(',', '', trim((string)($row[6] ?? '')));
+    $req_folio_raw = trim((string)($row[7] ?? ''));
+    $req_fecha_raw = trim((string)($row[8] ?? ''));
 
     $fila_errores = [];
 
@@ -126,22 +172,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       $fila_errores[] = 'cantidad inválida';
     }
 
+    // cant_cajas es opcional (vacío = 0), pero solo se permite un valor > 0 si el
+    // producto ya está marcado como doble-unidad en el catálogo (no se puede activar
+    // doble-unidad desde este Excel).
+    $existente   = sum_find_producto_by_clave($clave);
+    $piezas_caja = $existente ? (int)$existente['prod_piezas_caja'] : 0;
+    $cant_cajas_raw = $cant_cajas_raw === '' ? '0' : $cant_cajas_raw;
+    if (!is_numeric($cant_cajas_raw) || (int)$cant_cajas_raw < 0) {
+      $fila_errores[] = 'cajas cerradas inválido';
+    } elseif ((int)$cant_cajas_raw > 0 && $piezas_caja <= 1) {
+      $fila_errores[] = 'cajas cerradas debe ser 0 (este producto no está marcado como doble-unidad en el catálogo)';
+    }
+
+    if ($req_folio_raw === '') $fila_errores[] = 'número de requisición vacío';
+    if (strlen($req_folio_raw) > 20) $fila_errores[] = 'número de requisición demasiado largo (máx. 20 caracteres)';
+
+    $req_fecha_norm = null;
+    if ($req_fecha_raw === '') {
+      $fila_errores[] = 'fecha de requisición vacía';
+    } else {
+      $req_fecha_ts = strtotime($req_fecha_raw);
+      if ($req_fecha_ts === false) {
+        $fila_errores[] = "fecha de requisición \"{$req_fecha_raw}\" no reconocida";
+      } else {
+        $req_fecha_norm = date('Y-m-d', $req_fecha_ts);
+      }
+    }
+
     if (!empty($fila_errores)) {
       $errores[] = ['fila' => $num_fila, 'motivo' => implode('; ', $fila_errores)];
       continue;
     }
-    
+
     $data = [
-      'fila'     => $num_fila,
-      'nombre'   => $nombre,
-      'clave'    => $clave,
-      'precio'   => (float)$precio_raw,
-      'tipo'     => $tipo,
-      'unidad'   => strtolower($unidad),
-      'cantidad' => (int)$cant_raw,
+      'fila'        => $num_fila,
+      'nombre'      => $nombre,
+      'clave'       => $clave,
+      'precio'      => (float)$precio_raw,
+      'tipo'        => $tipo,
+      'unidad'      => strtolower($unidad),
+      'cantidad'    => (int)$cant_raw,
+      'cant_cajas'  => (int)$cant_cajas_raw,
+      'piezas_caja' => $piezas_caja,
+      'req_folio'   => $req_folio_raw,
+      'req_fecha'   => $req_fecha_norm,
     ];
 
-    $existente = sum_find_producto_by_clave($clave);
     if ($existente) {
       $data['id']          = (int)$existente['id'];
       $data['desc_actual'] = $existente['prod_desc'];
@@ -205,7 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     <h4>Productos nuevos</h4>
     <table class="table table-bordered table-striped">
       <thead>
-        <tr><th>Fila</th><th>Nombre</th><th>Clave</th><th>Precio</th><th>Tipo</th><th>Unidad</th><th>Cantidad</th></tr>
+        <tr><th>Fila</th><th>Nombre</th><th>Clave</th><th>Precio</th><th>Tipo</th><th>Unidad</th><th>Cantidad</th><th>Cajas cerradas</th><th>Requisición</th><th>Fecha</th></tr>
       </thead>
       <tbody>
         <?php foreach ($nuevos as $f): ?>
@@ -217,6 +293,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
           <td><?php echo $tipos_labels[$f['tipo']]; ?></td>
           <td><?php echo htmlspecialchars($f['unidad'], ENT_QUOTES); ?></td>
           <td><strong><?php echo (int)$f['cantidad']; ?></strong></td>
+          <td><?php echo (int)$f['cant_cajas'] > 0 ? (int)$f['cant_cajas'] : '<span class="text-muted">—</span>'; ?></td>
+          <td><?php echo htmlspecialchars($f['req_folio'], ENT_QUOTES); ?></td>
+          <td><?php echo read_dateofftime($f['req_fecha']); ?></td>
         </tr>
         <?php endforeach; ?>
       </tbody>
@@ -227,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     <h4>Productos que se actualizarán (la cantidad se suma a su stock actual)</h4>
     <table class="table table-bordered table-striped">
       <thead>
-        <tr><th>Fila</th><th>Nombre</th><th>Clave</th><th>Precio</th><th>Tipo</th><th>Unidad</th><th>Cantidad a sumar</th></tr>
+        <tr><th>Fila</th><th>Nombre</th><th>Clave</th><th>Precio</th><th>Tipo</th><th>Unidad</th><th>Cantidad a sumar</th><th>Cajas a sumar</th><th>Requisición</th><th>Fecha</th></tr>
       </thead>
       <tbody>
         <?php foreach ($actualizar as $f): ?>
@@ -239,6 +318,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
           <td><?php echo $tipos_labels[$f['tipo']]; ?></td>
           <td><?php echo htmlspecialchars($f['unidad'], ENT_QUOTES); ?></td>
           <td><strong>+<?php echo (int)$f['cantidad']; ?></strong></td>
+          <td><?php echo (int)$f['cant_cajas'] > 0 ? '+' . (int)$f['cant_cajas'] : '<span class="text-muted">—</span>'; ?></td>
+          <td><?php echo htmlspecialchars($f['req_folio'], ENT_QUOTES); ?></td>
+          <td><?php echo read_dateofftime($f['req_fecha']); ?></td>
         </tr>
         <?php endforeach; ?>
       </tbody>
@@ -297,6 +379,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
           <th>prod_tipo</th>
           <th>prod_unidad</th>
           <th>cantidad</th>
+          <th>cant_cajas</th>
+          <th>ped_req_folio</th>
+          <th>ped_req_fecha</th>
         </tr>
       </thead>
       <tbody>
@@ -306,11 +391,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
           <td>Obligatorio, numérico</td>
           <td>Obligatorio: Papelería, Limpieza o Consumible/Otro</td>
           <td>Obligatorio (ej. pieza, caja, paquete…)</td>
-          <td>Obligatorio, numérico (0 en adelante)</td>
+          <td>Obligatorio, numérico (0 en adelante). Piezas sueltas.</td>
+          <td>Opcional (0 en adelante). Cajas cerradas — solo si el producto ya está marcado como doble-unidad en el catálogo.</td>
+          <td>Obligatorio, número de requisición</td>
+          <td>Obligatorio, fecha de requisición</td>
         </tr>
       </tbody>
     </table>
     <p class="text-muted">Si la clave de una fila ya existe en el catálogo, ese producto se actualiza y la cantidad se suma a su stock actual. Si no existe (o viene vacía), se crea un producto nuevo.</p>
+    <p class="text-muted">Cada combinación distinta de número/fecha de requisición genera su propio pedido — si tu archivo trae varias requisiciones distintas, se crea un pedido por cada una.</p>
+    <p class="text-muted">La columna <code>cant_cajas</code> solo aplica a productos que se compran por caja y se reparten por pieza (configurado en el catálogo). Para el resto de los productos debe venir vacía o en 0.</p>
   </div>
 </div></div></div>
 
