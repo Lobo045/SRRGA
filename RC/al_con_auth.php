@@ -68,9 +68,9 @@
           $pages = new Paginator;
           $pages->default_ipp = 10;
 
-          $sql_forms = $db->query("SELECT * from ofi_consuper;");
+          $sql_forms = $db->query("SELECT COUNT(*) AS total from ofi_consuper;");
 
-          $pages->items_total = $sql_forms->num_rows;
+          $pages->items_total = (int)$db->fetch_assoc($sql_forms)['total'];
           $pages->mid_range = 9;
           $pages->paginate();	
           $result	=	$db->query(

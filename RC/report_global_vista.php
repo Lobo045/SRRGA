@@ -69,25 +69,15 @@
 ?>
 
 <?php //Consultas
- $c_actpro         = count_by_idfechusrepglob($date1,$date2,'act_process');
+ // NOTA: se removieron 13 consultas cuyo resultado nunca se leía en esta página
+ // (c_actpro, c_actproopen, c_actproopenact, c_actpropro, c_actproproact, c_actprores,
+ // c_actproerr, c_actproerract, c_actprocerr, c_actnac, c_actdef, c_actmatri, c_actdivor).
  $c_actproact      = count_by_idactfetchusrepglob($date1,$date2,'act_process');
- $c_actproopen     = count_by_idopenusrepglob($date1,$date2,'act_process');
- $c_actproopenact  = count_by_idactopenusrepglob($date1,$date2,'act_process');
- $c_actpropro      = count_by_idprocusrepglob($date1,$date2,'act_process');
- $c_actproproact   = count_by_idactprocusrepglob($date1,$date2,'act_process');
- $c_actprores      = count_by_idresusrepglob($date1,$date2,'act_process');
  $c_actproresact   = count_by_idactresusrepglob($date1,$date2,'act_process');
- $c_actproerr      = count_by_iderrusrepglob($date1,$date2,'act_process');
- $c_actproerract   = count_by_idacterrusrepglob($date1,$date2,'act_process');
- $c_actprocerr     = count_by_idcerrusrepglob($date1,$date2,'act_process');
  $c_actprocerract  = count_by_idactcerrusrepglob($date1,$date2,'act_process');
- $c_actnac         = count_by_idnacusrepglob($date1,$date2,'act_process');
  $c_actnacact      = count_by_idnacactusrepglob($date1,$date2,'act_process');
- $c_actdef         = count_by_iddefusrepglob($date1,$date2,'act_process');
  $c_actnacdef      = count_by_iddefactusrepglob($date1,$date2,'act_process');
- $c_actmatri       = count_by_idmatriusrepglob($date1,$date2,'act_process');
  $c_actnacmatri    = count_by_idmatriactusrepglob($date1,$date2,'act_process');
- $c_actdivor       = count_by_iddivorusrepglob($date1,$date2,'act_process');
  $c_actnacdivor    = count_by_iddivoractusrepglob($date1,$date2,'act_process');
  $c_actrecon       = count_by_idrecoactusrepglob($date1,$date2,'act_process');
  $c_actadop        = count_by_idadopactusrepglob($date1,$date2,'act_process');
