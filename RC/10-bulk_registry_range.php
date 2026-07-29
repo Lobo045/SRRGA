@@ -111,6 +111,22 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
   }
 
   $db->query("START TRANSACTION");
+
+  // Folios que ya existían antes de este guardado: si el cliente los reenvía
+  // (reintento por timeout, doble clic, página en caché), no deben volver a
+  // descontarse de "restantes" porque ya se descontaron la primera vez.
+  $fo_homo_list = implode(',', array_map('intval', array_keys($fo_homos_vistos)));
+  $ya_existian  = [];
+  $existentes_rows = find_by_sql("
+    SELECT fo_homo FROM formato_almacen
+    WHERE lugar       = $place_int
+      AND select_type = $select_type_int
+      AND fo_homo IN ($fo_homo_list)
+  ");
+  foreach ($existentes_rows as $er) {
+    $ya_existian[intval($er['fo_homo'])] = true;
+  }
+
   $db->query("
     INSERT INTO formato_almacen
       (fo_homo, select_type, lugar, date_reg, registro, precio, banca, Ref_Banca, date_dept, fo_sis, fo_uni)
@@ -135,9 +151,10 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
       AND fk.process      = 1
   ");
 
-  // Contar cuántos folios guardados pertenecen a cada format_key
+  // Contar cuántos folios NUEVOS (no existían antes) pertenecen a cada format_key
   $conteo_por_fk = [];
   foreach ($fo_homos_vistos as $fo_homo => $v) {
+    if (isset($ya_existian[$fo_homo])) continue; // ya se descontó restantes cuando se guardó la primera vez
     foreach ($fk_rangos as $fk) {
       if ($fo_homo >= intval($fk['ra1_entr']) && $fo_homo <= intval($fk['ra2_entr'])) {
         $fk_id = intval($fk['id']);
@@ -147,9 +164,10 @@ if (isset($_POST['action']) && $_POST['action'] === 'bulk_save') {
     }
   }
 
-  // Restar a cada format_key solo los folios que le corresponden
+  // Restar a cada format_key solo los folios nuevos que le corresponden,
+  // sin dejar nunca que "restantes" baje de 0 (red de seguridad final).
   foreach ($conteo_por_fk as $fk_id => $fk_count) {
-    $db->query("UPDATE format_key SET restantes = restantes - $fk_count WHERE id = $fk_id");
+    $db->query("UPDATE format_key SET restantes = GREATEST(restantes - $fk_count, 0) WHERE id = $fk_id");
   }
   $db->query("COMMIT");
 
@@ -469,7 +487,6 @@ $('#guardarTodo').on('click', function(e) {
 
   var data = recolectarFilas();
 
-  // Partir en chunks de CHUNK_SIZE
   var chunks = [];
   for (var i = 0; i < data.length; i += CHUNK_SIZE) {
     chunks.push(data.slice(i, i + CHUNK_SIZE));
@@ -490,9 +507,6 @@ $('#guardarTodo').on('click', function(e) {
 });
 
 <?php if ($select_type === '2'): ?>
-// Vista previa de precio (Formato Homologado): se recalcula solo cuando el
-// usuario cambia el Tipo de Formato o la Fecha de Registro de una fila; el
-// precio real y definitivo siempre se recalcula en el servidor al guardar.
 function actualizarPrecioPreview($fila) {
   var $celda = $fila.find('td.precio-preview');
   if (!$celda.length) return;

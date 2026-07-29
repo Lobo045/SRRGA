@@ -48,18 +48,18 @@
   }   
   $output_types .=  $all_names_types[$i]['doc_type'];
 
-  $Day            = date('d');
-  $Month          = (int)date('m');
-  $Year           = date('Y');
+  $temp_fecha = substr($doc_info[0]['last_move'],0,10);
+  // $temp_fecha = $doc_info[0]['first_move'];
+  $fechaArray = explode("-", $temp_fecha);
+
+  $Day            = $fechaArray[0];
+  $Month          = (int)$fechaArray[1];
+  $Year           = $fechaArray[2];
 
   $montday = $meses[$Month];
 
 
   $fecha_hoy = $Day.' de '.$montday.' de '.$Year;
-
-
-  $temp_fecha = substr($doc_info[0]['last_move'],0,10);
-  $fechaArray = explode("-", $temp_fecha);
 
   $doc_year = $fechaArray[0];
   $doc_month = (int)$fechaArray[1];

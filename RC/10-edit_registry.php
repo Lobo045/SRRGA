@@ -298,7 +298,8 @@ function showSelectedMenu1() {
 
         <td class="text-center" style="width: 5%;">
           <label for="data-1">No. DE FOLIO HOMOLOGADO:</label>
-          <input value="<?php echo $alam[0]['fo_homo'] ?>" id="data-1" type="text" class="form-control text-center" name="data-1" placeholder="No." title="Cantidad de Subsidios solicitados." data-toggle="tooltip" >
+          <input type="hidden" value="<?php print_r($alam[0]['fo_homo'])?>" id="data-01" type="text" class="form-control" name="data-1" placeholder="#" title="Numero de folio" data-toggle="tooltip">
+          <input value="<?php echo $alam[0]['fo_homo'] ?>" id="data-1" type="text" class="form-control text-center" name="data-1" placeholder="No." title="Cantidad de Subsidios solicitados." data-toggle="tooltip" disabled>
         </td>
         <td class="text-center" style="width: 10%;">
           <label for="data-2">FOLIO SISTEMA:</label>

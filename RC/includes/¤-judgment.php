@@ -3,7 +3,7 @@
 
 function ¤_view_open_table(){
   global $db;
-  $sql   =" SELECT id,id_binnacle_rc,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg,first_move FROM rc_jucio WHERE time_type = 0 LIMIT 10 ORDER BY id ASC";
+  $sql   =" SELECT id,id_binnacle_rc,id_user_reg,acto,acta,curp,nom,ap_pat,ap_mat,last_move,fech_reg,first_move FROM rc_jucio WHERE time_type = 0 ORDER BY id DESC";
   return find_by_sql($sql);
 }
 

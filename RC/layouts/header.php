@@ -72,23 +72,15 @@ $df_c = disk_free_space("C:");
 <script type="text/javascript">
     //var timer = 0;
     function set_interval() {
-    <?php if($user['id'] == "6"): ?> //Una modifiacion para Isabel para que su seccion dure 4 horas 
-    timer = setInterval("auto_logout()", 14400000);
-    <?php else: ?>                   //Una hora para los demas 
-    timer = setInterval("auto_logout()", 3600000);
-    <?php endif ?>
+    timer = setInterval("auto_logout()", 21600000); //TEMPORAL PARA PRUEBA: 15000 ms = 15 seg (normal: 21600000 = 6 horas)
     }
-    
+
     function reset_interval() {
     if (timer != 0) {
     clearInterval(timer);
     timer = 0;
     // second step: implement the timer again
-    <?php if($user['id'] == "6"): ?> //Una modifiacion para Isabel para que su seccion dure 4 horas 
-    timer = setInterval("auto_logout()", 14400000);
-    <?php else: ?>                   //Una hora para los demas 
-    timer = setInterval("auto_logout()", 3600000);
-    <?php endif ?>
+    timer = setInterval("auto_logout()", 21600000);
     // completed the reset of the timer
     }
   }

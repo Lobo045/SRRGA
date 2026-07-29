@@ -2087,7 +2087,7 @@ function lookup_formatokey($id){
 
   function get_delivered_mes($select_type, $place, $start, $end){
     global $db;
-    $sql = "SELECT DISTINCT d.format_delive, d.id as id_find, f.id
+    $sql = "SELECT DISTINCT d.format_delive, d.id as id_find, d.first_mov, f.id
             FROM format_key f
             LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
             WHERE d.first_mov BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' AND f.pla_ent = $place AND f.select_type = $select_type AND f.last_move LIMIT 4;";
@@ -2121,22 +2121,122 @@ function lookup_formatokey($id){
   function get_folios_mes_full($select_type, $place, $start, $end)
   {
     global $db;
+    // usados_en_mes/ultimo_usado son acumulados hasta el fin del mes ($end),
+    // no solo lo registrado dentro del mes: un folio usado antes del mes ya
+    // cuenta como consumido, y uno usado despues del mes todavia cuenta como restante.
+    //
+    // El remanente se calcula con "format_delive - usados_en_mes" (al corte
+    // $end) en vez de leer "f.restantes": ese campo es un contador EN VIVO que
+    // se sigue decrementando despues de $end, asi que un lote que si tenia
+    // folios disponibles al cierre del mes puede aparecer con restantes = 0
+    // para cuando se genera el reporte (si esos folios se usaron en un mes
+    // posterior).
+    //
+    // Pero no basta con "remanente > 0": cada vez que se da de alta una caja
+    // nueva (10-add_key_format.php) TODAS las cajas anteriores de ese lugar se
+    // cierran de forma administrativa (quedan retiradas aunque nunca se hayan
+    // agotado sus folios). Si solo filtramos por remanente > 0, esas cajas
+    // viejas y jamas usadas reaparecen y desplazan a las cajas realmente
+    // vigentes del "ORDER BY id ASC LIMIT 4".
+    // Por eso solo se toma(n) la(s) caja(s) del ULTIMO lote de alta asignado
+    // hasta $end (MAX(d.assign_form_mov) entre las que ya estaban asignadas
+    // para esa fecha). Se agrupa por fecha de asignacion y no por MAX(d.id):
+    // un mismo alta puede registrar varias cajas consecutivas (ej. 2 cajas
+    // con el mismo assign_form_mov, una con folios ya usados y la siguiente
+    // todavia sin tocar); filtrar solo por el id mas alto dejaba fuera el
+    // remanente de la caja "hermana" que si sigue en uso.
     $sql = "SELECT d.id as id_find, d.ra1_entr, d.ra2_entr, d.format_delive, f.restantes,
-                   COUNT(a.fo_homo) AS usados_en_mes,
+                   COUNT(DISTINCT a.fo_homo) AS usados_en_mes,
                    MAX(a.fo_homo)   AS ultimo_usado,
-                   MIN(a.fo_homo)   AS primero_usado
+                   MIN(a.fo_homo)   AS primero_usado,
+                   (d.format_delive - COUNT(DISTINCT a.fo_homo)) AS remanente_hist
             FROM format_key f
             LEFT JOIN rc_format_delivery d ON d.id = f.id_fo_pro
             LEFT JOIN formato_almacen a
               ON  a.fo_homo BETWEEN d.ra1_entr AND d.ra2_entr
               AND a.select_type = f.select_type
               AND a.lugar       = f.pla_ent
-              AND a.date_reg    BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-            WHERE f.pla_ent = {$place} AND f.select_type = {$select_type} AND f.restantes != 0
+              AND a.date_reg    <= '{$end} 23:59:59'
+            WHERE f.pla_ent = {$place} AND f.select_type = {$select_type}
+              AND d.assign_form_mov <= '{$end} 23:59:59'
+              AND d.assign_form_mov = (
+                    SELECT MAX(d2.assign_form_mov)
+                    FROM format_key f2
+                    JOIN rc_format_delivery d2 ON d2.id = f2.id_fo_pro
+                    WHERE f2.pla_ent = {$place} AND f2.select_type = {$select_type}
+                      AND d2.assign_form_mov <= '{$end} 23:59:59'
+                  )
             GROUP BY d.id
+            HAVING remanente_hist > 0
             ORDER BY d.id
             LIMIT 4";
     return find_by_sql($sql);
+  }
+
+  // Encuentra el folio disponible mas bajo dentro de un lote (ra1..ra2) que no
+  // se haya usado hasta la fecha de corte. A diferencia de "ultimo_usado + 1",
+  // esto detecta folios saltados (ej. el 31 no registrado aunque ya se uso el 40).
+  // Tambien regresa "hasta_hueco": donde termina ESE primer hueco especificamente
+  // (el folio justo antes de que el uso se reanude), por si el uso continua
+  // despues del hueco en vez de llegar hasta el final del lote.
+  function get_primer_folio_restante($select_type, $place, $ra1, $ra2, $end)
+  {
+    global $db;
+    $ra1 = (int)$ra1;
+    $ra2 = (int)$ra2;
+    $sql = "
+      SELECT MIN(candidato) AS primer_restante
+      FROM (
+        SELECT
+          CASE
+            WHEN fila = 1 AND fo_homo > {$ra1} THEN {$ra1}
+            WHEN fo_homo - anterior > 1 THEN anterior + 1
+          END AS candidato
+        FROM (
+          SELECT
+            fo_homo,
+            LAG(fo_homo) OVER (ORDER BY fo_homo)        AS anterior,
+            ROW_NUMBER()  OVER (ORDER BY fo_homo)        AS fila
+          FROM (
+            SELECT DISTINCT fo_homo
+            FROM formato_almacen
+            WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+              AND select_type = {$select_type}
+              AND lugar       = {$place}
+              AND date_reg   <= '{$end} 23:59:59'
+          ) usados
+        ) huecos
+        UNION ALL
+        SELECT
+          CASE
+            WHEN MAX(fo_homo) IS NULL THEN {$ra1}
+            WHEN MAX(fo_homo) < {$ra2} THEN MAX(fo_homo) + 1
+          END AS candidato
+        FROM formato_almacen
+        WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+          AND select_type = {$select_type}
+          AND lugar       = {$place}
+          AND date_reg   <= '{$end} 23:59:59'
+      ) todos
+      WHERE candidato IS NOT NULL";
+    $resultado = find_by_sql($sql);
+    $primer = isset($resultado[0]['primer_restante']) ? (int)$resultado[0]['primer_restante'] : null;
+
+    $hasta_hueco = $ra2;
+    if ($primer !== null) {
+      $sql_siguiente = "SELECT MIN(fo_homo) AS siguiente_usado
+                         FROM formato_almacen
+                         WHERE fo_homo > {$primer} AND fo_homo <= {$ra2}
+                           AND select_type = {$select_type}
+                           AND lugar       = {$place}
+                           AND date_reg   <= '{$end} 23:59:59'";
+      $siguiente = find_by_sql($sql_siguiente);
+      if (isset($siguiente[0]['siguiente_usado']) && $siguiente[0]['siguiente_usado'] !== null) {
+        $hasta_hueco = (int)$siguiente[0]['siguiente_usado'] - 1;
+      }
+    }
+
+    return [['primer_restante' => $primer, 'hasta_hueco' => $hasta_hueco]];
   }
 
   function get_name_doc_anot($place){
@@ -2164,5 +2264,12 @@ function lookup_formatokey($id){
   return find_by_sql($sql);
   }
 
+  function find_nom_oficial($place){
+  global $db;
+  $sql  ="SELECT a.place, u.name, u.ap_pat, u.ap_mat FROM places a
+          LEFT JOIN users u on u.id = a.pla_resp
+          WHERE a.id=$place and a.active='1' LIMIT 1;";
+  return find_by_sql($sql);
+  }
 
 ?>

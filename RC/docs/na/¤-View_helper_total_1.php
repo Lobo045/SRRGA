@@ -395,7 +395,7 @@ $doc_total =
             reglamento respectivo, solicito se tenga recibida mi promoción con el documento(s) público(s) que
             exhibió y se dicte la resolución que corresponda.</p>
           <p style="text-align: center; font-size: 13px;"><strong>&quot;PROTESTO LO NECESARIO&quot;</strong></p>
-          <p style="text-align: center; font-size: 13px;">Monterrey, N.L. a '.$fecha_hoy.'</p>'.$signature.'
+          <p style="text-align: center; font-size: 13px;">Monterrey, N.L. a '.$doc_fecha_hoy.'</p>'.$signature.'
           <p style="text-align: right;"><span style="font-size: 11px;">ELABORO: '. $uc[0][0].'2026
                   
               </span></p>

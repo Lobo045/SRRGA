@@ -73,14 +73,14 @@ $df_c = disk_free_space("C:");
 <script type="text/javascript">
     //var timer = 0;
     function set_interval() {
-      timer = setInterval("auto_logout()", 3600000); //3600000 ms = 1hora
+      timer = setInterval("auto_logout()", 21600000); //TEMPORAL PARA PRUEBA: 15000 ms = 15 seg (normal: 21600000 = 6 horas)
     }
     function reset_interval() {
     if (timer != 0) {
     clearInterval(timer);
     timer = 0;
     // second step: implement the timer again
-    timer = setInterval("auto_logout()", 3600000);
+    timer = setInterval("auto_logout()", 21600000);
     // completed the reset of the timer
     }
   }

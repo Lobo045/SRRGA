@@ -43,23 +43,32 @@
 
   <?php if($usdept === $menu['menu_dept']): //Menu?>
     <ul>
+      <?php
+        // 1 sola consulta para los submenus de todos los items,
+        // en vez de 2 consultas (count_inmenu_submenu + menu_inmenu_4) por item.
+        // Nota: el "$submenu > 1" original comparaba un array contra un int,
+        // lo cual en PHP siempre es true (un array siempre es "mayor" que un
+        // escalar) -- es decir, el wrapper <ul class="nav submenu"> ya se
+        // renderizaba siempre, con o sin items adentro. Se preserva ese
+        // mismo comportamiento aqui, solo que sin la consulta redundante.
+        $menu_ids_all = array();
+        foreach ($menu_name as $mena) { $menu_ids_all[] = remove_junk($mena['id']); }
+        $sub_menu_all = menu_inmenu_4_batch($menu_ids_all,$uslevel);
+      ?>
       <?php foreach ($menu_name as $mena): ?>
 
-        <?php 
+        <?php
           $id_menu  = remove_junk($mena['id']);
-          $submenu  = count_inmenu_submenu($id_menu,$uslevel);
-          $sub_menu = menu_inmenu_4($id_menu,$uslevel);?>
+          $sub_menu = isset($sub_menu_all[$id_menu]) ? $sub_menu_all[$id_menu] : array();?>
           <li>
             <a href="<?php echo remove_junk($mena['menu_href']);?>" class="submenu-toggle">
               <span style="text-shadow: 1px 1px 1px #454545; color:<?php echo remove_junk($mena['menu_style']);?>;" class="glyphicon <?php echo remove_junk($mena['menu_glyphicon']);?>"></span><span><?php echo remove_junk($mena['menu_name']);?></span>
             </a>
-              <?php if($submenu > 1): //Submenu?>
                   <ul class="nav submenu">
                   <?php foreach ($sub_menu as $smena): ?>
                     <li><a style="color:black;" href="<?php echo remove_junk($smena['menu_href']);?>"><?php echo remove_junk($smena['menu_name']);?></a></li>
                   <?php endforeach;?>
                   </ul>
-              <?php endif; //Submenu?>
           </li>
       <?php endforeach;?>
     </ul>

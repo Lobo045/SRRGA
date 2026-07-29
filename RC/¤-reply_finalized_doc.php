@@ -9,6 +9,9 @@
   $place_equip = $_REQUEST['RC'];
   $inhumation_f = ¤_table_all(1);
 
+  $search = isset($_GET['search']) ? $db->escape(trim($_GET['search'])) : '';
+  $where  = $search !== '' ? "AND (a.curp LIKE '%{$search}%' OR a.acta LIKE '%{$search}%' OR a.nom LIKE '%{$search}%' OR a.ap_pat LIKE '%{$search}%' OR a.ap_mat LIKE '%{$search}%')" : '';
+
 ?>
 
 <?php include_once('layouts/header.php'); ?>
@@ -29,20 +32,33 @@
     </div>   
 
     <div class="panel-body">
+
+    <form method="get" action="" class="form-inline" style="margin-bottom:12px;">
+      <div class="input-group" style="max-width:350px;">
+        <input type="text" name="search" class="form-control" placeholder="Buscar por CURP, acta o nombre..." value="<?php echo htmlspecialchars($search); ?>">
+        <span class="input-group-btn">
+          <button class="btn btn-primary" type="submit" hidden></button>
+          <?php if($search !== ''): ?>
+          <a href="¤-reply_finalized_doc" class="btn btn-default" title="Limpiar"><span class="glyphicon glyphicon-remove"></span></a>
+          <?php endif; ?>
+        </span>
+      </div>
+    </form>
+
     <?php
-      $condition		.=	"1"; 
+      $condition		.=	"1";
       $area  = remove_junk(ucfirst($user['user_dept']));
       //Main query
       $pages = new Paginator;
       $pages->default_ipp = 10;
       $sql_forms = $box_rem = $db->query
-      ("SELECT DISTINCT id FROM rc_jucio WHERE time_type = 1 ORDER BY last_move DESC");
+      ("SELECT DISTINCT a.id FROM rc_jucio a WHERE a.time_type = 1 {$where} ORDER BY a.last_move DESC");
       $pages->items_total = $sql_forms->num_rows;
       $pages->mid_range = 9;
-      $pages->paginate();	     
+      $pages->paginate();
       $result	=	$db->query
-      ("SELECT * FROM rc_jucio a WHERE time_type = 1 GROUP BY a.last_move DESC".$pages->limit."
-      "); 
+      ("SELECT * FROM rc_jucio a WHERE a.time_type = 1 {$where} GROUP BY a.last_move DESC".$pages->limit."
+      ");
     ?>
     <div>
       <div>

@@ -94,7 +94,7 @@
                     CIVIL</strong></span></p>
         <p style="text-align: center; text-align: CENTER;"><strong><span style="font-size: 12px;">MARGINAL DE ACLARACIÓN</span></strong></p>
         <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
-                Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
+                Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '. $doc_fecha_hoy.',
                 referente al jucio Administrativo de ACLARACIÓN, promovido por '.$comp_answer .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
                 el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levantada por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de '.$doc_info[0]['municipio'] .', N.L. a
@@ -115,7 +115,7 @@
           <div style="text-align: right; font-size: 9px;" >
             <p style="text-align: left;">Se hace la presente Anotación Marginal de conformidad con 
             el Artículo 138 del Código Civil del Estado de Nuevo León en vigor. DOY FÉ</p>
-            <p style="text-align: right;">Monterrey N.L. '.$fecha_hoy.'</p>
+            <p style="text-align: right;">Monterrey N.L. '.$doc_fecha_hoy.'</p>
             <p style="text-align: right;">'.$doc_info[0]['director'].'</p>
             <p style="text-align: right;">DIRECTOR GENERAL DEL REGISTRO CIVIL</p>
             <p style="text-align: right;">DIRECCIÓN</p>
@@ -125,7 +125,7 @@
           </div>
           <hr>
         <p style="text-align: justify;"><span style="font-size: 12px;">Por resolución del '.$doc_info[0]['director'].'
-                Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$fecha_hoy.',
+                Director General del Registro Civil en el Estado, en el Exp. No. '.$doc_info[0]["no_exp"].', de fecha de '.$doc_fecha_hoy.',
                 referente al jucio Administrativo de ACLARACIÓN, promovido por '. $comp_answer .' en
                 cuyo SEGUNDO PUNTO RESOLUTIVO ACLARA &nbsp;el acta de '.$actos[$doc_info[0]['acto']].' a nombre de '. $doc_info[0]["nom"].' '.$doc_info[0]["ap_pat"].' '.$doc_info[0]["ap_mat"] .' inscrita bajo
                 el No. '.$doc_info[0]['acta'].', de fecha '.$dateArray.'; levantada por el C. Oficial '.$doc_info[0]['oficialia'].' del Registro Civil de '.$doc_info[0]['municipio'] .', N.L. a
@@ -146,7 +146,7 @@
           <div style="text-align: right; font-size: 9px;" >
             <p style="text-align: left;">Se hace la presente Anotación Marginal de conformidad con 
             el Artículo 138 del Código Civil del Estado de Nuevo León en vigor. DOY FÉ</p>
-            <p style="text-align: right;">Monterrey N.L. '.$fecha_hoy.'</p>
+            <p style="text-align: right;">Monterrey N.L. '.$doc_fecha_hoy.'</p>
             <p style="text-align: right;">'.$doc_info[0]['director'].'</p>
             <p style="text-align: right;">DIRECTOR GENERAL DEL REGISTRO CIVIL</p>
             <p style="text-align: right;">LIBRO</p>
