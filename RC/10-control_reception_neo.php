@@ -38,7 +38,7 @@
   $masdosdias = date('Y-m-d', strtotime($fecha. '-3 day -0 month -0 Year'));
   $mascincodias = date('Y-m-d', strtotime($fecha. '-7 day -0 month -0 Year'));
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXENTO"];
+  $doc_names_unic= get_name_doc_unic();
 
   $colors = ['#1F6FEB','#3A86F2','#5A9BFF','#7CB0FF','#9EC5FF','#B7D3F2','#A8E0E5','#7FD4C6','#5BC9A8','#3FBD89','#2FB071','#8BC34A','#C8DA4E','#F3E562','#F7D06C','#F8B768','#F89A64','#F57670','#E85B79','#CE4E9F','#A946B8','#803FBF', '#FFFFF', '#7f7f7f'];
 
@@ -171,7 +171,7 @@ function generateRandomHexColor() {
                         }
                       }elseif($select_type === '1'){
                         foreach ($data_mes_unic as $row) {
-                          echo "'" . $formatoUnico[$row['registro']] . "',";
+                          echo "'" . $doc_names_unic[$row['registro']]['Name'] . "',";
                         }                      
                       }
                       ?> 'RESTANTES'
@@ -216,7 +216,7 @@ function generateRandomHexColor() {
                             </td>
 
                             <td class="text-center" style="width: 15%;">
-                                <label for="data-4" class="control-label">Inicio de Numero Folio </label>
+                                <label for="data-4" class="control-label"> Remesa Entregada </label>
                                 <p class="form-view">
                                     <?php if($data_info[0]['ra2_entr'] === NULL): ?>
                                     <a href="10-add_key_format?select_type=<?php echo $select_type ?>"
@@ -226,6 +226,9 @@ function generateRandomHexColor() {
                                     <a href="10-accept_format?select_type=<?php echo $select_type ?>"
                                         class="btn btn-primary" name="10-add_registry "><span
                                             class="glyphicon glyphicon-plus-sign"></span> Aceptar folios </a>
+                                    <a href="10-see_format?select_type=<?php echo $select_type ?>"
+                                        class="btn btn-danger" name="10-add_registry "><span
+                                            class="glyphicon glyphicon-eye-open"></span> Ver folios </a>
                                 </p>
                             </td>
 
@@ -262,8 +265,8 @@ function generateRandomHexColor() {
                         <a href="10-add_registry_range?select=1" class="btn btn-primary" name="10-add_registry "><span
                                 class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
                         <a href="10-doc_add_many?select_type=1" class="btn btn-primary" name="10-add_registry "
-                             data-toggle="tooltip"><span
-                                class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
+                            data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas
+                        </a>
 
                     </div>
                 </div>
@@ -287,20 +290,14 @@ function generateRandomHexColor() {
                         </thead>
                         <tbody>
                             <?php foreach ($alma2select as $alm):
-                if($alm['registro'] === '1'){
-                  $con = 'FORMATO ÚNICO PAGADO';
-                }elseif($alm['registro'] === '2'){
-                  $con = 'FORMATO ÚNICO CANCELADO';
-                }elseif($alm['registro'] === '3'){
-                  $con = 'FORMATO ÚNICO EXENTO';
-                }
-                ?>
+                            $nombre_doc_unic = $doc_names_unic[$alm['registro']]['name'];
+                            ?>
 
                             <tr>
                                 <td class="text-center"> <?php echo remove_junk($alm['id'])?></td>
                                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
                                 <td class="text-center"> <?php echo remove_junk($alm['fo_homo']); ?></td>
-                                <td class="text-center"> <?php echo remove_junk($con); ?></td>
+                                <td class="text-center"> <?php echo remove_junk($nombre_doc_unic); ?></td>
                                 <!-- <td class="text-center"> <?php echo remove_junk($alm['precio']) ?></td> -->
                                 <td class="text-center"> <?php echo remove_junk($alm['banca'])?></td>
                                 <td class="text-center"> <?php echo remove_junk($alm['Ref_Banca']); ?></td>
@@ -329,9 +326,8 @@ function generateRandomHexColor() {
                             class="glyphicon glyphicon-edit"></span> Editar Por Rango </a>
                     <a href="10-add_registry_range?select=2" class="btn btn-primary" name="10-add_registry "><span
                             class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
-                        <a href="10-doc_add_many?select_type=2" class="btn btn-primary" name="10-add_registry "
-                            data-toggle="tooltip"><span
-                                class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
+                    <a href="10-doc_add_many?select_type=2" class="btn btn-primary" name="10-add_registry "
+                        data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
                     <!-- <a href="10-add_registry?select=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a> -->
                 </div>
             </div>

@@ -74,15 +74,51 @@ if (isset($_POST['10-cut_month_2'])) {
                 $session->msg('d', "Error al subir el ticket PDF.");
             }
         } elseif (in_array($ext, ['jpg', 'jpeg', 'png'])) {
-            $imageData = base64_encode(file_get_contents($fileTicket['tmp_name']));
-            $src  = 'data:image/' . $ext . ';base64,' . $imageData;
-            $html = '<html><body style="text-align:center;"><img src="' . $src . '" style="max-width:100%;max-height:100%;"/></body></html>';
-            $dompdf = new Dompdf();
-            $dompdf->loadHtml($html);
-            $dompdf->setPaper('A4', 'portrait');
-            $dompdf->render();
-            file_put_contents($filePath, $dompdf->output());
-            $session->msg('s', "Ticket convertido y guardado como PDF exitosamente.");
+            // Fotos de celular pueden pesar 10-20+ MB a resolucion completa.
+            // Cargar eso tal cual en memoria y mandarlo a Dompdf puede agotar
+            // el memory_limit o tardar tanto que Apache corta la conexion a
+            // medio proceso (eso es lo que el usuario ve como
+            // PR_CONNECT_RESET_ERROR). Por eso se reescala ANTES de generar
+            // el PDF, sin importar la resolucion original del archivo.
+            if (filesize($fileTicket['tmp_name']) > 15 * 1024 * 1024) {
+                $session->msg('d', "La imagen es demasiado grande (maximo 15MB). Comprime la foto o conviertela a PDF antes de subirla.");
+            } else {
+                try {
+                    $source = imagecreatefromstring(file_get_contents($fileTicket['tmp_name']));
+                    if ($source === false) {
+                        throw new \Exception('No se pudo leer la imagen.');
+                    }
+
+                    $srcW = imagesx($source);
+                    $srcH = imagesy($source);
+                    $maxDim = 1600;
+                    if ($srcW > $maxDim || $srcH > $maxDim) {
+                        $ratio   = min($maxDim / $srcW, $maxDim / $srcH);
+                        $dstW    = (int)round($srcW * $ratio);
+                        $dstH    = (int)round($srcH * $ratio);
+                        $resized = imagecreatetruecolor($dstW, $dstH);
+                        imagecopyresampled($resized, $source, 0, 0, 0, 0, $dstW, $dstH, $srcW, $srcH);
+                        imagedestroy($source);
+                        $source = $resized;
+                    }
+
+                    ob_start();
+                    imagejpeg($source, null, 82);
+                    $imageData = base64_encode(ob_get_clean());
+                    imagedestroy($source);
+
+                    $src  = 'data:image/jpeg;base64,' . $imageData;
+                    $html = '<html><body style="text-align:center;"><img src="' . $src . '" style="max-width:100%;max-height:100%;"/></body></html>';
+                    $dompdf = new Dompdf();
+                    $dompdf->loadHtml($html);
+                    $dompdf->setPaper('A4', 'portrait');
+                    $dompdf->render();
+                    file_put_contents($filePath, $dompdf->output());
+                    $session->msg('s', "Ticket convertido y guardado como PDF exitosamente.");
+                } catch (\Throwable $e) {
+                    $session->msg('d', "No se pudo convertir la imagen a PDF. Intenta con otra foto o sube el ticket como PDF.");
+                }
+            }
         } else {
             $session->msg('d', "Tipo de archivo no soportado. Solo PDF o imágenes.");
         }

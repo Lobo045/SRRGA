@@ -2133,19 +2133,53 @@ function lookup_formatokey($id){
     // posterior).
     //
     // Pero no basta con "remanente > 0": cada vez que se da de alta una caja
-    // nueva (10-add_key_format.php) TODAS las cajas anteriores de ese lugar se
-    // cierran de forma administrativa (quedan retiradas aunque nunca se hayan
-    // agotado sus folios). Si solo filtramos por remanente > 0, esas cajas
-    // viejas y jamas usadas reaparecen y desplazan a las cajas realmente
-    // vigentes del "ORDER BY id ASC LIMIT 4".
-    // Por eso solo se toma(n) la(s) caja(s) del ULTIMO lote de alta asignado
-    // hasta $end (MAX(d.assign_form_mov) entre las que ya estaban asignadas
-    // para esa fecha). Se agrupa por fecha de asignacion y no por MAX(d.id):
-    // un mismo alta puede registrar varias cajas consecutivas (ej. 2 cajas
-    // con el mismo assign_form_mov, una con folios ya usados y la siguiente
-    // todavia sin tocar); filtrar solo por el id mas alto dejaba fuera el
-    // remanente de la caja "hermana" que si sigue en uso.
+    // nueva (10-add_key_format.php) las cajas anteriores de ese lugar SUELEN
+    // quedar retiradas administrativamente aunque nunca se hayan agotado sus
+    // folios. Si solo filtramos por remanente > 0, esas cajas viejas y jamas
+    // usadas reaparecen y se cuentan como si siguieran disponibles.
+    //
+    // Pero "mas reciente" (por id o por assign_form_mov) tampoco basta: hay
+    // casos donde una caja nueva se registra desde hace tiempo pero la
+    // oficialia sigue consumiendo folios de la caja anterior porque todavia
+    // no la agota (ej. caja vieja con usados_en_mes > 0 y una caja nueva con
+    // 0 folios usados, en reserva). Si solo tomamos "la ultima registrada"
+    // perdemos el remanente real de la caja que se sigue usando.
+    //
+    // La regla de exclusion queda distinta segun si la propia caja tiene
+    // uso o no (ver el HAVING mas abajo):
+    //   - Caja CON folios usados: se excluye solo si una caja posterior YA
+    //     tiene uso real registrado (evidencia de que la oficialia de
+    //     verdad paso a la siguiente).
+    //   - Caja SIN ningun folio usado: solo cuenta como reserva vigente si
+    //     no existe otra caja entregada en un MES POSTERIOR (year_entr/
+    //     mounth_entr). Si ya existe una caja de un mes mas nuevo (aunque
+    //     esa tampoco se haya usado), esta se asume retirada.
+    // La segunda regla es necesaria porque en lugares que casi no usan un
+    // formato (0 o 1 folio en toda su historia), NINGUNA caja tiene uso que
+    // "supere" a las demas, y sin este corte las cajas viejas nunca usadas
+    // se acumulan todas como remanente fantasma (se detecto un caso real
+    // con 21 cajas viejas sumando 34,300 folios "restantes" en un lugar que
+    // solo uso 1 folio en toda su historia).
+    //
+    // Para la caja CON uso, "posterior" se define por assign_form_mov >
+    // (fecha/hora estrictamente mayor) -- ahi es evidencia real de uso lo
+    // que importa. Para la caja SIN uso, "posterior" se define por MES
+    // (year_entr/mounth_entr), no por el timestamp exacto ni por id: dos
+    // cajas entregadas en el mismo mes (aunque sea en dias distintos, ej.
+    // una el 10 y otra el 29) son del mismo lote de asignacion mensual y
+    // ninguna "retira" a la otra -- solo una caja de un MES posterior las
+    // retira a ambas.
+    //
+    // El LIMIT 50 de abajo es solo un tope de seguridad, no una regla de
+    // negocio: la plantilla de Excel unicamente tiene espacio fijo para
+    // mostrar 4 cajas en "RELACION DE FOLIOS SOBRANTES", asi que quien
+    // arme el reporte debe mostrar nada mas las primeras 4 filas de este
+    // resultado -- pero sumar el remanente de TODAS las filas devueltas
+    // (no solo las 4 que se alcanzan a listar) para que el total nunca
+    // quede corto.
     $sql = "SELECT d.id as id_find, d.ra1_entr, d.ra2_entr, d.format_delive, f.restantes,
+                   d.mounth_entr, d.year_entr, d.assign_form_mov AS lote_assign_mov,
+                   d.mounth_entr AS lote_mounth_entr, d.year_entr AS lote_year_entr,
                    COUNT(DISTINCT a.fo_homo) AS usados_en_mes,
                    MAX(a.fo_homo)   AS ultimo_usado,
                    MIN(a.fo_homo)   AS primero_usado,
@@ -2159,17 +2193,35 @@ function lookup_formatokey($id){
               AND a.date_reg    <= '{$end} 23:59:59'
             WHERE f.pla_ent = {$place} AND f.select_type = {$select_type}
               AND d.assign_form_mov <= '{$end} 23:59:59'
-              AND d.assign_form_mov = (
-                    SELECT MAX(d2.assign_form_mov)
-                    FROM format_key f2
-                    JOIN rc_format_delivery d2 ON d2.id = f2.id_fo_pro
-                    WHERE f2.pla_ent = {$place} AND f2.select_type = {$select_type}
-                      AND d2.assign_form_mov <= '{$end} 23:59:59'
-                  )
             GROUP BY d.id
             HAVING remanente_hist > 0
+              AND (
+                    (usados_en_mes > 0 AND NOT EXISTS (
+                          SELECT 1
+                          FROM format_key f2
+                          JOIN rc_format_delivery d2 ON d2.id = f2.id_fo_pro
+                          JOIN formato_almacen a2
+                            ON  a2.fo_homo BETWEEN d2.ra1_entr AND d2.ra2_entr
+                            AND a2.select_type = f2.select_type
+                            AND a2.lugar       = f2.pla_ent
+                            AND a2.date_reg   <= '{$end} 23:59:59'
+                          WHERE f2.pla_ent = {$place} AND f2.select_type = {$select_type}
+                            AND d2.assign_form_mov <= '{$end} 23:59:59'
+                            AND d2.assign_form_mov > lote_assign_mov
+                        ))
+                    OR
+                    (usados_en_mes = 0 AND NOT EXISTS (
+                          SELECT 1
+                          FROM format_key f3
+                          JOIN rc_format_delivery d3 ON d3.id = f3.id_fo_pro
+                          WHERE f3.pla_ent = {$place} AND f3.select_type = {$select_type}
+                            AND d3.assign_form_mov <= '{$end} 23:59:59'
+                            AND (d3.year_entr > lote_year_entr
+                                 OR (d3.year_entr = lote_year_entr AND d3.mounth_entr > lote_mounth_entr))
+                        ))
+                  )
             ORDER BY d.id
-            LIMIT 4";
+            LIMIT 50";
     return find_by_sql($sql);
   }
 
@@ -2239,6 +2291,74 @@ function lookup_formatokey($id){
     return [['primer_restante' => $primer, 'hasta_hueco' => $hasta_hueco]];
   }
 
+  // Fecha (año/mes) del primer folio que un lugar ALGUNA VEZ registro para
+  // un formato dado, hasta el corte $end. Es el punto de referencia real de
+  // "cuando esta oficina empezo a usar el sistema de verdad" -- reemplaza
+  // una fecha fija, porque cada lugar empezo a capturar en un momento
+  // distinto.
+  function get_primer_ingreso($select_type, $place, $end)
+  {
+    $sql = "SELECT MIN(date_reg) AS primer_ingreso
+            FROM formato_almacen
+            WHERE select_type = {$select_type} AND lugar = {$place}
+              AND date_reg <= '{$end} 23:59:59'";
+    $resultado = find_by_sql($sql);
+    return isset($resultado[0]['primer_ingreso']) ? $resultado[0]['primer_ingreso'] : null;
+  }
+
+  // Calcula desde/hasta/restante de un lote (fila de get_folios_mes_full).
+  //
+  // Regla de "remesa vieja": si el lote se entrego ANTES del mes en que ese
+  // lugar registro su primer folio de verdad (get_primer_ingreso) Y ya
+  // tiene folios usados, se asume que los folios ANTES del primer folio
+  // realmente capturado ya se usaron por fuera del sistema (folios
+  // salteados al inicio de una caja vieja) -- no cuentan como restante. Los
+  // folios DESPUES del ultimo folio usado si cuentan como restante siempre,
+  // sin importar que tan vieja sea la remesa.
+  //
+  // Si el lote no tiene ningun folio usado (usados_en_mes = 0) esta regla
+  // no aplica: se sigue considerando reserva abierta completa (ver el
+  // filtro "NOT EXISTS" de get_folios_mes_full, que ya decide si una caja
+  // sin tocar todavia cuenta como vigente).
+  function calc_restante_lote($lote, $select_type, $place, $end)
+  {
+    $ra1           = (int)$lote['ra1_entr'];
+    $format_delive = (int)$lote['format_delive'];
+    $hasta_lote    = $ra1 + $format_delive - 1;
+    $usados        = (int)$lote['usados_en_mes'];
+
+    if ($usados > 0) {
+      $year_entr   = (int)$lote['year_entr'];
+      $mounth_entr = (int)$lote['mounth_entr'];
+
+      $remesa_vieja   = false;
+      $primer_ingreso = get_primer_ingreso($select_type, $place, $end);
+      if ($primer_ingreso !== null) {
+        $ref_year  = (int)date('Y', strtotime($primer_ingreso));
+        $ref_month = (int)date('m', strtotime($primer_ingreso));
+        $remesa_vieja = ($year_entr < $ref_year) || ($year_entr === $ref_year && $mounth_entr < $ref_month);
+      }
+
+      if ($remesa_vieja) {
+        $ultimo_usado = (int)$lote['ultimo_usado'];
+        $desde    = $ultimo_usado + 1;
+        $hasta    = $hasta_lote;
+        $restante = max(0, $hasta_lote - $ultimo_usado);
+      } else {
+        $primer_restante = get_primer_folio_restante($select_type, $place, $ra1, $hasta_lote, $end);
+        $desde    = isset($primer_restante[0]['primer_restante']) ? (int)$primer_restante[0]['primer_restante'] : $ra1;
+        $hasta    = isset($primer_restante[0]['hasta_hueco']) ? (int)$primer_restante[0]['hasta_hueco'] : $hasta_lote;
+        $restante = max(0, $format_delive - $usados);
+      }
+    } else {
+      $desde    = $ra1;
+      $hasta    = $hasta_lote;
+      $restante = $format_delive;
+    }
+
+    return ['desde' => $desde, 'hasta' => $hasta, 'restante' => $restante];
+  }
+
   function get_name_doc_anot($place){
   global $db;
   $sql  ="SELECT * FROM name_doc_anot WHERE pla_us = 0 or pla_us = $place";
@@ -2269,6 +2389,12 @@ function lookup_formatokey($id){
   $sql  ="SELECT a.place, u.name, u.ap_pat, u.ap_mat FROM places a
           LEFT JOIN users u on u.id = a.pla_resp
           WHERE a.id=$place and a.active='1' LIMIT 1;";
+  return find_by_sql($sql);
+  }
+
+  function get_name_doc_unic(){
+  global $db;
+  $sql  ="SELECT name,id FROM name_doc_unic";
   return find_by_sql($sql);
   }
 

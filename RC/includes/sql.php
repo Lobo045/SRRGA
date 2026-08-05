@@ -1027,13 +1027,17 @@ function count_by_idmatriact($date1,$date2,$table){
 /* Determine if database table exists
 /*--------------------------------------------------------------*/
 function tableExists($table){
+  static $cache = array();
+  if(array_key_exists($table, $cache))
+      return $cache[$table];
+
   global $db;
   $table_exit = $db->query('SHOW TABLES FROM '.DB_NAME.' LIKE "'.$db->escape($table).'"');
       if($table_exit) {
         if($db->num_rows($table_exit) > 0)
-              return true;
+              return $cache[$table] = true;
          else
-              return false;
+              return $cache[$table] = false;
       }
   }
  /*--------------------------------------------------------------*/
@@ -3096,5 +3100,304 @@ function count_by_totalsupportadmin($usid,$date1,$date2,$table){
             a.ra1_entr ASC;";
             return find_by_sql($sql);
   } //1776
+
+/*--------------------------------------------------------------*/
+/* Motor genérico de contenido automático para el tablón de /home.
+   Cachea 1 fila por $tipo en la tabla `contenido_automatico`;
+   a lo más un intento a la API externa por período (éxito o falla),
+   sin llamadas externas en cada visita. $fetch_callback regresa
+   un array con las llaves que haya podido obtener (titulo,
+   contenido, url, imagen_url, credito_texto, credito_url) o null
+   si la llamada externa falló. $granularidad='diaria' compara la
+   fecha completa; 'anual' solo compara el año (para datos que no
+   cambian día a día, como los festivos oficiales del año).
+/*--------------------------------------------------------------*/
+function obtener_contenido_automatico($tipo, $fetch_callback, $granularidad = 'diaria')
+{
+  global $db;
+  if (!tableExists('contenido_automatico')) return null;
+
+  $row = find_by_sql("SELECT * FROM contenido_automatico WHERE tipo='" . $db->escape($tipo) . "' LIMIT 1");
+  if (empty($row)) return null;
+  $c = $row[0];
+
+  if (intval($c['activo']) !== 1) return null;
+
+  $vigente = ($granularidad === 'anual')
+      ? (substr((string)$c['fecha'], 0, 4) === date('Y'))
+      : ($c['fecha'] == date('Y-m-d'));
+  if ($vigente) {
+    return empty($c['titulo']) ? null : $c;
+  }
+
+  $resultado = _guardar_fetch_contenido_automatico($tipo, $fetch_callback, $c);
+  return $resultado['valores'];
+}
+
+/*--------------------------------------------------------------*/
+/* Llama a $fetch_callback, mezcla lo que regresó con los valores
+   previos de $fila_actual (sin pisar con vacío lo que ya había),
+   y guarda el resultado. Usada tanto por el refresco perezoso
+   normal (obtener_contenido_automatico) como por el refresco
+   forzado desde el admin (forzar_refresco_contenido_automatico).
+/*--------------------------------------------------------------*/
+function _guardar_fetch_contenido_automatico($tipo, $fetch_callback, $fila_actual)
+{
+  global $db;
+  $campos = ['titulo', 'contenido', 'url', 'imagen_url', 'credito_texto', 'credito_url'];
+  $nuevo  = call_user_func($fetch_callback);
+
+  $valores = [];
+  foreach ($campos as $campo) {
+    $valores[$campo] = ($nuevo !== null && array_key_exists($campo, $nuevo)) ? $nuevo[$campo] : $fila_actual[$campo];
+  }
+
+  $set_sql = "fecha='" . $db->escape(date('Y-m-d')) . "'";
+  foreach ($campos as $campo) {
+    $v = $valores[$campo];
+    $set_sql .= ", {$campo}=" . (is_null($v) ? 'NULL' : "'" . $db->escape($v) . "'");
+  }
+  $db->query("UPDATE contenido_automatico SET {$set_sql}, updated_at=NOW() WHERE tipo='" . $db->escape($tipo) . "'");
+
+  return [
+      'ok'      => ($nuevo !== null),
+      'valores' => empty($valores['titulo']) ? null : $valores,
+  ];
+}
+
+/*--------------------------------------------------------------*/
+/* Refresco forzado (botón "Actualizar ahora" del admin): ignora
+   activo y vigencia de caché, siempre vuelve a llamar la fuente
+   externa. Regresa 'ok' (¿el fetch en sí tuvo éxito?) y 'valores'
+   (contenido final, nuevo o heredado) para que el admin sepa si
+   de verdad cambió algo.
+/*--------------------------------------------------------------*/
+function forzar_refresco_contenido_automatico($tipo, $fetch_callback)
+{
+  global $db;
+  if (!tableExists('contenido_automatico')) return ['ok' => false, 'valores' => null];
+
+  $row = find_by_sql("SELECT * FROM contenido_automatico WHERE tipo='" . $db->escape($tipo) . "' LIMIT 1");
+  if (empty($row)) return ['ok' => false, 'valores' => null];
+
+  return _guardar_fetch_contenido_automatico($tipo, $fetch_callback, $row[0]);
+}
+
+/*--------------------------------------------------------------*/
+/* Fetch: efeméride del día (Wikimedia "on this day", en español)
+/*--------------------------------------------------------------*/
+function fetch_efemeride_wikimedia()
+{
+  $url_api = 'https://es.wikipedia.org/api/rest_v1/feed/onthisday/events/' . date('n') . '/' . date('j');
+  $ch = curl_init($url_api);
+  curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT        => 3,
+      CURLOPT_CONNECTTIMEOUT => 3,
+      CURLOPT_HTTPHEADER     => ['User-Agent: SRRGA-intranet/1.0 (tablon de anuncios)'],
+  ]);
+  $resp      = curl_exec($ch);
+  $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($resp === false || $http_code !== 200) return null;
+
+  $data   = json_decode($resp, true);
+  $events = $data['events'] ?? [];
+  if (empty($events)) return null;
+
+  // Evento al azar (no siempre el mismo) — así el refresco perezoso da
+  // variedad día a día, y el botón "Actualizar ahora" del admin sirve
+  // de verdad para rerolear en vez de regresar siempre lo mismo.
+  $evento = $events[array_rand($events)];
+  $texto  = trim($evento['text'] ?? '');
+  if ($texto === '') return null;
+
+  return [
+      'titulo'    => 'Un día como hoy',
+      'contenido' => (mb_strlen($texto) > 300) ? (mb_substr($texto, 0, 300) . '…') : $texto,
+      'url'       => $evento['pages'][0]['content_urls']['desktop']['page'] ?? null,
+  ];
+}
+
+/*--------------------------------------------------------------*/
+/* Fetch: imagen del día (Wikimedia Commons Picture of the Day,
+   vía el feed "featured" de Wikipedia en español)
+/*--------------------------------------------------------------*/
+function fetch_imagen_del_dia_wikimedia()
+{
+  $hoy = new DateTime();
+  $url_api = 'https://es.wikipedia.org/api/rest_v1/feed/featured/' . $hoy->format('Y/m/d');
+  $ch = curl_init($url_api);
+  curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT        => 3,
+      CURLOPT_CONNECTTIMEOUT => 3,
+      CURLOPT_HTTPHEADER     => ['User-Agent: SRRGA-intranet/1.0 (tablon de anuncios)'],
+  ]);
+  $resp      = curl_exec($ch);
+  $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($resp === false || $http_code !== 200) return null;
+
+  $data  = json_decode($resp, true);
+  $image = $data['image'] ?? null;
+  if (empty($image['thumbnail']['source'])) return null;
+
+  $texto = trim($image['description']['text'] ?? '');
+  $commons_url = 'https://commons.wikimedia.org/wiki/' . rawurlencode($image['title'] ?? '');
+
+  return [
+      'titulo'        => 'Imagen del día',
+      'contenido'     => (mb_strlen($texto) > 300) ? (mb_substr($texto, 0, 300) . '…') : $texto,
+      'url'           => $commons_url,
+      'imagen_url'    => $image['thumbnail']['source'],
+      'credito_texto' => 'Wikimedia Commons',
+      'credito_url'   => $commons_url,
+  ];
+}
+
+/*--------------------------------------------------------------*/
+/* Fetch: festivos oficiales de México del año en curso
+   (date.nager.at, sin API key). Se cachea con granularidad
+   'anual' — no cambia día a día.
+/*--------------------------------------------------------------*/
+function fetch_dias_festivos_mx()
+{
+  $url_api = 'https://date.nager.at/api/v3/PublicHolidays/' . date('Y') . '/MX';
+  $ch = curl_init($url_api);
+  curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT        => 3,
+      CURLOPT_CONNECTTIMEOUT => 3,
+      CURLOPT_HTTPHEADER     => ['User-Agent: SRRGA-intranet/1.0 (tablon de anuncios)'],
+  ]);
+  $resp      = curl_exec($ch);
+  $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($resp === false || $http_code !== 200) return null;
+
+  $data = json_decode($resp, true);
+  if (empty($data)) return null;
+
+  $festivos = array_map(function ($f) {
+      return ['fecha' => $f['date'] ?? '', 'nombre' => $f['localName'] ?? ''];
+  }, $data);
+
+  return [
+      'titulo'    => 'Festivos ' . date('Y'),
+      'contenido' => json_encode($festivos),
+  ];
+}
+
+/*--------------------------------------------------------------*/
+/* ¿Hay algo que avisar hoy sobre días festivos? Regresa null si
+   no aplica (ni hoy ni el siguiente día hábil son festivo).
+/*--------------------------------------------------------------*/
+function dia_festivo_relevante_hoy()
+{
+  $cache = obtener_contenido_automatico('dias_festivos', 'fetch_dias_festivos_mx', 'anual');
+  if (empty($cache['contenido'])) return null;
+
+  $festivos = json_decode($cache['contenido'], true);
+  if (empty($festivos)) return null;
+
+  $hoy = date('Y-m-d');
+  foreach ($festivos as $f) {
+    if ($f['fecha'] === $hoy) {
+      return ['cuando' => 'hoy', 'nombre' => $f['nombre'], 'fecha' => $hoy];
+    }
+  }
+
+  $cursor = new DateTime();
+  do {
+    $cursor->modify('+1 day');
+  } while (in_array($cursor->format('N'), [6, 7]));
+  $siguiente = $cursor->format('Y-m-d');
+
+  foreach ($festivos as $f) {
+    if ($f['fecha'] === $siguiente) {
+      return ['cuando' => 'proximo', 'nombre' => $f['nombre'], 'fecha' => $siguiente];
+    }
+  }
+
+  return null;
+}
+
+/*--------------------------------------------------------------*/
+/* Helper: GET + json_decode con el mismo timeout/User-Agent que
+   ya usan las demás fuentes. Evita repetir el bloque curl_init 2
+   veces dentro de fetch_arte_del_dia_met().
+/*--------------------------------------------------------------*/
+function _met_curl_json($url)
+{
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_TIMEOUT        => 3,
+      CURLOPT_CONNECTTIMEOUT => 3,
+      CURLOPT_HTTPHEADER     => ['User-Agent: SRRGA-intranet/1.0 (tablon de anuncios)'],
+  ]);
+  $resp      = curl_exec($ch);
+  $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($resp === false || $http_code !== 200) return null;
+  return json_decode($resp, true);
+}
+
+/*--------------------------------------------------------------*/
+/* Fetch: obra de arte del día (Metropolitan Museum of Art, sin
+   API key). Elige una obra al azar entre las destacadas, con
+   imagen y de dominio público — hasta 3 intentos si el objeto
+   elegido no trae imagen a pesar del filtro hasImages=true.
+/*--------------------------------------------------------------*/
+function fetch_arte_del_dia_met()
+{
+  $url_search = 'https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isHighlight=true&isPublicDomain=true&q=*';
+  $ids = _met_curl_json($url_search);
+  if (empty($ids['objectIDs'])) return null;
+
+  for ($intento = 0; $intento < 3; $intento++) {
+    $id     = $ids['objectIDs'][array_rand($ids['objectIDs'])];
+    $objeto = _met_curl_json('https://collectionapi.metmuseum.org/public/collection/v1/objects/' . intval($id));
+    if (empty($objeto) || empty($objeto['primaryImage'])) continue;
+
+    $autor      = trim($objeto['artistDisplayName'] ?? '');
+    $fecha_obra = trim($objeto['objectDate'] ?? '');
+    $subtitulo  = trim($autor . ($fecha_obra !== '' ? ", {$fecha_obra}" : ''));
+
+    return [
+        'titulo'        => $objeto['title'] ?: 'Obra de arte del día',
+        'contenido'     => $subtitulo !== '' ? $subtitulo : ($objeto['medium'] ?? ''),
+        'url'           => $objeto['objectURL'] ?? null,
+        'imagen_url'    => $objeto['primaryImage'],
+        'credito_texto' => 'The Metropolitan Museum of Art',
+        'credito_url'   => $objeto['objectURL'] ?? null,
+    ];
+  }
+
+  return null;
+}
+
+/*--------------------------------------------------------------*/
+/* Wrappers públicos usados en RC/home.php
+/*--------------------------------------------------------------*/
+function obtener_efemeride_hoy()
+{
+  return obtener_contenido_automatico('efemeride', 'fetch_efemeride_wikimedia');
+}
+
+function obtener_imagen_del_dia()
+{
+  return obtener_contenido_automatico('imagen', 'fetch_imagen_del_dia_wikimedia');
+}
+
+function obtener_arte_del_dia()
+{
+  return obtener_contenido_automatico('arte', 'fetch_arte_del_dia_met');
+}
 
 ?>

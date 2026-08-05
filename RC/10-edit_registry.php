@@ -17,12 +17,11 @@
   $alam = alam_select($id);
   $alamid = $alam[0]['id'];
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO EXENTO"];
-  $formatoUnicoPrecio = ["",70, NULL, 70];
+  $formatoUnico= get_name_doc_unic();
+  $formatoUnicoPrecio = ["",70, NULL, 70, NULL];
 
   $anotacionMarignal= get_name_doc_anot($place);
   $anotacionMarignalPrecio = 216;
-  // $formatoHomologado= ["NAC EXTEMPORANEO", "MATRIMONIO OFICIALÍA", "MATRIMONIO DOMICILIO","DEFUNCIÓN SOLTERO","DEFUNCIÓN CASADO","DIVORCIO","RECONOCIMIENTO","ADOPCIÓN Y TUTELA","INSCRIPCIÓN SENTENCIA","INSCRIPCIÓN EXTRANJERO","NACIMIENTO EXENTO","NAC EXTEMPORANEO EXENTO","MATRIMONIO OFICIALÍA EXENTO","MATRIMONIO DOMICILIO EXENTO","DEFUNCIÓN SOLTERO EXENTO","DEFUNCIÓN CASADO EXENTO","DIVORCIO EXENTO","RECONOCIMIENTO EXENTO","ADOPCIÓN Y TUTELA EXENTO","INSCRIPCIÓN SENTENCIA EXENTO","INSCRIPCIÓN EXTRANJERO EXENTO","CANCELADO","STOCK"];
 
 ?>
 
@@ -186,7 +185,7 @@ function showSelectedMenu1() {
           <?php else: ?>
             <option value="<?php echo $i ?>">
           <?php endif;?>
-            <?php print_r($formatoUnico[$i]); $i++?>
+            <?php print_r($formatoUnico[$i]['name']); $i++?>
             </option>
         <?php endwhile; ?>
         ?>

@@ -111,6 +111,29 @@ function menu_inmenu_4($condition,$lvl)
   return find_by_sql($sql);
 }
 
+/*--------------------------------------------------------------*/
+/*  Igual que menu_inmenu_4, pero para varios menu_id en 1 sola
+    consulta (usada por layouts/menu.php para no hacer una consulta
+    por cada item del menu). Regresa un array [menu_id => filas].
+/*--------------------------------------------------------------*/
+function menu_inmenu_4_batch($ids,$lvl)
+{
+  global $db;
+  $ids_int = array_map('intval', $ids);
+  if(empty($ids_int)) return array();
+
+  $sql  ="SELECT *";
+  $sql  .=" FROM 0_table_submenu a ";
+  $sql  .=" WHERE a.menu_id IN (".implode(',', $ids_int).") AND a.menu_level ='{$db->escape($lvl)}' AND a.active='1'";
+  $sql  .=" ORDER BY a.menu_id ASC, a.menu_ord ASC";
+
+  $grouped = array();
+  foreach(find_by_sql($sql) as $row){
+    $grouped[$row['menu_id']][] = $row;
+  }
+  return $grouped;
+}
+
 
 /*--------------------------------------------------------------*/
 /* Remove List Contact
@@ -131,7 +154,6 @@ function consult_user($id)
 {
   global $db;
   $id = (int)$id;
-  if(tableExists($table)){
   $sql = $db->query("
   SELECT concat_ws(' ', a.name,a.ap_pat,a.ap_mat) AS 'usname',a.name,a.ap_pat,a.ap_mat,g.us_enc AS 'usenc',a.pla_us,a.user_dept
   FROM users a
@@ -143,7 +165,6 @@ function consult_user($id)
   else
   return null;
 }
-}
 
 /*--------------------------------------------------------------*/
 /*  Funcion Consult User
@@ -152,7 +173,6 @@ function consult_place($id)
 {
   global $db;
   $id = (int)$id;
-  if(tableExists($table)){
   $sql = $db->query("
   SELECT * FROM places a
   WHERE a.id='{$db->escape($id)}' and a.active='1' LIMIT 1
@@ -161,7 +181,6 @@ function consult_place($id)
   return $result;
   else
   return null;
-}
 }
 
 /*--------------------------------------------------------------*/

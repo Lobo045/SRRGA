@@ -121,12 +121,8 @@
           </td>
 
           <td class="text-center" style="width: 20%;">
-            <label for="Mark">Responsable de Ubicacion:</label>
+            <label for="Mark"> Responsable de Ubicacion:</label>
             <select class="text-center form-control" name="ubi-asig" required>
-            <div class="row">
-            <span class="col-md-6">
-            <i class="glyphicon glyphicon-th-large"></i>
-            </span>
             <option value="">Asignado:</option>
             <?php  foreach ($all_user as $use): 
             $con_us = consult_user($use['id']);

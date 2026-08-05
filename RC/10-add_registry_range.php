@@ -15,8 +15,8 @@
 
   $formatoHomologado = get_name_doc();
 
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO", "FORMATO ÚNICO EXENTO"];
-  $formatoUnicoPrecio = ["",70, NULL, 70];
+  $formatoUnico= get_name_doc_unic();
+  $formatoUnicoPrecio = ["",70, NULL, 70, NULL];
 
 
   $unic_info = search_keyFormat($user['pla_us'], $select_type);
@@ -223,7 +223,7 @@ function showSelectedMenu1() {
         <option value="">[Seleccionar]</option>
         <?php $i = 1; while ($i < count($formatoUnico)):?>
           <option value="<?php echo $i ?>">
-            <?php print_r($formatoUnico[$i]);  
+            <?php print_r($formatoUnico[$i]['name']);  
             $i++?>
           </option>
         <?php endwhile; ?>

@@ -43,7 +43,7 @@
   // $prueb = lookup_disc('11', $place, $select_type, $start, $end);
 
   if($select_type === '1'){
-  $nombreformato= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
+  $nombreformato= get_name_doc_unic();
   }
   if($select_type === '2'){
   $nombreformato = get_name_doc();
@@ -201,22 +201,22 @@ if (isset($_POST['edit_total'])) {
                             <?php if((int)$data_23 === $i): ?>
                             <option value="<?php echo $i ?>" selected>
                                 <?php 
-            if($select_type === '1'){
-              print_r($nombreformato[$i]);
-            }else{
-              print_r($nombreformato[$i][1]);
-            };  
-            $i++?>
+                                    if($select_type === '1'){
+                                    print_r($nombreformato[$i]['name']);
+                                    }else{
+                                    print_r($nombreformato[$i][1]);
+                                    };  
+                                $i++?>
                             </option>
                             <?php else: ?>
                             <option value="<?php echo $i ?>">
                                 <?php
-            if($select_type === '1'){
-              print_r($nombreformato[$i]);
-            }else{
-              print_r($nombreformato[$i][1]);
-            };    
-            $i++?>
+                                    if($select_type === '1'){
+                                    print_r($nombreformato[$i]['name']);
+                                    }else{
+                                    print_r($nombreformato[$i][1]);
+                                    };    
+                                $i++?>
                             </option>
                             <?php endif ?>
                             <?php endwhile; ?>
@@ -271,33 +271,32 @@ if (isset($_POST['edit_total'])) {
 
                 <div class="panel-body">
                     <?php
-        $condition		.=	"1"; 
-        $area  = remove_junk(ucfirst($user['user_dept']));
-        //Main query
-        $pages = new Paginator;
-        $pages->default_ipp = 10;
+                        $condition		.=	"1"; 
+                        $area  = remove_junk(ucfirst($user['user_dept']));
+                        //Main query
+                        $pages = new Paginator;
+                        $pages->default_ipp = 10;
 
-          if($select_type === '1'){
-            $sql_forms = $box_rem = $db->query
-            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");
-          }elseif($select_type === '2'){
-            $sql_forms = $box_rem = $db->query
-            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");      
-          }
-          $pages->items_total = $sql_forms->num_rows;
-          $pages->mid_range = 9;
-          $pages->paginate();	
-          if($select_type === '1'){
-          $result	=	$db->query
-          ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
-          "); 
-          }elseif($select_type === '2'){
-          $result	=	$db->query
-          ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
-          ");    
-          }     
-
-      ?>
+                        if($select_type === '1'){
+                            $sql_forms = $box_rem = $db->query
+                            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");
+                        }elseif($select_type === '2'){
+                            $sql_forms = $box_rem = $db->query
+                            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");      
+                        }
+                        $pages->items_total = $sql_forms->num_rows;
+                        $pages->mid_range = 9;
+                        $pages->paginate();	
+                        if($select_type === '1'){
+                        $result	=	$db->query
+                        ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
+                        "); 
+                        }elseif($select_type === '2'){
+                        $result	=	$db->query
+                        ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
+                        ");    
+                        }     
+                    ?>
                     <div>
                         <td class="text-left" style="width: 10%;">
 
@@ -344,16 +343,16 @@ if (isset($_POST['edit_total'])) {
                 </thead>
                 <tbody>
                     <?php 
-            if($pages->items_total>0){
-            $n  =   1;
-            while($val = $result->fetch_assoc()){ 
-          ?>
+                        if($pages->items_total>0){
+                        $n  =   1;
+                        while($val = $result->fetch_assoc()){ 
+                    ?>
                     <tr>
                         <?php if($select_type === '1'): ?>
                         <td class="text-center"> <?php echo remove_junk($val['id']);;?></td>
                         <td class="text-center"> <?php echo remove_junk($val['date_reg']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['fo_homo']);?></td>
-                        <td class="text-center"> <?php echo remove_junk($nombreformato[$val['registro']]); ?></td>
+                        <td class="text-center"> <?php echo remove_junk($nombreformato[$val['registro']]['name']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['precio']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['banca']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['Ref_Banca']); ?></td>
@@ -380,8 +379,8 @@ if (isset($_POST['edit_total'])) {
                         </td>
                     </tr>
                     <?php 
-            }
-          }else{?>
+                        }
+                    }else{?>
                     <tr>
                         <td colspan="13" align="center"><strong>No se Encontraron Resultados!</strong></td>
                     </tr>
@@ -412,8 +411,6 @@ if (isset($_POST['edit_total'])) {
 const form = document.getElementById("rangeForm");
 const submitBtn = document.getElementById("A_D");
 console.log(submitBtn)
-// Disable initially if you want
-// submitBtn.disabled = false;
 
 form.forEach(input => {
     input.addEventListener("input", () => {

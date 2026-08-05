@@ -4,6 +4,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 $infoPlace = get_Municipio_Oficialia($place);
 $oficialia_num = $infoPlace[0][0];
 $Municipio_nam = strtoupper($infoPlace[0][1]);
@@ -217,7 +218,9 @@ if (isset($_POST['download_excel'])) {
     for ($i = 7; $i < $rowNum; $i++) {
       $sheet1->getRowDimension($i)->setRowHeight(20);
     }
-
+    // $sheet1->addPageBreak();
+    $sheet1->setBreak('P10', \PhpOffice\PhpSpreadsheet\Worksheet\Worksheet::BREAK_COLUMN);
+    $sheet1->getPageSetup()->setPrintArea('B1:P'.$rowNum);
     // =================================
     // Hoja 2: Estadisitca de documentos
     // =================================
@@ -710,12 +713,8 @@ if (isset($_POST['download_excel'])) {
     $unic_restantes_setup = get_folios_mes_full(1, $place, $start, $end);
     $total_temp_unic_setup = 0;
     foreach ($unic_restantes_setup as $lote_fin) {
-      if ((int)$lote_fin['usados_en_mes'] > 0) {
-        $restante_fin = (int)$lote_fin['format_delive'] - (int)$lote_fin['usados_en_mes'];
-      } else {
-        $restante_fin = (int)$lote_fin['format_delive'];
-      }
-      $total_temp_unic_setup += max(0, $restante_fin);
+      $calc_setup = calc_restante_lote($lote_fin, 1, $place, $end);
+      $total_temp_unic_setup += $calc_setup['restante'];
     }
 
     $folios_recibidos_setup = get_delivered_mes(1, $place, $start, $end);

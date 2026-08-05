@@ -2,6 +2,8 @@
 
 Control de insumos de oficina (papelería, limpieza, consumibles) del Registro Civil: catálogo de productos, pedidos de compra, recepción, stock, distribución a los 166 lugares/oficialías, y requisiciones que los lugares levantan hacia Administración.
 
+> Este documento es la referencia técnica (código, tablas, funciones). Para instrucciones de uso día a día dirigidas a Administración, Almacén y Lugares, ver [09-MANUAL-USUARIO-SUMINISTROS.md](09-MANUAL-USUARIO-SUMINISTROS.md).
+
 Todas las páginas viven en `RC/12-*.php`. Todas las funciones de negocio están centralizadas en **[RC/includes/12-Sum.php](../RC/includes/12-Sum.php)**, cargado desde `RC/includes/load.php` junto con el resto de módulos (ver [03-MODULOS.md](03-MODULOS.md)).
 
 ---

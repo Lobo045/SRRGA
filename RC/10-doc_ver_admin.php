@@ -38,6 +38,26 @@
     exit;
   }
 
+  if (isset($_GET['debug_restantes'])) {
+    $tipo = isset($_GET['tipo']) ? (int)$_GET['tipo'] : (int)$select_type;
+    $lotes = get_folios_mes_full($tipo, $place, $start, $end);
+    $primer_ingreso = get_primer_ingreso($tipo, $place, $end);
+    echo '<pre style="background:#f4f4f4;padding:16px;font-size:13px">';
+    echo "<b>place:</b> {$place}  <b>tipo:</b> {$tipo}  <b>start:</b> {$start}  <b>end:</b> {$end}\n";
+    echo "<b>primer_ingreso (fecha del primer folio registrado):</b> " . ($primer_ingreso ?? 'ninguno') . "\n\n";
+    echo "<b>get_folios_mes_full (" . count($lotes) . " cajas cuentan como abiertas):</b>\n\n";
+    $total = 0;
+    foreach ($lotes as $lote) {
+      $calc = calc_restante_lote($lote, $tipo, $place, $end);
+      $total += $calc['restante'];
+      echo "id={$lote['id_find']}  ra1={$lote['ra1_entr']}  ra2={$lote['ra2_entr']}  format_delive={$lote['format_delive']}  entrego={$lote['mounth_entr']}/{$lote['year_entr']}  usados_en_mes={$lote['usados_en_mes']}\n";
+      echo "  => del Folio {$calc['desde']} al Folio {$calc['hasta']}   Cantidad restante = {$calc['restante']}\n\n";
+    }
+    echo "<b>TOTAL RESTANTE = {$total}</b>\n";
+    echo '</pre>';
+    exit;
+  }
+
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
 

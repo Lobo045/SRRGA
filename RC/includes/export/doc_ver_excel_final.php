@@ -257,31 +257,25 @@ if (isset($_POST['download_excel_final'])) {
     $unic_restantes  = get_folios_mes_full(1, $place, $start, $end);
     $total_temp_unic = 0;
 
+    // La plantilla solo tiene 4 renglones fijos (21-24) para listar cajas,
+    // pero puede haber mas de 4 cajas abiertas a la vez. Se listan nada mas
+    // las primeras 4, pero el total suma el remanente de TODAS las cajas
+    // devueltas para que la Cantidad nunca quede corta.
     $i = 0;
     $rowOffset = 0;
     $len = count($unic_restantes);
     while ($i < $len) {
       $lote  = $unic_restantes[$i];
-      // "hasta" se calcula con ra1_entr + format_delive - 1 en vez de confiar
-      // en ra2_entr directamente, por si ese campo quedo mal capturado en el lote.
-      $hasta_lote = (int)$lote['ra1_entr'] + (int)$lote['format_delive'] - 1;
-      $hasta = $hasta_lote;
-      if ((int)$lote['usados_en_mes'] > 0) {
-        $primer_restante = get_primer_folio_restante(1, $place, $lote['ra1_entr'], $hasta_lote, $end);
-        $desde    = isset($primer_restante[0]['primer_restante']) ? (int)$primer_restante[0]['primer_restante'] : (int)$lote['ra1_entr'];
-        $hasta    = isset($primer_restante[0]['hasta_hueco']) ? (int)$primer_restante[0]['hasta_hueco'] : $hasta_lote;
-        $restante = (int)$lote['format_delive'] - (int)$lote['usados_en_mes'];
-      } else {
-        $desde    = (int)$lote['ra1_entr'];
-        $restante = (int)$lote['format_delive'];
+      $calc  = calc_restante_lote($lote, 1, $place, $end);
+      $restante = $calc['restante'];
+      if ($rowOffset < 4) {
+        $cords = $rowOffset + 21;
+        $sheet1->setCellValue('F'.$cords, $calc['desde']);
+        $sheet1->setCellValue('H'.$cords, $calc['hasta']);
+        $sheet1->setCellValue('I'.$cords, $restante);
+        $rowOffset++;
       }
-      $restante = max(0, $restante);
-      $cords = $rowOffset + 21;
-      $sheet1->setCellValue('F'.$cords, $desde);
-      $sheet1->setCellValue('H'.$cords, $hasta);
-      $sheet1->setCellValue('I'.$cords, $restante);
       $total_temp_unic += $restante;
-      $rowOffset++;
       $i++;
     }
 
@@ -470,31 +464,24 @@ if (isset($_POST['download_excel_final'])) {
     $homo_restantes  = get_folios_mes_full(2, $place, $start, $end);
     $total_temp_homo = 0;
 
+    // Igual que en Formato Unico: la plantilla solo tiene 4 renglones fijos
+    // (60-63) para listar cajas. Se listan nada mas las primeras 4, pero el
+    // total suma el remanente de TODAS las cajas devueltas.
     $i = 0;
     $rowOffset = 0;
     $len = count($homo_restantes);
     while ($i < $len) {
       $lote  = $homo_restantes[$i];
-      // "hasta" se calcula con ra1_entr + format_delive - 1 en vez de confiar
-      // en ra2_entr directamente, por si ese campo quedo mal capturado en el lote.
-      $hasta_lote = (int)$lote['ra1_entr'] + (int)$lote['format_delive'] - 1;
-      $hasta = $hasta_lote;
-      if ((int)$lote['usados_en_mes'] > 0) {
-        $primer_restante = get_primer_folio_restante(2, $place, $lote['ra1_entr'], $hasta_lote, $end);
-        $desde    = isset($primer_restante[0]['primer_restante']) ? (int)$primer_restante[0]['primer_restante'] : (int)$lote['ra1_entr'];
-        $hasta    = isset($primer_restante[0]['hasta_hueco']) ? (int)$primer_restante[0]['hasta_hueco'] : $hasta_lote;
-        $restante = (int)$lote['format_delive'] - (int)$lote['usados_en_mes'];
-      } else {
-        $desde    = (int)$lote['ra1_entr'];
-        $restante = (int)$lote['format_delive'];
+      $calc  = calc_restante_lote($lote, 2, $place, $end);
+      $restante = $calc['restante'];
+      if ($rowOffset < 4) {
+        $cords = $rowOffset + 60;
+        $sheet1->setCellValue('F'.$cords, $calc['desde']);
+        $sheet1->setCellValue('H'.$cords, $calc['hasta']);
+        $sheet1->setCellValue('I'.$cords, $restante);
+        $rowOffset++;
       }
-      $restante = max(0, $restante);
-      $cords = $rowOffset + 60;
-      $sheet1->setCellValue('F'.$cords, $desde);
-      $sheet1->setCellValue('H'.$cords, $hasta);
-      $sheet1->setCellValue('I'.$cords, $restante);
       $total_temp_homo += $restante;
-      $rowOffset++;
       $i++;
     }
 

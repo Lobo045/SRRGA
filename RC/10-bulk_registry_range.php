@@ -10,8 +10,8 @@ $select_type      = $_GET['select_type'];
 $user             = current_user();
 $place          = $user['pla_us'];
 // $today          = date("Y-m-d H:i:s");
-$unic_format = ["FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO"];
-$formatoUnicoPrecio = ["",70, NULL, 70];
+$unic_format = get_name_doc_unic();
+$formatoUnicoPrecio = ["",70, NULL, 70, NULL];
 $formatoHomologado = get_name_doc();
 define('CANCELADO_HOMOLOGADO_ID', 22);
 
@@ -388,8 +388,8 @@ foreach ($folios_grupos as $g) {
               <?php if($existe): ?>
                 <td><input value="<?= htmlspecialchars(substr($dato['date_reg'] ?? '', 0, 10)) ?>" type="date" class="form-control" disabled></td>
                 <td><select class="form-control" disabled>
-                  <?php $n = 1; foreach ($unic_format as $op): ?>
-                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                  <?php $n = 0; foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($dato['registro'] ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op['name']) ?></option>
                   <?php $n++; endforeach; ?>
                 </select></td>
                 <td><?= htmlspecialchars($dato['banca'] ?? '') ?></td>
@@ -399,8 +399,8 @@ foreach ($folios_grupos as $g) {
                 <td><input value="<?= htmlspecialchars($data_16 ?? '') ?>" type="date" data-campo="date_reg" data-reg="<?= $i ?>" class="form-control fecha-registro" min="2010-01-01" max="2050-12-31"></td>
                 <td><select class="form-control registro-select" data-campo="registro" data-reg="<?= $i ?>">
                   <option value="">-- Seleccionar --</option>
-                  <?php $n = 1; foreach ($unic_format as $op): ?>
-                    <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op) ?></option>
+                  <?php $n = 0; foreach ($unic_format as $op): ?>
+                    <option value="<?= $n ?>" <?= ($data_23 ?? '') == $n ? 'selected' : '' ?>><?= htmlspecialchars($op['name']) ?></option>
                   <?php $n++; endforeach; ?>
                 </select></td>
                 <td contenteditable="true" data-campo="banca" data-reg="<?= $i ?>"><?= htmlspecialchars($data_4 ?? '') ?></td>

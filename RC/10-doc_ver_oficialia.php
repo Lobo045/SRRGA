@@ -41,7 +41,7 @@
   $totalDocNameAnot = get_name_doc_anot($place);
 
   $tipos_formatos = ["","Formato Unico","Formato Homologado","Anotaciones Marginales"];
-  $formatoUnico= ["","FORMATO ÚNICO PAGADO", "FORMATO ÚNICO CANCELADO",  "FORMATO ÚNICO EXENTO", "","", "","", "","", "","FORMATO ÚNICO EXENTO", "","", "","", "","", "",];
+  $formatoUnico= get_name_doc_unic();
   $mes_esp = ["","enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 ?>
@@ -93,9 +93,6 @@ require_once('includes/export/doc_ver_excel_final.php');
                 </table>
 
                 <style>
-                /* #rangeFormAdmin label {
-                        display: block;
-                    } */
                 </style>
                 <form class="form-inline text-center">
                     <table class="table">
@@ -220,17 +217,17 @@ require_once('includes/export/doc_ver_excel_final.php');
                     </thead>
                     <tbody>
                         <?php 
-          if($pages->items_total>0){
-          $n  =   1;
-          while($val = $result->fetch_assoc()){ 
-				?>
+                            if($pages->items_total>0){
+                                $n  =   1;
+                                while($val = $result->fetch_assoc()){ 
+                        ?>
                         <tr>
                             <?php if($select_type === '1'): ?>
 
                             <td class="text-center"> <?php echo count_id();?></td>
                             <td class="text-center"> <?php echo remove_junk($val['date_reg']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['fo_homo']);?></td>
-                            <td class="text-center"> <?php echo remove_junk($formatoUnico[$val['registro']]); ?></td>
+                            <td class="text-center"> <?php echo remove_junk($formatoUnico[$val['registro']]['name']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['precio']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['banca']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['Ref_Banca']); ?></td>

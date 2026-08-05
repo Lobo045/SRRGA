@@ -46,9 +46,13 @@ session_start();
   $nota_colores = ['#fffbe6','#fff4cc','#fef9e7','#fffde7','#fdf6b2','#fefce8'];
   $pin_colores  = ['#c0392b','#2980b9','#27ae60','#8e44ad','#e67e22'];
 
+  $efemeride   = obtener_efemeride_hoy();
+  $imagen_dia  = obtener_imagen_del_dia();
+  $dia_festivo = dia_festivo_relevante_hoy();
+  $arte_dia    = obtener_arte_del_dia();
 
 ?>
-<?php if (!empty($anuncios)): ?>
+<?php if (!empty($anuncios) || !empty($efemeride) || !empty($imagen_dia) || !empty($dia_festivo) || !empty($arte_dia)): ?>
 <style>
   /* ── TABLÓN CORCHO ───────────────────────── */
   .tablon-wrap {
@@ -92,6 +96,11 @@ session_start();
   .nota-pie       { font-size:10px; color:#888; margin-top:10px; }
   .nota-clickable { cursor:pointer; }
   .nota-foto-icon { position:absolute; bottom:8px; right:8px; font-size:15px; color:#777; opacity:.75; }
+  .nota-efemeride { background:#eaf4fd; }
+  .nota-efemeride .nota-titulo { color:#1b4f72; }
+  .nota-efemeride .nota-link { display:inline-block; margin-top:8px; font-size:11px; color:#2980b9; text-decoration:underline; }
+  .nota-festivo { background:#fdecea; }
+  .nota-festivo .nota-titulo { color:#922b21; }
 
   /* ── POLAROID (foto) ─────────────────────── */
   .nota-polaroid {
@@ -194,13 +203,76 @@ session_start();
 </style>
 
 <!-- TABLÓN CORCHO -->
-<?php if (!empty($anuncios)): ?>
+<?php if (!empty($anuncios) || !empty($efemeride) || !empty($imagen_dia) || !empty($dia_festivo) || !empty($arte_dia)): ?>
 <div class="row"><div class="col-md-12">
   <div class="tablon-wrap">
     <div class="tablon-titulo">
       <h3>Bienvenido <span><?php echo remove_junk(ucfirst($user['name']));?> <?php echo remove_junk(ucfirst($user['ap_pat']));?> <?php echo remove_junk(ucfirst($user['ap_mat']));?></span></h3>
     </div>
     <div class="tablon-notas">
+      <?php if (!empty($efemeride)): ?>
+      <!-- EFEMÉRIDE DEL DÍA -->
+      <div class="nota nota-efemeride" style="transform:rotate(<?php echo rand(-6, 6); ?>deg);margin-top:<?php echo rand(0, 70); ?>px;">
+        <div class="nota-pin" style="background:#2980b9;"></div>
+        <span class="nota-badge" style="background:#2980b9;color:#fff;">Efeméride</span>
+        <div class="nota-titulo"><?php echo htmlspecialchars($efemeride['titulo']); ?></div>
+        <div class="nota-contenido"><?php echo nl2br(htmlspecialchars($efemeride['contenido'])); ?></div>
+        <?php if (!empty($efemeride['url'])): ?>
+          <a class="nota-link" href="<?php echo htmlspecialchars($efemeride['url']); ?>" target="_blank" rel="noopener">Leer más »</a>
+        <?php endif; ?>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($imagen_dia)): ?>
+      <!-- IMAGEN DEL DÍA -->
+      <div class="nota-polaroid" style="transform:rotate(<?php echo rand(-6, 6); ?>deg);margin-top:<?php echo rand(0, 70); ?>px;"
+           onclick="verImgAnuncio('<?php echo htmlspecialchars($imagen_dia['imagen_url'], ENT_QUOTES); ?>')"
+           title="Imagen del día">
+        <div class="nota-pin" style="background:#2980b9;"></div>
+        <img src="<?php echo htmlspecialchars($imagen_dia['imagen_url']); ?>" alt="Imagen del día">
+        <div class="nota-polaroid-caption">
+          <?php echo htmlspecialchars($imagen_dia['contenido']); ?>
+          <?php if (!empty($imagen_dia['credito_texto'])): ?>
+            <br><a href="<?php echo htmlspecialchars($imagen_dia['credito_url'] ?? '#'); ?>" target="_blank" rel="noopener"
+                   onclick="event.stopPropagation();" style="font-size:9px;color:#999;">© <?php echo htmlspecialchars($imagen_dia['credito_texto']); ?></a>
+          <?php endif; ?>
+        </div>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($dia_festivo)): ?>
+      <!-- DÍA FESTIVO -->
+      <div class="nota nota-festivo" style="transform:rotate(<?php echo rand(-6, 6); ?>deg);margin-top:<?php echo rand(0, 70); ?>px;">
+        <div class="nota-pin" style="background:#c0392b;"></div>
+        <span class="nota-badge" style="background:#c0392b;color:#fff;">Festivo</span>
+        <div class="nota-titulo">
+          <?php echo $dia_festivo['cuando'] === 'hoy' ? 'Hoy es día festivo' : 'Próximo día hábil es festivo'; ?>
+        </div>
+        <div class="nota-contenido">
+          <?php echo htmlspecialchars($dia_festivo['nombre']); ?>
+          <?php if ($dia_festivo['cuando'] === 'proximo'): ?>
+            <br><small>(<?php echo date('d/m/Y', strtotime($dia_festivo['fecha'])); ?>)</small>
+          <?php endif; ?>
+        </div>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($arte_dia)): ?>
+      <!-- OBRA DE ARTE DEL DÍA -->
+      <div class="nota-polaroid" style="transform:rotate(<?php echo rand(-6, 6); ?>deg);margin-top:<?php echo rand(0, 70); ?>px;"
+           onclick="verImgAnuncio('<?php echo htmlspecialchars($arte_dia['imagen_url'], ENT_QUOTES); ?>')"
+           title="<?php echo htmlspecialchars($arte_dia['titulo']); ?>">
+        <div class="nota-pin" style="background:#8e44ad;"></div>
+        <img src="<?php echo htmlspecialchars($arte_dia['imagen_url']); ?>" alt="<?php echo htmlspecialchars($arte_dia['titulo']); ?>">
+        <div class="nota-polaroid-caption">
+          <strong><?php echo htmlspecialchars($arte_dia['titulo']); ?></strong>
+          <?php if (!empty($arte_dia['contenido'])): ?>
+            <br><?php echo htmlspecialchars($arte_dia['contenido']); ?>
+          <?php endif; ?>
+          <?php if (!empty($arte_dia['credito_texto'])): ?>
+            <br><a href="<?php echo htmlspecialchars($arte_dia['credito_url'] ?? '#'); ?>" target="_blank" rel="noopener"
+                   onclick="event.stopPropagation();" style="font-size:9px;color:#999;">© <?php echo htmlspecialchars($arte_dia['credito_texto']); ?></a>
+          <?php endif; ?>
+        </div>
+      </div>
+      <?php endif; ?>
       <?php
         $i = 0;
         foreach ($anuncios as $an):
