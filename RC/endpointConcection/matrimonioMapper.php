@@ -37,6 +37,7 @@ $per_ar1b_per1 = '';
 $per_ap2b_per1 = $result['apellido_madre_contrayente1'];
 $per_nomb_per1 = $result['nombre_madre_contrayente1'];
 
+echo "<script>console.log('".$result['nombre_madre_contrayente1']."')</script>";
 
 $per_ar1_per2 = $result['apellido_paterno_contrayente2'];
 $per_ap2_per2 = $result['apellido_materno_contrayente2'];

@@ -2,9 +2,6 @@
 
 define('API_URL', 'http://10.144.0.95:8081/ConsultasFC/nacimiento_persona.php');
 
-/******************************
- * FUNCIÓN PARA CONSUMIR ENDPOINT
- ******************************/
 function consumirEndpointJSON(array $payload) {
     $ch = curl_init(API_URL);
 
@@ -35,10 +32,6 @@ function consumirEndpointJSON(array $payload) {
     return json_decode($response, true);
 }
 
-  /******************************
- * PAYLOAD (JSON ENVIADO)
- ******************************/
-
   if($data_curp != ''){//curp
         $payload = [
         "usuario"=> "FC",
@@ -53,7 +46,7 @@ function consumirEndpointJSON(array $payload) {
       } catch (Exception $e) {
       echo $e;
       }
-  }else{///No Curp
+  }else{
           $payload = [
           "usuario"=> "FC",
           "pass"=> "Prueba123",
@@ -71,9 +64,6 @@ function consumirEndpointJSON(array $payload) {
       }
   }  
     
-    /******************************
-     * EJECUCIÓN
-     ******************************/
     try {
       $resultado = consumirEndpointJSON($payload);
       

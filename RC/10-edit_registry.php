@@ -79,6 +79,8 @@
 
 <?php include_once('layouts/header.php'); ?>
 
+<?php if($select_type === 1): ?>
+
 <script>
 function showSelectedMenu() {
   const selector = document.getElementById('menuSelector');
@@ -153,6 +155,7 @@ function showSelectedMenu1() {
 
 }
 </script>
+<?php endif ?>
 
 <div class="panel-body"><div class="row"><div class="col-md-12">
     <?php echo display_msg($msg);?>
@@ -364,11 +367,11 @@ function showSelectedMenu1() {
         <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
         <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector' onchange="showSelectedMenu()" >
           <option value="">[Seleccionar]</option>
-        <?php $i = 1; while ($i < count($anotacionMarignal)):?>
-          <?php if($i == $alam[0]['registro']): ?>
-          <option value="<?php echo $i ?>" selected>
+        <?php $i = 0; while ($i < count($anotacionMarignal)):?>
+          <?php if($anotacionMarignal[$i]['id'] == $alam[0]['registro']): ?>
+          <option value="<?php echo $anotacionMarignal[$i]['id'] ?>" selected>
           <?php else: ?>
-            <option value="<?php echo $i ?>">
+            <option value="<?php echo $anotacionMarignal[$i]['id']  ?>">
           <?php endif;?>
             <?php print_r($anotacionMarignal[$i]['name_doc']); $i++?>
             </option>

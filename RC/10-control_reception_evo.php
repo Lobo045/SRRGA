@@ -13,10 +13,14 @@
   $month = Date('Y-m');
   $select_type      = $_GET['select_type'];
 
-  $totalDocName =   get_name_doc_anot($place);
+  $totalDocName = get_name_doc_anot_true();
+  $totalDocNameById = [];
+  foreach ($totalDocName as $docAnot) {
+    $totalDocNameById[$docAnot['id']] = $docAnot;
+  }
 
     
-  $alma2select = alm_1_select($user['pla_us'], $select_type);
+  $alma2select = alm_1_select_anot($user['pla_us'], $select_type);
 
   $data_ult = lookuplast_format($user['pla_us'], $select_type);
 
@@ -190,7 +194,7 @@ function generateRandomHexColor() {
 <div class="panel-headingwarn clearfix">
   <strong>
 
-    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Formatos Homologado 
+    <span class="glyphicon-panel glyphicon-file"></span>Recepción de Anotaciones Marginales
 
   </strong>
   <div class="pull-right">
@@ -228,8 +232,8 @@ function generateRandomHexColor() {
                 </td>
               </tr>
               <?php else: ?>
-              <?php foreach ($alma2select as $alm): 
-                $nombre_doc = $totalDocName[$alm['registro']]['name_doc'];
+              <?php foreach ($alma2select as $alm):
+                $nombre_doc = $totalDocNameById[$alm['registro']]['name_doc'] ?? '';
               ?>
               <tr>
                 <td class="text-center"> <?php echo remove_junk($alm['id'])?></td>

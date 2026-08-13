@@ -142,7 +142,10 @@
             <td class="text-center">  <?php echo remove_junk($val['date_dept']); ?></td>
 
             <td class="text-center" <?php //Funcion de Botones?>>
-              <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+                <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+              <?php if($val['id_ticket'] !== NULL): ?>
+                <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>" class="btn btn-warning btn-xs" title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
+                    <?php endif ?>            
             </td>
 				</tr>
 				<?php 

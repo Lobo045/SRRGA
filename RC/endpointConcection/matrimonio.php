@@ -23,62 +23,47 @@ function consumirEndpointJSON(array $payload) {
     return json_decode($response, true);
 }
 
-/******************************
- * BÚSQUEDA CON FALLBACK POR tipoConsulta
- ******************************/
 function buscarPersonaConFallback(array $basePayload, array $tiposConsulta): ?array {
     foreach ($tiposConsulta as $tipo) {
         $payload = array_merge($basePayload, ['tipoConsulta' => $tipo]);
         $resultado = consumirEndpointJSON($payload);
 
-        // Si encontró resultado, lo retorna inmediatamente
         if (($resultado['status'] ?? 'False') !== 'False') {
             return $resultado;
         }
     }
 
-    return null; // No encontrado con ningún criterio
+    return null;
 }
 
-/******************************
- * CREDENCIALES BASE
- ******************************/
 $credenciales = [
     'usuario' => 'FC',
     'pass'    => 'Prueba123',
     'Exacta'  => '0',
 ];
 
-/******************************
- * LÓGICA PRINCIPAL
- ******************************/
+
 if ($data_curp != '') {
-    // Con CURP: intenta tipo 4 primero, luego tipo 3
     $resultado = buscarPersonaConFallback(
         array_merge($credenciales, ['CURP' => $data_curp]),
-        ['4', '3']  // ← Agrega más tipos aquí si necesitas más fallbacks
+        ['4', '3']  
     );
 
 } else {
-    // Sin CURP: intenta tipo 2 primero, luego tipo 1
     $resultado = buscarPersonaConFallback(
         array_merge($credenciales, [
             'NOMBRE'          => $data_name,
             'PRIMER_APELLIDO' => $data_apt1,
             'SEGUNDO_APELLIDO'=> $data_apt2,
         ]),
-        ['2', '1']  // ← Agrega más tipos aquí si necesitas más fallbacks
+        ['2', '1'] 
     );
 
-    // Extrae CURP del resultado según qué tipo respondió
     $data_curp = $resultado['result'][0]['curp_contrayente2'] 
               ?? $resultado['result'][0]['curp_contrayente1'] 
               ?? null;
 }
 
-/******************************
- * VERIFICACIÓN Y CÁLCULO DE EDAD
- ******************************/
 if ($resultado === null) {
     throw new Exception('Persona no encontrada con ningún criterio de búsqueda.');
 }

@@ -205,7 +205,7 @@ function generateRandomHexColor() {
                             </td>
 
                             <td class="text-center" style="width: 15%;">
-                                <label for="data-5" class="control-label">Final de Numero Folio</label>
+                                <label for="data-5" class="control-label">Final de Numero Folio </label>
                                 <p class="form-view"><?php print_r($data_info[0]['ra2_entr']);?></p>
                             </td>
                         </tr>

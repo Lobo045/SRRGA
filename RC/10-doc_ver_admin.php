@@ -62,6 +62,10 @@
   $nombre_doc = $totalDocName;
 
   $totalDocNameAnot = get_name_doc_anot($place);
+  $totalDocNameAnotById = [];
+  foreach ($totalDocNameAnot as $docAnot) {
+    $totalDocNameAnotById[$docAnot['id']] = $docAnot;
+  }
 
   $municipios = lookup_municipios();
   $places = lookup_places();
@@ -381,7 +385,7 @@ function setMuni() {
 
                             <td class="text-center"> <?php echo count_id();?></td>
                             <td class="text-center"> <?php echo remove_junk($val['date_reg']); ?></td>
-                            <td class="text-center"> <?php print_r($totalDocNameAnot[$val['registro']]['name_doc']); ?>
+                            <td class="text-center"> <?php print_r($totalDocNameAnotById[$val['registro']]['name_doc'] ?? ''); ?>
                             </td>
                             <td class="text-center"> <?php echo remove_junk($val['precio']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['banca']); ?></td>

@@ -1572,6 +1572,12 @@ function alam_select($id){
     $sql  .=" WHERE id = {$id}";
     return find_by_sql($sql);
 }
+function alm_1_select_anot($user_location, $format){
+    $sql  =" SELECT * FROM formato_almacen";
+    $sql  .=" WHERE select_type = {$format} AND lugar = {$user_location}";
+    $sql  .=" ORDER BY id DESC LIMIT 5";
+    return find_by_sql($sql);
+}
 /*--------------------------------------------------------------*/
 /* Busca los si existen estas cosas 
 /*--------------------------------------------------------------*/
@@ -2364,6 +2370,12 @@ function lookup_formatokey($id){
   $sql  ="SELECT * FROM name_doc_anot WHERE pla_us = 0 or pla_us = $place";
   return find_by_sql($sql);
   }
+  function get_name_doc_anot_true(){
+    global $db;
+    $sql  ="SELECT * FROM name_doc_anot;";
+    return find_by_sql($sql);
+  }
+
 
   function get_id_folios_by_date($select_type, $place, $start, $end){
   global $db;

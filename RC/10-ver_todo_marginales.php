@@ -10,6 +10,12 @@
   $place_equip = $_REQUEST['RC'];
 
   $inhumation_f = table_all_ø('va_doc',10);
+  $totalDocName = get_name_doc_anot_true();
+  $totalDocNameById = [];
+  foreach ($totalDocName as $docAnot) {
+    $totalDocNameById[$docAnot['id']] = $docAnot;
+  }
+
 
 ?>
 
@@ -42,7 +48,7 @@
       $pages->mid_range = 9;
       $pages->paginate();	     
       $result	=	$db->query
-      ("SELECT a.id, a.cancel, a.date_reg ,a.select_type ,a.select_type, p.place FROM formato_almacen a LEFT JOIN places p ON a.lugar = p.id WHERE a.lugar = {$place} and a.select_type = '3' GROUP BY a.id DESC".$pages->limit.""); 
+      ("SELECT a.id, a.cancel, a.date_reg ,a.select_type ,a.select_type, p.place, a.registro FROM formato_almacen a LEFT JOIN places p ON a.lugar = p.id WHERE a.lugar = {$place} and a.select_type = '3' GROUP BY a.id DESC".$pages->limit.""); 
     ?>
     <div>
       <div>
@@ -60,6 +66,8 @@
                 <th class="text-center" style="width: 5%;">Fecha de Sistema:</th>
                 <th class="text-center" style="width: 5%;">Fecha de Registro:</th>
                 <th class="text-center" style="width: 5%;">Tipo de formato:</th>
+                <th class="text-center" style="width: 5%;">Tipo de Registro:</th>
+
                 <th class="text-center" style="width: 5%;">Lugar de registro:</th>
                 <th class="text-center" style="width: 2%;">Editar Anotacion:</th>
           </tr>
@@ -69,13 +77,8 @@
           if($pages->items_total>0){
           $n  =   1;
           while($alm = $result->fetch_assoc()){ 
-                if($alm['select_type'] === '1'){
-                  $con = 'FORMATO ÚNICO';
-                }elseif($alm['select_type'] === '2'){
-                  $con = 'FORMATO HOMOLOGADO';
-                }elseif($alm['select_type'] === '3'){
                   $con = 'ANOTACION MARGINAL';
-                }
+                  $registro = $totalDocNameById[$alm['registro']]['name_doc'] ?? '';
 				?>
 
           <tr>
@@ -83,6 +86,7 @@
                 <td class="text-center"> <?php echo remove_junk($alm['cancel']); ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['date_reg']); ?></td>
                 <td class="text-center"> <?php echo $con; ?></td>
+                <td class="text-center"> <?php print_r($registro) ?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['place'])?></td>
                 <td class="text-center" <?php //Funcion de Botones?>>
                   <a href="10-edit_registry?select=3&id=<?php echo (int)$alm['id'];?>" class="btn btn-warning btn-xs"  title="Editar Registro" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>

@@ -112,7 +112,7 @@
     $num_anot = max(1, min(10, intval($_POST['num-anotaciones'] ?? 1)));
     for ($n = 0; $n < $num_anot; $n++) {
       $sql  = "INSERT INTO formato_almacen (select_type,lugar,date_reg,cancel,registro,precio,banca,Ref_Banca,date_dept)";
-      $sql .= " VALUES ('{$select_type}','{$place}',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,{$data_23},'{$precio}','{$data_4}','{$data_5}','{$data_6}')";
+      $sql .= " VALUES ('{$select_type}','{$place}','{$data_10}',CURRENT_TIMESTAMP,{$data_23},'{$precio}','{$data_4}','{$data_5}','{$data_6}')";
       $db->query($sql);
     }
     $msg_txt = $num_anot > 1 ? "Se agregaron {$num_anot} anotaciones correctamente." : "Agregado Correcto";
@@ -424,8 +424,8 @@ function showSelectedMenu1() {
         <label for="data-23">Anotaciones Marginales:</label>
         <select class="form-control" name="data-23" placeholder="Seleccionar" max="200" id='menuSelector'>
           <option value="">[Seleccionar]</option>
-          <?php $i = 1; while ($i < count($antacionesNames)): ?>
-            <option value="<?php echo $i ?>">
+          <?php $i = 0; while ($i < count($antacionesNames)): ?>
+            <option value="<?php echo $antacionesNames[$i]['id'] ?>">
               <?php print_r($antacionesNames[$i]['name_doc']); $i++; ?>
             </option>
           <?php endwhile; ?>

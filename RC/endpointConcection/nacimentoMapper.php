@@ -5,6 +5,8 @@ $per_mun = $result['MUNICIPIO'];
 $per_mun_reg = $result['MUNICIPIO_REGI'];
 $per_tom = $result['TOMO'];
 $per_ofi = $result['OFICIALIA'];
+$reg_ani = $result['ANIO_REGI'];
+
 $per_act = $result['ACTA'];
 $per_ani = $result['ANIO'];
 $per_bis = $result['BIS'];

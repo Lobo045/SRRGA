@@ -2,9 +2,6 @@
 
 define('API_URL', 'http://10.144.0.95:8081/ConsultasFC/divorcio_persona.php');
 
-/******************************
- * FUNCIÓN PARA CONSUMIR ENDPOINT
- ******************************/
 function consumirEndpointJSON(array $payload) {
     $ch = curl_init(API_URL);
 
@@ -35,9 +32,6 @@ function consumirEndpointJSON(array $payload) {
     return json_decode($response, true);
 }
 
-  /******************************
- * PAYLOAD (JSON ENVIADO)
- ******************************/
   if($data_curp != ''){//curp
         $payload = [
         "usuario"=> "FC",

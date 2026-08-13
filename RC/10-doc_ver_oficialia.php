@@ -39,6 +39,10 @@
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
   $totalDocNameAnot = get_name_doc_anot($place);
+  $totalDocNameAnotById = [];
+  foreach ($totalDocNameAnot as $docAnot) {
+    $totalDocNameAnotById[$docAnot['id']] = $docAnot;
+  }
 
   $tipos_formatos = ["","Formato Unico","Formato Homologado","Anotaciones Marginales"];
   $formatoUnico= get_name_doc_unic();
@@ -277,7 +281,7 @@ require_once('includes/export/doc_ver_excel_final.php');
 
                             <td class="text-center"> <?php echo count_id();?></td>
                             <td class="text-center"> <?php echo remove_junk($val['date_reg']); ?></td>
-                            <td class="text-center"> <?php print_r($totalDocNameAnot[$val['registro']]['name_doc']); ?>
+                            <td class="text-center"> <?php print_r($totalDocNameAnotById[$val['registro']]['name_doc'] ?? ''); ?>
                             </td>
                             <td class="text-center"> <?php echo remove_junk($val['precio']); ?></td>
                             <td class="text-center"> <?php echo remove_junk($val['banca']); ?></td>
