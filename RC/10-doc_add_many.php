@@ -717,8 +717,16 @@ while ($r = $result_select->fetch_assoc()) {
 </div>
 
 <script>
-// === Guardado AJAX con reintento automático ===
-var pendingSaves = 0; // operaciones de guardado en curso (incluye reintentos)
+// === Guardado AJAX con reintento automático y cola de concurrencia limitada ===
+// "Rellenar columna" puede generar decenas de guardados a la vez; antes se
+// disparaban todos en paralelo (una transacción con SELECT ... FOR UPDATE por
+// celda, todas al mismo tiempo). Ahora se encolan y solo corren
+// MAX_GUARDADOS_SIMULTANEOS a la vez, evitando saturar la base de datos.
+var pendingSaves = 0; // operaciones de guardado en curso o en cola (incluye reintentos)
+var saveQueue = [];
+var activeSaves = 0;
+var MAX_GUARDADOS_SIMULTANEOS = 3;
+var celdasFallidas = {}; // clave "campo|fo_homo" -> true, para el resumen visible de errores
 
 function saveField(data, element, retries) {
     var esInicial = (retries === undefined);
@@ -728,14 +736,32 @@ function saveField(data, element, retries) {
     var $td = element.is('td') ? element : element.closest('td');
     $td.addClass('cell-saving').removeClass('cell-saved cell-error');
 
+    saveQueue.push({
+        data: data,
+        element: element,
+        $td: $td,
+        retries: retries
+    });
+    procesarColaGuardado();
+}
+
+function procesarColaGuardado() {
+    while (activeSaves < MAX_GUARDADOS_SIMULTANEOS && saveQueue.length > 0) {
+        ejecutarGuardado(saveQueue.shift());
+    }
+}
+
+function ejecutarGuardado(job) {
+    activeSaves++;
     $.ajax({
         url: '',
         type: 'POST',
         data: $.extend({
             action: 'save'
-        }, data),
+        }, job.data),
         timeout: 12000,
         success: function(res) {
+            activeSaves--;
             var trimmed = res.trim();
             var parsed = null;
             try {
@@ -744,38 +770,93 @@ function saveField(data, element, retries) {
 
             if (trimmed === 'ok' || (parsed && parsed.status === 'ok')) {
                 pendingSaves--;
-                $td.addClass('cell-saved').removeClass('cell-saving');
+                job.$td.addClass('cell-saved').removeClass('cell-saving');
+                marcarCeldaResuelta(job.data);
                 setTimeout(function() {
-                    $td.removeClass('cell-saved');
+                    job.$td.removeClass('cell-saved');
                 }, 12000);
                 if (parsed && parsed.precio !== undefined) {
-                    $('td[data-campo="precio"][data-reg="' + data.fo_homo + '"]').text(parsed.precio);
+                    $('td[data-campo="precio"][data-reg="' + job.data.fo_homo + '"]').text(parsed.precio);
                 }
             } else {
-                reintentarGuardado(data, element, retries, 'Error: ' + res);
+                reintentarGuardado(job, 'Error: ' + res);
             }
+            procesarColaGuardado();
         },
         error: function() {
-            reintentarGuardado(data, element, retries, 'Error de conexión');
+            activeSaves--;
+            reintentarGuardado(job, 'Error de conexión');
+            procesarColaGuardado();
         }
     });
 }
 
-function reintentarGuardado(data, element, retries, msg) {
-    var $td = element.is('td') ? element : element.closest('td');
-    if (retries > 0) {
-        $td.css('background', '#ffe0a0');
+function reintentarGuardado(job, msg) {
+    if (job.retries > 0) {
+        job.$td.css('background', '#ffe0a0');
+        job.retries--;
         setTimeout(function() {
-            saveField(data, element, retries - 1);
+            saveQueue.push(job);
+            procesarColaGuardado();
         }, 3000);
     } else {
         pendingSaves--;
-        $td.addClass('cell-error').removeClass('cell-saving');
-        console.log(msg + ' (fo_homo=' + data.fo_homo + ', campo=' + data.campo + ')');
+        job.$td.addClass('cell-error').removeClass('cell-saving');
+        console.log(msg + ' (fo_homo=' + job.data.fo_homo + ', campo=' + job.data.campo + ')');
+        marcarCeldaFallida(job.data);
     }
 }
 
-// Evita que el usuario salga mientras haya guardados en curso (red lenta / reintentos)
+// ── Resumen visible de celdas que no se pudieron guardar ──────────────────
+// Antes, una celda que agotaba los 3 reintentos solo cambiaba de color; si el
+// usuario no revisaba la tabla completa podía no darse cuenta de que algo
+// quedó sin guardar. Este aviso hace ese estado imposible de ignorar.
+function claveCeldaGuardado(data) {
+    return data.campo + '|' + data.fo_homo;
+}
+
+function marcarCeldaFallida(data) {
+    celdasFallidas[claveCeldaGuardado(data)] = true;
+    actualizarResumenFallosGuardado();
+}
+
+function marcarCeldaResuelta(data) {
+    var clave = claveCeldaGuardado(data);
+    if (celdasFallidas[clave]) {
+        delete celdasFallidas[clave];
+        actualizarResumenFallosGuardado();
+    }
+}
+
+function actualizarResumenFallosGuardado() {
+    var n = Object.keys(celdasFallidas).length;
+    var $banner = $('#save-fail-banner');
+    if (n === 0) {
+        $banner.remove();
+        return;
+    }
+    if ($banner.length === 0) {
+        $banner = $('<div id="save-fail-banner"></div>').css({
+            position: 'fixed',
+            bottom: '20px',
+            right: '20px',
+            zIndex: 9999,
+            background: '#fdf0f0',
+            border: '1px solid #e05252',
+            borderLeft: '4px solid #e05252',
+            color: '#8b1c1c',
+            borderRadius: '6px',
+            padding: '12px 16px',
+            boxShadow: '0 4px 12px rgba(0,0,0,.15)',
+            fontSize: '13px',
+            maxWidth: '320px'
+        }).appendTo('body');
+    }
+    $banner.text(n + (n === 1 ? ' celda no se pudo guardar.' : ' celdas no se pudieron guardar.') +
+        ' Revisa las celdas en rojo e inténtalo de nuevo.');
+}
+
+// Evita que el usuario salga mientras haya guardados en curso o en cola (red lenta / reintentos)
 window.addEventListener('beforeunload', function(e) {
     if (pendingSaves > 0) {
         e.preventDefault();
@@ -814,8 +895,6 @@ $('td[contenteditable="true"]').on('blur', function() {
     var valor = td.text().trim();
     var dirty = !!td.data('dirty');
     td.data('dirty', false);
-    console.log('[blur td]', td.data('campo'), 'reg=' + td.data('reg'), 'dirty=' + dirty, 'orig=' + JSON
-        .stringify(td.data('orig')), 'valor=' + JSON.stringify(valor));
     if (!dirty || valor === '' || valor === td.data('orig')) return;
     td.data('orig', valor);
     saveField({
@@ -829,8 +908,6 @@ $('td[contenteditable="true"]').on('blur', function() {
 $('.registro-select').on('change', function() {
     var select = $(this);
     var valor = select.val();
-    console.log('[change select]', select.data('campo'), 'reg=' + select.data('reg'), 'orig=' + JSON.stringify(
-        select.data('orig')), 'valor=' + JSON.stringify(valor));
     if (valor === select.data('orig')) return;
     select.data('orig', valor);
     saveField({
@@ -844,8 +921,6 @@ $('.registro-select').on('change', function() {
 $('.registro-fecha').on('change', function() {
     var fecha = $(this);
     var valor = fecha.val();
-    console.log('[change registro-fecha]', fecha.data('campo'), 'reg=' + fecha.data('reg'), 'orig=' + JSON
-        .stringify(fecha.data('orig')), 'valor=' + JSON.stringify(valor));
     if (valor === fecha.data('orig')) return;
     fecha.data('orig', valor);
     saveField({
@@ -859,8 +934,6 @@ $('.registro-fecha').on('change', function() {
 $('.fecha-registro').on('change', function() {
     var fecha = $(this);
     var valor = fecha.val();
-    console.log('[change fecha-registro]', fecha.data('campo'), 'reg=' + fecha.data('reg'), 'orig=' + JSON
-        .stringify(fecha.data('orig')), 'valor=' + JSON.stringify(valor));
     if (valor === fecha.data('orig')) return;
     fecha.data('orig', valor);
     saveField({

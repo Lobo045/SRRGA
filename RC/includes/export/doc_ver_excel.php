@@ -390,7 +390,7 @@ if (isset($_POST['download_excel'])) {
         AND select_type = {$select_type}
         AND registro = 22
         AND date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59'
-      ORDER BY fo_homo DESC
+      ORDER BY fo_homo ASC
     ";
 
     $result_cancelados = $db->query($query_cancelados);
@@ -508,6 +508,20 @@ if (isset($_POST['download_excel'])) {
     ]);
 
     $sheet2->getStyle('A6:F6')->getAlignment()->setWrapText(true);
+
+    // Ajustar cada hoja al ANCHO de 1 pagina (vertical) para que ninguna
+    // columna se corte entre paginas -- si la hoja tiene muchas filas puede
+    // seguir usando varias paginas hacia abajo (fitToHeight=0 = sin limite).
+    // El area de impresion se calcula segun el contenido real usado.
+    foreach ($spreadsheet->getAllSheets() as $hojaImp) {
+      $hojaImp->getPageSetup()
+        ->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_PORTRAIT)
+        ->setFitToPage(true)
+        ->setFitToWidth(1)
+        ->setFitToHeight(0)
+        ->setPrintArea('A1:' . $hojaImp->getHighestColumn() . $hojaImp->getHighestRow());
+    }
+
     // ==============================
     // Exportar el archivo
     // ==============================
@@ -1175,6 +1189,18 @@ if (isset($_POST['download_excel'])) {
 
     $sheet3->getStyle('A6:F6')->getAlignment()->setWrapText(true);
 
+    // Ajustar cada hoja al ANCHO de 1 pagina (vertical) para que ninguna
+    // columna se corte entre paginas -- si la hoja tiene muchas filas puede
+    // seguir usando varias paginas hacia abajo (fitToHeight=0 = sin limite).
+    // El area de impresion se calcula segun el contenido real usado.
+    foreach ($spreadsheet->getAllSheets() as $hojaImp) {
+      $hojaImp->getPageSetup()
+        ->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_PORTRAIT)
+        ->setFitToPage(true)
+        ->setFitToWidth(1)
+        ->setFitToHeight(0)
+        ->setPrintArea('A1:' . $hojaImp->getHighestColumn() . $hojaImp->getHighestRow());
+    }
 
     // ==============================
     // Exportar el archivo

@@ -1,12 +1,6 @@
 ﻿<?php
   $page_title = 'Finalizados';
   require_once('includes/load.php');
-  use PhpOffice\PhpSpreadsheet\Spreadsheet;
-  use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-  use PhpOffice\PhpSpreadsheet\Cell\DataType;
-  use PhpOffice\PhpSpreadsheet\Style\Alignment;
-  use PhpOffice\PhpSpreadsheet\Style\Border;
-  use PhpOffice\PhpSpreadsheet\Style\Fill;
 
   page_require_level(9);
   $user = current_user();
@@ -14,10 +8,10 @@
   $usfix = remove_junk(ucfirst($user['id']));
   $uaenc = remove_junk(ucfirst($user['user_enc']));
 
-  $start = $_GET['start_date'];
-  $end = $_GET['end_date'];
-  $select_type = $_GET['select_type'];
-  
+  $start = isset($_GET['start_date']) && $_GET['start_date'] !== '' ? (int)$_GET['start_date'] : NULL;
+  $end = isset($_GET['end_date']) && $_GET['end_date'] !== '' ? (int)$_GET['end_date'] : NULL;
+  $select_type = $_GET['select_type'] ?? NULL;
+
   $data_info = search_keyFormat($user['pla_us'], $select_type);
 
 
@@ -32,12 +26,12 @@
     }
   }
 
-  $date_reg = $_GET['data-date_reg'];
-  $fo_uni = $_GET['data-fo_uni'];
-  $banca = $_GET['data-banca'];
-  $ref_banca = $_GET['data-ref_banca'];
-  $date_dept = $_GET['data-date_dept'];
-  $data_23 = $_GET['data-23'];
+  $date_reg = $_GET['data-date_reg'] ?? '';
+  $fo_uni = $_GET['data-fo_uni'] ?? '';
+  $banca = $_GET['data-banca'] ?? '';
+  $ref_banca = $_GET['data-ref_banca'] ?? '';
+  $date_dept = $_GET['data-date_dept'] ?? '';
+  $data_23 = isset($_GET['data-23']) && $_GET['data-23'] !== '' ? (int)$_GET['data-23'] : '';
 
 
   // $prueb = lookup_disc('11', $place, $select_type, $start, $end);
@@ -57,7 +51,23 @@
       $querryHelper = "AND fo_homo >= {$start} AND fo_homo <= {$end} AND registro = {$data_23}";
   }
 
-  
+  $pages = null;
+  $result = null;
+  if ($start !== NULL && $end !== NULL) {
+      $pages = new Paginator;
+      $pages->default_ipp = 10;
+
+      $sql_forms = $db->query(
+          "SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} {$querryHelper} GROUP BY a.fo_homo ASC"
+      );
+      $pages->items_total = $sql_forms->num_rows;
+      $pages->mid_range = 9;
+      $pages->paginate();
+
+      $result = $db->query(
+          "SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} {$querryHelper} GROUP BY a.fo_homo ASC" . $pages->limit
+      );
+  }
 ?>
 
 
@@ -87,10 +97,11 @@ if (isset($_POST['edit_total'])) {
     }
 
     $sql  = "UPDATE formato_almacen";
-    $sql .=" SET {$query} cancel = CURRENT_TIMESTAMP";  
+    $sql .=" SET {$query} cancel = CURRENT_TIMESTAMP";
     $sql .=" WHERE lugar = {$place} and select_type = {$select_type} AND fo_homo >= {$start} AND fo_homo <= {$end} {$filter}";
     $db->query($sql);
-    $session->msg("s", "Datos con los numeros de folio {$start} a {$end} se han editado");
+    $affected = $db->affected_rows();
+    $session->msg("s", "{$affected} registro(s) actualizado(s) con folio {$start} a {$end}");
     redirect('10-control_reception_neo?select_type='.$select_type);
 }
 ?>
@@ -102,11 +113,11 @@ if (isset($_POST['edit_total'])) {
             <div class="panel-headingsolu clearfix">
                 <strong>
                     <span class="glyphicon-panel glyphicon-level-up"></span>
-                    <span>Editar Datos Bancarios Por Fecha <?php print_r() ?></span>
+                    <span>Editar Datos Bancarios Por Fecha</span>
                 </strong>
                 <div class="pull-right">
                     <a href="10-control_reception_neo?select_type=<?php echo $select_type ?>"
-                        class="btn btn-danger"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
+                        class="btn btn-default"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
                     <a value="Reload Page" onclick="history.go(0)" class="btn btn-primary"><span
                             class="glyphicon-btn-xl glyphicon-repeat"></span>Recargar Datos</a>
 
@@ -125,41 +136,40 @@ if (isset($_POST['edit_total'])) {
 
                         <td class="text-center" style="width: 5%;">
                             <label for="data-date_reg" class="control-label">Fecha De Registro:</label><br>
-                            <input value="<?php echo $date_reg ?>" id="data-06" type="date" id="start"
-                                name="data-date_reg" value="" min="2010-01-01" max="2050-12-31"
+                            <input value="<?php echo $date_reg ?>" id="data-date_reg" type="date"
+                                name="data-date_reg" min="2010-01-01" max="2050-12-31"
                                 class="form-control form-number text-center" title="Fecha en la que se hizo el registro"
                                 data-toggle="tooltip">
                         </td>
                         <?php if($select_type === '2'): ?>
 
                         <td class="text-center" style="width: 5%;">
-                            <label for="data-3" class="control-label">No. Cadena de acta:</label><br>
-                            <input value="<?php echo $fo_uni ?>" id="data-03" type="text" class="form-control"
+                            <label for="data-fo_uni" class="control-label">No. Cadena de acta:</label><br>
+                            <input value="<?php echo $fo_uni ?>" id="data-fo_uni" type="text" class="form-control"
                                 name="data-fo_uni" placeholder="(opcional)" title="Numero de cadena de acta"
                                 data-toggle="tooltip">
                         </td>
                         <?php endif ?>
 
                         <td class="text-center" style="width: 10%;">
-                            <label for="data-4">INSTITUCION BANCARIA:</label>
-                            <input id='inBank' value="<?php echo $banca ?>" id="data-04" type="text"
+                            <label for="data-banca">INSTITUCION BANCARIA:</label>
+                            <input value="<?php echo $banca ?>" id="data-banca" type="text"
                                 class="form-control" name="data-banca" placeholder="Ej. Afirme, Banamex, etc."
                                 title="Insititucion bancaria donde se realizo el pago" data-toggle="tooltip">
                         </td>
                         <td class="text-center" style="width: 10%;">
-                            <label for="data-5">REFERENCIA DEPÓSITO:</label>
-                            <input value="<?php echo $ref_banca ?>" id="data-05" type="text" class="form-control"
+                            <label for="data-ref_banca">REFERENCIA DEPÓSITO:</label>
+                            <input value="<?php echo $ref_banca ?>" id="data-ref_banca" type="text" class="form-control"
                                 name="data-ref_banca" placeholder="#" title="Numero de referencia del depósito"
                                 data-toggle="tooltip">
                         </td>
 
                         <td class="text-center" style="width: 5%;">
-                            <label for="data-6" class="control-label">Fecha De Deposito:</label>
-                            <r>
-                                <input value="<?php echo $date_dept ?>" id="data-06" type="date" id="start"
-                                    name="data-date_dept" value="" min="2010-01-01" max="2050-12-31"
-                                    class="form-control form-number text-center"
-                                    title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
+                            <label for="data-date_dept" class="control-label">Fecha De Deposito:</label>
+                            <input value="<?php echo $date_dept ?>" id="data-date_dept" type="date"
+                                name="data-date_dept" min="2010-01-01" max="2050-12-31"
+                                class="form-control form-number text-center"
+                                title="Fecha en la que se realizo el deposito" data-toggle="tooltip">
                         </td>
                 </table>
 
@@ -195,7 +205,7 @@ if (isset($_POST['edit_total'])) {
 
                         <!-- <input type="text" class="form-control" name="data-3" placeholder="No." title="Numero de oficio de subsidio." data-toggle="tooltip" > -->
                         <select class="form-control" name="data-23" placeholder="Seleccionar" max="200"
-                            id='menuSelector' onchange="showSelectedMenu()">
+                            id="data-23">
                             <option value="">[Seleccionar]</option>
                             <?php $i = 1; while ($i < count($nombreformato)):?>
                             <?php if((int)$data_23 === $i): ?>
@@ -239,19 +249,47 @@ if (isset($_POST['edit_total'])) {
                     <td class="text-right" style="width: 1%;">
                         <form method="post" enctype="multipart/form-data" class="form-inline">
 
-                            <?php if(($data_6 === NULL and $data_5 == NULL and $data_4 === NULL and $end === NULL and $start === NULL)): ?>
-                            <input type="hidden" name="start_date" value="<?php echo $start; ?>">
-                            <input type="hidden" name="end_date" value="<?php echo $end; ?>">
-                            <input type="hidden" name="data-4" value="<?php echo $data_4; ?>">
-                            <input type="hidden" name="data-5" value="<?php echo $data_5; ?>">
-                            <input type="hidden" name="data-6" value="<?php echo $data_6; ?>">
-                            <button id='A_D' class="pull-right btn btn-warning" disabled>
+                            <?php if ($start === NULL || $end === NULL): ?>
+                            <button id='A_D' class="pull-right btn btn-danger" disabled>
                                 <span class="glyphicon-btn-xl glyphicon-share-alt"></span> Actualizar datos
                             </button>
                             <?php else: ?>
-                            <button id='A_D' class="pull-right btn btn-warning" type="submit" name="edit_total">
+                            <button id='A_D' type="button" class="pull-right btn btn-danger" data-toggle="modal" data-target="#modalConfirmarActualizar">
                                 <span class="glyphicon-btn-xl glyphicon-share-alt"></span> Actualizar datos
                             </button>
+
+                            <div class="modal fade" id="modalConfirmarActualizar" tabindex="-1" role="dialog" aria-labelledby="modalConfirmarActualizarLabel">
+                              <div class="modal-dialog" role="document">
+                                <div class="modal-content" style="text-align: left;">
+                                  <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                                    <h4 class="modal-title" id="modalConfirmarActualizarLabel">
+                                      <span class="glyphicon glyphicon-warning-sign"></span> Confirmar actualización masiva
+                                    </h4>
+                                  </div>
+                                  <div class="modal-body">
+                                    <p>Se actualizarán <strong><?php echo (int)$pages->items_total; ?></strong>
+                                       registro(s) con folio <strong><?php echo remove_junk($start); ?></strong>
+                                       a <strong><?php echo remove_junk($end); ?></strong>
+                                       <?php if ($data_23 !== ''): ?>(filtrado por tipo de registro <?php echo remove_junk($data_23); ?>)<?php endif; ?>.</p>
+                                    <ul>
+                                      <?php if ($date_reg != ''): ?><li>Fecha de registro &rarr; <?php echo remove_junk($date_reg); ?></li><?php endif; ?>
+                                      <?php if ($banca != ''): ?><li>Institución bancaria &rarr; <?php echo remove_junk($banca); ?></li><?php endif; ?>
+                                      <?php if ($ref_banca != ''): ?><li>Referencia bancaria &rarr; <?php echo remove_junk($ref_banca); ?></li><?php endif; ?>
+                                      <?php if ($date_dept != ''): ?><li>Fecha de depósito &rarr; <?php echo remove_junk($date_dept); ?></li><?php endif; ?>
+                                      <?php if ($select_type === '2' && $fo_uni != ''): ?><li>No. cadena de acta &rarr; <?php echo remove_junk($fo_uni); ?></li><?php endif; ?>
+                                    </ul>
+                                    <div class="alert alert-warning">Esta acción no se puede deshacer.</div>
+                                  </div>
+                                  <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                                    <button type="submit" name="edit_total" class="btn btn-danger">
+                                      <span class="glyphicon-btn-xl glyphicon-share-alt"></span> Confirmar y Actualizar
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
                             <?php endif ?>
 
                         </form>
@@ -270,33 +308,6 @@ if (isset($_POST['edit_total'])) {
                 <?php if($start != NULL): ?>
 
                 <div class="panel-body">
-                    <?php
-                        $condition		.=	"1"; 
-                        $area  = remove_junk(ucfirst($user['user_dept']));
-                        //Main query
-                        $pages = new Paginator;
-                        $pages->default_ipp = 10;
-
-                        if($select_type === '1'){
-                            $sql_forms = $box_rem = $db->query
-                            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");
-                        }elseif($select_type === '2'){
-                            $sql_forms = $box_rem = $db->query
-                            ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC");      
-                        }
-                        $pages->items_total = $sql_forms->num_rows;
-                        $pages->mid_range = 9;
-                        $pages->paginate();	
-                        if($select_type === '1'){
-                        $result	=	$db->query
-                        ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
-                        "); 
-                        }elseif($select_type === '2'){
-                        $result	=	$db->query
-                        ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} ".$querryHelper." GROUP BY a.fo_homo ASC".$pages->limit."
-                        ");    
-                        }     
-                    ?>
                     <div>
                         <td class="text-left" style="width: 10%;">
 
@@ -319,7 +330,7 @@ if (isset($_POST['edit_total'])) {
                         <th class="text-center" style="width: 10%;">FECHA DE REGISTRO:</th>
                         <th class="text-center" style="width: 10%;">No. DE FOLIO UNICO:</th>
                         <th class="text-center" style="width: 10%;">TIPO DE REGISTRO:</th>
-                        <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th>
+                        <!-- <th class="text-center" style="width: 5%;">INGRESO/SUBSIDIO:</th> -->
                         <th class="text-center" style="width: 10%;">INSTITUCIÓN BANCARIA:</th>
                         <th class="text-center" style="width: 10%;">No. De Referencia Bancaria y/o Oficio:</th>
                         <th class="text-center" style="width: 10%;">FECHA DE DEPÓSITO:</th>
@@ -353,7 +364,6 @@ if (isset($_POST['edit_total'])) {
                         <td class="text-center"> <?php echo remove_junk($val['date_reg']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['fo_homo']);?></td>
                         <td class="text-center"> <?php echo remove_junk($nombreformato[$val['registro']]['name']); ?></td>
-                        <td class="text-center"> <?php echo remove_junk($val['precio']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['banca']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['Ref_Banca']); ?></td>
                         <td class="text-center"> <?php echo remove_junk($val['date_dept']); ?></td>
@@ -410,15 +420,14 @@ if (isset($_POST['edit_total'])) {
 <script>
 const form = document.getElementById("rangeForm");
 const submitBtn = document.getElementById("A_D");
-console.log(submitBtn)
 
-form.forEach(input => {
-    input.addEventListener("input", () => {
-        submitBtn.disabled = true;
-        console.log(submitBtn)
-
+if (form && submitBtn) {
+    Array.from(form.elements).forEach(input => {
+        input.addEventListener("input", () => {
+            submitBtn.disabled = true;
+        });
     });
-});
+}
 </script>
 
 <?php include_once('layouts/footer.php'); ?>

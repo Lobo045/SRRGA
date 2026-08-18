@@ -62,27 +62,6 @@ function generateRandomHexColor() {
 </div>
 
 
-<?PHP//div Modal Nota?>
-<div class="modal fade" id="Modalnote" tabindex="-1" role="dialog" aria-labelledby="ModalnoteLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title" id="ModalnoteLabel">Anotacion 10-assign_forms</h3>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>1-Ajustes de declaraciones por parte de oficialias.</p>
-                <p>2-Pendiente conexion completa con Usuarios.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
-            </div>
-        </div>
-    </div>
-</div>
-<?PHP//div Modal Nota?>
 
 <div class="panel-body">
 

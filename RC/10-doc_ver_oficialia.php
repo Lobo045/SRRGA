@@ -19,23 +19,6 @@
   $end = $_GET['end_date'];
   $select_type = $_GET['select_type'];
 
-  if (isset($_GET['debug_folios'])) {
-    $tipo = isset($_GET['tipo']) ? (int)$_GET['tipo'] : (int)$select_type;
-    $result_debug = get_folios_mes($tipo, $place, $start, $end);
-    $last_debug   = get_lastFolio_bydate($tipo, $place, $start, $end);
-    $id_debug     = !empty($last_debug[0]['fo_homo']) ? get_id_folio($last_debug[0]['fo_homo']) : [];
-    echo '<pre style="background:#f4f4f4;padding:16px;font-size:13px">';
-    echo "<b>place:</b> {$place}<b>tipo:</b> {$tipo}  <b>start:</b> {$start}  <b>end:</b> {$end}\n\n";
-    echo "<b>get_folios_mes(" . count($result_debug) . " filas):</b>\n";
-    print_r($result_debug);
-    echo "\n<b>get_lastFolio_bydate:</b>\n";
-    print_r($last_debug);
-    echo "\n<b>get_id_folio:</b>\n";
-    print_r($id_debug);
-    echo '</pre>';
-    exit;
-  }
-
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
   $totalDocNameAnot = get_name_doc_anot($place);

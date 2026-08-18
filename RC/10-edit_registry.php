@@ -1,6 +1,6 @@
 ﻿<?php defined('SITE_ROOT'); ?>
 <?php
-  $page_title = 'Agregar Formato';
+  $page_title = 'Editar Formato';
   require_once('includes/load.php');
   $user             = current_user();
   $all_categories   = find_all('categories');
@@ -54,13 +54,10 @@
     }else if($select_type === '3'){
       $precio = $data_3;
     }
-    ?>
-    <script> console.log("<?php echo remove_junk($data_2); ?>")</script>
-    <?php
 
     global $db;
     $sql  = "UPDATE formato_almacen";
-    $sql .=" SET date_reg = '{$data_10}', select_type = '{$select_type}', fo_homo = '{$data_1}', fo_sis = '{$data_2}', fo_uni = '{$data_3}', registro = '{$data_23}', precio = '{$precio}', banca = '{$data_4}', Ref_Banca = '{$data_5}', date_dept = '{$data_6}'";  
+    $sql .=" SET date_reg = '{$fech_dato} 00:00:00', select_type = '{$select_type}', fo_homo = '{$data_1}', fo_sis = '{$data_2}', fo_uni = '{$data_3}', registro = '{$data_23}', precio = '{$precio}', banca = '{$data_4}', Ref_Banca = '{$data_5}', date_dept = '{$data_6}'";
     $sql .=" WHERE id = {$id};";
     $db->query($sql);
 
@@ -204,7 +201,8 @@ function showSelectedMenu1() {
     <table class="table menu-content">
       <td class="text-center" style="width: 5%;">
         <label for="data-10">Fecha de Registro:</label>
-          <input value="<?php print_r($alam[0]['date_reg'])?>" type="datetime-local" name="data-10" class="form-control registro-fecha" placeholder="#" title="Fecha de Registro" data-toggle="tooltip">
+        <?php $date_reg = substr($alam[0]['date_reg'], 0, 10) ?>
+          <input value="<?php print_r($date_reg)?>" type="date" name="data-10" class="form-control registro-fecha" placeholder="#" title="Fecha de Registro" data-toggle="tooltip">
       </td>
 
       <td class="text-center" style="width: 5%;">
@@ -240,9 +238,9 @@ function showSelectedMenu1() {
       <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
       </td>
       <td class="text-center" style="width: 5%;">
-        <button type="submit" name="10-edit_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+        <button type="submit" name="10-edit_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Guardar cambios</button>
       </td>
-    </table> 
+    </table>
 
 
 
@@ -295,7 +293,8 @@ function showSelectedMenu1() {
       <table class="table">
         <td class="text-center" style="width: 5%;">
           <label for="data-10">Fecha de Registro:</label>
-            <input value="<?php print_r($alam[0]['date_reg'])?>" type="datetime-local" name="data-10" class="form-control registro-fecha" placeholder="#" title="Fecha de Registro" data-toggle="tooltip">
+          <?php $date_reg = substr($alam[0]['date_reg'], 0, 10) ?>
+            <input value="<?php print_r($date_reg)?>" type="date" name="data-10" class="form-control registro-fecha" placeholder="#" title="Fecha de Registro" data-toggle="tooltip">
         </td>
 
         <td class="text-center" style="width: 5%;">
@@ -340,7 +339,7 @@ function showSelectedMenu1() {
       <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
       </td>
       <td class="text-center" style="width: 5%;">
-        <button type="submit" name="10-edit_registry" class="btn btn-accept"  <?php //id="waside" onclick="button_add(true)"?>><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+        <button type="submit" name="10-edit_registry" class="btn btn-accept"  <?php //id="waside" onclick="button_add(true)"?>><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Guardar cambios</button>
       </td>
     </table> 
     </div></div></div></div>
@@ -418,9 +417,9 @@ function showSelectedMenu1() {
       <a class="btn btn-danger" onclick="history.go(-1);"><span class="glyphicon-btn-xl glyphicon-arrow-left"></span>Regresar</a>
       </td>
       <td class="text-center" style="width: 5%;">
-        <button type="submit" name="10-edit_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Agregar</button>
+        <button type="submit" name="10-edit_registry" class="btn btn-accept"><span class="glyphicon-btn-xl glyphicon-ok-circle"></span>Guardar cambios</button>
       </td>
-    </table> 
+    </table>
 
 
 

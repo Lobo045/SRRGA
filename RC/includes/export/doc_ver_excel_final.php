@@ -731,6 +731,19 @@ if (isset($_POST['download_excel_final'])) {
     // Auto height
     $sheet1->getRowDimension('1')->setRowHeight(-1);
 
+    // Ajustar cada hoja al ANCHO de 1 pagina (vertical) para que ninguna
+    // columna se corte entre paginas -- si la hoja tiene muchas filas puede
+    // seguir usando varias paginas hacia abajo (fitToHeight=0 = sin limite).
+    // El area de impresion se calcula segun el contenido real usado.
+    foreach ($spreadsheet->getAllSheets() as $hojaImp) {
+      $hojaImp->getPageSetup()
+        ->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_PORTRAIT)
+        ->setFitToPage(true)
+        ->setFitToWidth(1)
+        ->setFitToHeight(0)
+        ->setPrintArea('A1:' . $hojaImp->getHighestColumn() . $hojaImp->getHighestRow());
+    }
+
     // ==============================
     // Exportar el archivo
     // ==============================

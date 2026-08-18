@@ -71,18 +71,6 @@
     $noFolioUnic = (int)$data_3;
     $i = 1;
 
-    ?>
-    <script>
-    console.log('<?php echo $data_23 ?>')
-    console.log('<?php echo $data_16 ?>')
-    console.log('<?php echo $select_type ?>')
-    console.log('<?php echo $data_12 ?>')
-    console.log('<?php echo $data_1 ?>')
-    console.log('<?php echo $place ?>')
-    console.log('<?php echo $total ?>')
-    </script>
-    <?php
-
     if ($select_type === '1') {
       $precio = $formatoUnicoPrecio[$data_23];
     }
@@ -128,50 +116,6 @@ function showSelectedMenu() {
   data_6.value = "";
 
 }
-
-
-function showSelectedMenu1() {
-  const selector = document.getElementById('menuSelector');
-  const selectedValue = selector.value;
-  const selectedOption = selector.options[selector.selectedIndex];
-  const selectedText = selectedOption.text;
-
-  const data_1 = document.getElementById("data-1")
-  const data_2 = document.getElementById("data-2")
-  const data_3 = document.getElementById("data-3")
-  const data_4 = document.getElementById("data-4")
-  const data_5 = document.getElementById("data-5")
-  const data_6 = document.getElementById("data-6")
-
-
-  valueSelected = parseInt(selectedValue)
-  if(valueSelected <= 9){
-    data_1.disabled  = false
-    data_2.disabled  = false
-    data_3.disabled  = true
-    data_4.disabled  = false
-    data_5.disabled  = false
-    data_6.disabled  = false 
-
-  }else if(valueSelected >= 10 && valueSelected <= 20){
-    if(valueSelected == 11){
-    data_3.disabled  = false 
-    }
-    data_4.disabled  = true
-  }else if(valueSelected == 22){
-    data_2.disabled  = true
-    data_3.disabled  = true
-    data_4.disabled  = true
-    data_5.disabled  = true  
-  }
-  data_2.value = "";
-  data_3.value = "";
-  data_4.value = "";
-  data_5.value = "";
-  data_6.value = "";
-
-}
-
 </script>
 
 <div class="panel-body"><div class="row"><div class="col-md-12">

@@ -426,7 +426,17 @@ function showSelectedMenu1() {
           <option value="">[Seleccionar]</option>
           <?php $i = 0; while ($i < count($antacionesNames)): ?>
             <option value="<?php echo $antacionesNames[$i]['id'] ?>">
-              <?php print_r($antacionesNames[$i]['name_doc']); $i++; ?>
+              <?php
+              $excent_type = $antacionesNames[$i]['is_excent'];
+              if($excent_type == 0){
+                $excent = "(Pagado)";
+              }elseif($excent_type == 1){
+                $excent = "(Excento)";
+              } 
+              $name = ($antacionesNames[$i]['name_doc'])
+              ?>
+
+              <?php echo "$name $excent"; $i++; ?>
             </option>
           <?php endwhile; ?>
         </select>
