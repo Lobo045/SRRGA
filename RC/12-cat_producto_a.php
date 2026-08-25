@@ -35,20 +35,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tipo   = (int)$_POST['prod_tipo'];
     $unidad_v = remove_junk(strtolower($_POST['prod_unidad']));
 
-    $doble_unidad = isset($_POST['doble_unidad']) && $_POST['doble_unidad'] === '1';
-    $piezas_caja  = $doble_unidad ? (int)$_POST['prod_piezas_caja'] : null;
-    $unidad_pieza = $doble_unidad ? remove_junk(strtolower($_POST['prod_unidad_pieza'])) : null;
-
     $faltantes = [];
     if (!$nombre) $faltantes[] = 'Nombre';
     if (!isset($tipos[$tipo])) $faltantes[] = 'Tipo';
     if (!$unidad_v) $faltantes[] = 'Unidad de medida';
     if ($_POST['prod_precio'] === '' || $precio < 0) $faltantes[] = 'Precio';
-    if ($doble_unidad && $piezas_caja < 2) $faltantes[] = 'Piezas por caja (mínimo 2)';
-    if ($doble_unidad && !$unidad_pieza) $faltantes[] = 'Unidad de pieza';
 
     if (empty($faltantes)) {
-      if (sum_add_producto($nombre, $clave, $precio, $desc, $tipo, $unidad_v, $useradd, $piezas_caja, $unidad_pieza)) {
+      if (sum_add_producto($nombre, $clave, $precio, $desc, $tipo, $unidad_v, $useradd)) {
         $session->msg('s', 'Producto agregado correctamente.');
       } else {
         $session->msg('d', 'Error al agregar el producto.');
@@ -164,12 +158,7 @@ $productos = sum_all_productos();
               echo '<span class="label label-' . ($badge[$p['prod_tipo']] ?? 'default') . '">' . ($tipos[$p['prod_tipo']] ?? '—') . '</span>';
             ?>
           </td>
-          <td class="text-center">
-            <?php echo isset($unidad_labels[$p['prod_unidad']]) ? $unidad_labels[$p['prod_unidad']] : remove_junk($p['prod_unidad']); ?>
-            <?php if ((int)$p['prod_piezas_caja'] > 1): ?>
-            <br><small class="text-muted">(<?php echo (int)$p['prod_piezas_caja']; ?> <?php echo remove_junk($p['prod_unidad_pieza']); ?>/<?php echo $unidad_labels[$p['prod_unidad']] ?? remove_junk($p['prod_unidad']); ?>)</small>
-            <?php endif; ?>
-          </td>
+          <td class="text-center"><?php echo isset($unidad_labels[$p['prod_unidad']]) ? $unidad_labels[$p['prod_unidad']] : remove_junk($p['prod_unidad']); ?></td>
           <td><?php echo remove_junk($p['prod_desc']); ?></td>
           <td class="text-center">
             <a href="12-edit_product?id=<?php echo (int)$p['id'];?>" class="btn btn-warning btn-xs"  title="Editar Registro" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
@@ -236,33 +225,6 @@ $productos = sum_all_productos();
           <div class="form-group">
             <label>Descripción</label>
             <textarea name="prod_desc" class="form-control" rows="2" maxlength="300"></textarea>
-          </div>
-          <div class="form-group">
-            <label>
-              <input type="checkbox" id="add_doble_unidad" name="doble_unidad" value="1"
-                onchange="$('#add_doble_unidad_campos').toggle(this.checked);">
-              Se compra por caja, se reparte por pieza
-            </label>
-          </div>
-          <div id="add_doble_unidad_campos" style="display:none;">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Piezas por caja</label>
-                  <input type="number" name="prod_piezas_caja" class="form-control" min="2" placeholder="Ej: 12">
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Unidad de pieza</label>
-                  <select class="form-control" name="prod_unidad_pieza">
-                    <?php foreach ($unidad_labels as $val => $label): if ($val === 'caja') continue; ?>
-                    <option value="<?php echo $val; ?>" <?php echo $val === 'pieza' ? 'selected' : ''; ?>><?php echo $label; ?></option>
-                    <?php endforeach; ?>
-                  </select>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
         <div class="modal-footer">

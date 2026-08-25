@@ -283,9 +283,10 @@ function setMuni() {
 
             <?php if($user['id'] === '1'): ?>
               <a href="10-edit_registry?select=<?php echo (int)$val['select_type'];?>&id=<?php echo (int)$val['id'];?>" class="btn btn-warning btn-xs"  title="Editar Archivo" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+              <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>" class="btn btn-warning btn-xs" title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
             <?php endif ?>
             <?php if($val['id_ticket'] !== NULL): ?>
-              <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>" class="btn btn-warning btn-xs" title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
+                  <a href="10-view_doc_end_admin?id=<?php echo (int)$val['id_ticket'];?>&instance=2&place=<?php echo $place;?>"  title="Archivo Dos" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
                   <?php endif ?>
             </td>            
 

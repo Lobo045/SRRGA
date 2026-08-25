@@ -165,11 +165,9 @@ $lugares   = find_all('places');
           <td>
             <select name="prod_id[]" class="form-control select-producto" required>
               <option value="">— Seleccionar producto —</option>
-              <?php foreach ($productos as $p):
-                $unidad_dist = ((int)$p['prod_piezas_caja'] > 1 && $p['prod_unidad_pieza']) ? $p['prod_unidad_pieza'] : $p['prod_unidad'];
-              ?>
+              <?php foreach ($productos as $p): ?>
               <option value="<?php echo (int)$p['id']; ?>"
-                data-unidad="<?php echo htmlspecialchars($unidad_dist, ENT_QUOTES); ?>">
+                data-unidad="<?php echo htmlspecialchars($p['prod_unidad'], ENT_QUOTES); ?>">
                 <?php echo htmlspecialchars($p['prod_nombre'], ENT_QUOTES); ?>
               </option>
               <?php endforeach; ?>
@@ -230,11 +228,10 @@ $lugares   = find_all('places');
 var opcionesProductos = <?php
   $opts = [];
   foreach ($productos as $p) {
-    $unidad_dist = ((int)$p['prod_piezas_caja'] > 1 && $p['prod_unidad_pieza']) ? $p['prod_unidad_pieza'] : $p['prod_unidad'];
     $opts[] = [
       'id'     => (int)$p['id'],
       'nombre' => htmlspecialchars($p['prod_nombre'], ENT_QUOTES),
-      'unidad' => htmlspecialchars($unidad_dist, ENT_QUOTES),
+      'unidad' => htmlspecialchars($p['prod_unidad'], ENT_QUOTES),
     ];
   }
   echo json_encode($opts);

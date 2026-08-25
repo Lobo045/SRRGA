@@ -62,6 +62,27 @@ function generateRandomHexColor() {
 </div>
 
 
+<?PHP//div Modal Nota?>
+<div class="modal fade" id="Modalnote" tabindex="-1" role="dialog" aria-labelledby="ModalnoteLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="ModalnoteLabel">Anotacion 10-assign_forms</h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>1-Ajustes de declaraciones por parte de oficialias.</p>
+                <p>2-Pendiente conexion completa con Usuarios.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<?PHP//div Modal Nota?>
 
 <div class="panel-body">
 
@@ -243,8 +264,6 @@ function generateRandomHexColor() {
                             Rango </a>
                         <a href="10-add_registry_range?select=1" class="btn btn-primary" name="10-add_registry "><span
                                 class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
-                        <a href="10-add_registry_bulk_excel?select_type=1" class="btn btn-primary" name="10-add_registry_bulk_excel"><span
-                                class="glyphicon glyphicon-import"></span> Alta Masiva por Excel</a>
                         <a href="10-doc_add_many?select_type=1" class="btn btn-primary" name="10-add_registry "
                             data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas
                         </a>
@@ -307,8 +326,6 @@ function generateRandomHexColor() {
                             class="glyphicon glyphicon-edit"></span> Editar Por Rango </a>
                     <a href="10-add_registry_range?select=2" class="btn btn-primary" name="10-add_registry "><span
                             class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
-                    <a href="10-add_registry_bulk_excel?select_type=2" class="btn btn-primary" name="10-add_registry_bulk_excel"><span
-                            class="glyphicon glyphicon-import"></span> Alta Masiva por Excel</a>
                     <a href="10-doc_add_many?select_type=2" class="btn btn-primary" name="10-add_registry "
                         data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
                     <!-- <a href="10-add_registry?select=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a> -->

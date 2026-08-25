@@ -26,9 +26,6 @@ $unidad_labels = ['pieza' => 'Pieza', 'caja' => 'Caja', 'paquete' => 'Paquete',
                   'litro' => 'Litro', 'kilogramo' => 'Kilogramo', 'rollo' => 'Rollo',
                   'par' => 'Par', 'bolsa' => 'Bolsa', 'frasco' => 'Frasco'];
 
-$ya_era_doble_unidad = (int)$producto['prod_piezas_caja'] > 1;
-$stock_actual         = sum_stock_by_producto($id);
-
 // ── Guardar ──────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $nombre = remove_junk(ucfirst($_POST['prod_nombre']));
@@ -38,35 +35,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $unidad = remove_junk($_POST['prod_unidad']);
   $desc   = remove_junk($_POST['prod_desc']);
 
-  $doble_unidad = isset($_POST['doble_unidad']) && $_POST['doble_unidad'] === '1';
-  $piezas_caja  = $doble_unidad ? (int)$_POST['prod_piezas_caja'] : null;
-  $unidad_pieza = $doble_unidad ? remove_junk(strtolower($_POST['prod_unidad_pieza'])) : null;
-  $cajas_iniciales = (!$ya_era_doble_unidad && $doble_unidad) ? (int)($_POST['cajas_iniciales'] ?? 0) : 0;
-
   $tipo_valido = false;
   foreach ($categorias as $c) {
     if ((int)$c['id'] === $tipo) { $tipo_valido = true; break; }
   }
 
-  $errores = [];
-  if (!$nombre || !$tipo_valido || !$unidad) $errores[] = 'Completa todos los campos requeridos.';
-  if ($doble_unidad && $piezas_caja < 2) $errores[] = 'Piezas por caja debe ser al menos 2.';
-  if ($doble_unidad && !$unidad_pieza) $errores[] = 'Selecciona la unidad de pieza.';
-  if ($cajas_iniciales > 0 && ($cajas_iniciales * $piezas_caja) > $stock_actual) {
-    $errores[] = "No puedes marcar más cajas cerradas ({$cajas_iniciales} × {$piezas_caja} = " . ($cajas_iniciales * $piezas_caja) . ") de las que el stock actual permite ({$stock_actual}).";
-  }
-
-  if (empty($errores)) {
-    if (sum_update_producto($id, $nombre, $clave, $precio, $desc, $tipo, $unidad, $useradd, $piezas_caja, $unidad_pieza)) {
-      if ($cajas_iniciales > 0) {
-        sum_migrar_stock_a_cajas($id, $cajas_iniciales, $piezas_caja);
-      }
+  if ($nombre && $tipo_valido && $unidad) {
+    if (sum_update_producto($id, $nombre, $clave, $precio, $desc, $tipo, $unidad, $useradd)) {
       $session->msg('s', 'Producto actualizado correctamente.');
     } else {
       $session->msg('d', 'Error al actualizar el producto.');
     }
   } else {
-    $session->msg('w', implode(' ', $errores));
+    $session->msg('w', 'Completa todos los campos requeridos.');
   }
   redirect('12-cat_producto_a');
 }
@@ -141,46 +122,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
         </div>
       </div>
-
-      <div class="row">
-        <div class="col-md-12">
-          <div class="form-group">
-            <label>
-              <input type="checkbox" id="edit_doble_unidad" name="doble_unidad" value="1"
-                <?php echo $ya_era_doble_unidad ? 'checked' : ''; ?>
-                onchange="toggleDobleUnidad(this.checked)">
-              Se compra por caja, se reparte por pieza
-            </label>
-          </div>
-        </div>
-      </div>
-      <div class="row" id="edit_doble_unidad_campos" style="<?php echo $ya_era_doble_unidad ? '' : 'display:none;'; ?>">
-        <div class="col-md-3">
-          <div class="form-group">
-            <label>Piezas por caja</label>
-            <input type="number" name="prod_piezas_caja" class="form-control" min="2"
-              value="<?php echo $ya_era_doble_unidad ? (int)$producto['prod_piezas_caja'] : ''; ?>">
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="form-group">
-            <label>Unidad de pieza</label>
-            <select class="form-control" name="prod_unidad_pieza">
-              <?php foreach ($unidad_labels as $val => $label): if ($val === 'caja') continue; ?>
-              <option value="<?php echo $val; ?>" <?php echo $producto['prod_unidad_pieza'] === $val ? 'selected' : ($val === 'pieza' && !$producto['prod_unidad_pieza'] ? 'selected' : ''); ?>><?php echo $label; ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-        </div>
-        <?php if (!$ya_era_doble_unidad && $stock_actual > 0): ?>
-        <div class="col-md-6" id="cajas_iniciales_bloque" style="display:none;">
-          <div class="form-group">
-            <label>De las <?php echo (int)$stock_actual; ?> unidades que ya hay en stock, ¿cuántas son cajas cerradas? <small class="text-muted">(opcional)</small></label>
-            <input type="number" name="cajas_iniciales" class="form-control" min="0" value="0">
-          </div>
-        </div>
-        <?php endif; ?>
-      </div>
     </div>
 
     <div class="panel-footer text-right">
@@ -194,16 +135,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   </div></div></div>
 </form>
-
-<script>
-var yaEraDobleUnidad = <?php echo $ya_era_doble_unidad ? 'true' : 'false'; ?>;
-function toggleDobleUnidad(checked) {
-  document.getElementById('edit_doble_unidad_campos').style.display = checked ? '' : 'none';
-  var bloqueCajas = document.getElementById('cajas_iniciales_bloque');
-  if (bloqueCajas) {
-    bloqueCajas.style.display = (checked && !yaEraDobleUnidad) ? '' : 'none';
-  }
-}
-</script>
 
 <?php include_once('layouts/footer.php'); ?>
