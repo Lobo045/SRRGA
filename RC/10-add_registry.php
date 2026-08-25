@@ -433,7 +433,7 @@ function showSelectedMenu1() {
               }elseif($excent_type == 1){
                 $excent = "(Excento)";
               } 
-              $name = ($antacionesNames[$i]['name_doc'])
+              $name = ($antacionesNames[$i]['name_doc']);
               ?>
 
               <?php echo "$name $excent"; $i++; ?>

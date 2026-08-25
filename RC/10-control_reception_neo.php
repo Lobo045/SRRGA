@@ -243,6 +243,8 @@ function generateRandomHexColor() {
                             Rango </a>
                         <a href="10-add_registry_range?select=1" class="btn btn-primary" name="10-add_registry "><span
                                 class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
+                        <a href="10-add_registry_bulk_excel?select_type=1" class="btn btn-primary" name="10-add_registry_bulk_excel"><span
+                                class="glyphicon glyphicon-import"></span> Alta Masiva por Excel</a>
                         <a href="10-doc_add_many?select_type=1" class="btn btn-primary" name="10-add_registry "
                             data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas
                         </a>
@@ -305,6 +307,8 @@ function generateRandomHexColor() {
                             class="glyphicon glyphicon-edit"></span> Editar Por Rango </a>
                     <a href="10-add_registry_range?select=2" class="btn btn-primary" name="10-add_registry "><span
                             class="glyphicon glyphicon-plus-sign"></span> Agregar Rangos</a>
+                    <a href="10-add_registry_bulk_excel?select_type=2" class="btn btn-primary" name="10-add_registry_bulk_excel"><span
+                            class="glyphicon glyphicon-import"></span> Alta Masiva por Excel</a>
                     <a href="10-doc_add_many?select_type=2" class="btn btn-primary" name="10-add_registry "
                         data-toggle="tooltip"><span class="glyphicon glyphicon-plus-sign"></span> Agregar celdas </a>
                     <!-- <a href="10-add_registry?select=2" class="btn btn-primary" name="10-add_registry "><span class="glyphicon glyphicon-plus-sign"></span> Agregar </a> -->

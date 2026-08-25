@@ -2138,43 +2138,31 @@ function lookup_formatokey($id){
     // para cuando se genera el reporte (si esos folios se usaron en un mes
     // posterior).
     //
-    // Pero no basta con "remanente > 0": cada vez que se da de alta una caja
-    // nueva (10-add_key_format.php) las cajas anteriores de ese lugar SUELEN
-    // quedar retiradas administrativamente aunque nunca se hayan agotado sus
-    // folios. Si solo filtramos por remanente > 0, esas cajas viejas y jamas
-    // usadas reaparecen y se cuentan como si siguieran disponibles.
-    //
-    // Pero "mas reciente" (por id o por assign_form_mov) tampoco basta: hay
-    // casos donde una caja nueva se registra desde hace tiempo pero la
-    // oficialia sigue consumiendo folios de la caja anterior porque todavia
-    // no la agota (ej. caja vieja con usados_en_mes > 0 y una caja nueva con
-    // 0 folios usados, en reserva). Si solo tomamos "la ultima registrada"
-    // perdemos el remanente real de la caja que se sigue usando.
-    //
-    // La regla de exclusion queda distinta segun si la propia caja tiene
-    // uso o no (ver el HAVING mas abajo):
-    //   - Caja CON folios usados: se excluye solo si una caja posterior YA
-    //     tiene uso real registrado (evidencia de que la oficialia de
-    //     verdad paso a la siguiente).
-    //   - Caja SIN ningun folio usado: solo cuenta como reserva vigente si
-    //     no existe otra caja entregada en un MES POSTERIOR (year_entr/
-    //     mounth_entr). Si ya existe una caja de un mes mas nuevo (aunque
-    //     esa tampoco se haya usado), esta se asume retirada.
-    // La segunda regla es necesaria porque en lugares que casi no usan un
-    // formato (0 o 1 folio en toda su historia), NINGUNA caja tiene uso que
-    // "supere" a las demas, y sin este corte las cajas viejas nunca usadas
-    // se acumulan todas como remanente fantasma (se detecto un caso real
-    // con 21 cajas viejas sumando 34,300 folios "restantes" en un lugar que
-    // solo uso 1 folio en toda su historia).
-    //
-    // Para la caja CON uso, "posterior" se define por assign_form_mov >
-    // (fecha/hora estrictamente mayor) -- ahi es evidencia real de uso lo
-    // que importa. Para la caja SIN uso, "posterior" se define por MES
-    // (year_entr/mounth_entr), no por el timestamp exacto ni por id: dos
-    // cajas entregadas en el mismo mes (aunque sea en dias distintos, ej.
-    // una el 10 y otra el 29) son del mismo lote de asignacion mensual y
-    // ninguna "retira" a la otra -- solo una caja de un MES posterior las
-    // retira a ambas.
+    // NO se exige que una caja este aceptada (format_key.process = 1) para
+    // que cuente como restante -- una caja ya entregada cuenta aunque la
+    // oficialia todavia no le de "aceptar" en Control de Recepcion. La
+    // regla de exclusion es distinta segun si la caja esta aceptada o no
+    // (ver el HAVING mas abajo):
+    //   - Caja ACEPTADA (process = 1), tenga o no folios usados: se excluye
+    //     SOLO si una caja posterior tambien ACEPTADA ya tiene uso real
+    //     registrado (evidencia de que la oficialia de verdad empezo a
+    //     trabajar en una caja mas nueva). La sola EXISTENCIA de una caja
+    //     mas nueva -- aceptada o no -- no basta para retirar a una caja
+    //     aceptada; hace falta evidencia de uso real en ALGUNA caja
+    //     posterior aceptada. Ej.: caja de enero sin usar, caja de abril
+    //     con uso real -> la de enero se retira. Caja de mayo sin usar,
+    //     caja de julio TAMBIEN sin usar -> la de mayo NO se retira,
+    //     porque nadie mas nuevo ha empezado a usarse todavia.
+    //   - Caja SIN ACEPTAR (process = 0): se retira por CUALQUIER caja de
+    //     un MES posterior (aceptada o no). O sea, una caja sin aceptar
+    //     solo cuenta mientras sea la mas reciente que existe para ese
+    //     lugar/formato.
+    // Limitacion conocida y aceptada: en un lugar que JAMAS ha usado nada
+    // de un formato, nunca hay "evidencia de uso real" que retire a nada,
+    // asi que TODAS sus cajas aceptadas historicas se acumulan como
+    // remanente (caso real: un lugar con 21 cajas viejas sumando 34,300
+    // folios). Es un problema de datos de ese lugar en particular, a
+    // revisar aparte -- este query ya no intenta adivinarlo.
     //
     // El LIMIT 50 de abajo es solo un tope de seguridad, no una regla de
     // negocio: la plantilla de Excel unicamente tiene espacio fijo para
@@ -2186,6 +2174,7 @@ function lookup_formatokey($id){
     $sql = "SELECT d.id as id_find, d.ra1_entr, d.ra2_entr, d.format_delive, f.restantes,
                    d.mounth_entr, d.year_entr, d.assign_form_mov AS lote_assign_mov,
                    d.mounth_entr AS lote_mounth_entr, d.year_entr AS lote_year_entr,
+                   f.process       AS lote_process,
                    COUNT(DISTINCT a.fo_homo) AS usados_en_mes,
                    MAX(a.fo_homo)   AS ultimo_usado,
                    MIN(a.fo_homo)   AS primero_usado,
@@ -2202,7 +2191,7 @@ function lookup_formatokey($id){
             GROUP BY d.id
             HAVING remanente_hist > 0
               AND (
-                    (usados_en_mes > 0 AND NOT EXISTS (
+                    (lote_process = 1 AND NOT EXISTS (
                           SELECT 1
                           FROM format_key f2
                           JOIN rc_format_delivery d2 ON d2.id = f2.id_fo_pro
@@ -2212,18 +2201,19 @@ function lookup_formatokey($id){
                             AND a2.lugar       = f2.pla_ent
                             AND a2.date_reg   <= '{$end} 23:59:59'
                           WHERE f2.pla_ent = {$place} AND f2.select_type = {$select_type}
+                            AND f2.process = 1
                             AND d2.assign_form_mov <= '{$end} 23:59:59'
                             AND d2.assign_form_mov > lote_assign_mov
                         ))
                     OR
-                    (usados_en_mes = 0 AND NOT EXISTS (
+                    (lote_process = 0 AND NOT EXISTS (
                           SELECT 1
-                          FROM format_key f3
-                          JOIN rc_format_delivery d3 ON d3.id = f3.id_fo_pro
-                          WHERE f3.pla_ent = {$place} AND f3.select_type = {$select_type}
-                            AND d3.assign_form_mov <= '{$end} 23:59:59'
-                            AND (d3.year_entr > lote_year_entr
-                                 OR (d3.year_entr = lote_year_entr AND d3.mounth_entr > lote_mounth_entr))
+                          FROM format_key f4
+                          JOIN rc_format_delivery d4 ON d4.id = f4.id_fo_pro
+                          WHERE f4.pla_ent = {$place} AND f4.select_type = {$select_type}
+                            AND d4.assign_form_mov <= '{$end} 23:59:59'
+                            AND (d4.year_entr > lote_year_entr
+                                 OR (d4.year_entr = lote_year_entr AND d4.mounth_entr > lote_mounth_entr))
                         ))
                   )
             ORDER BY d.id

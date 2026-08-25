@@ -50,7 +50,7 @@
     foreach ($lotes as $lote) {
       $calc = calc_restante_lote($lote, $tipo, $place, $end);
       $total += $calc['restante'];
-      echo "id={$lote['id_find']}  ra1={$lote['ra1_entr']}  ra2={$lote['ra2_entr']}  format_delive={$lote['format_delive']}  entrego={$lote['mounth_entr']}/{$lote['year_entr']}  usados_en_mes={$lote['usados_en_mes']}\n";
+      echo "id={$lote['id_find']}  ra1={$lote['ra1_entr']}  ra2={$lote['ra2_entr']}  format_delive={$lote['format_delive']}  entrego={$lote['mounth_entr']}/{$lote['year_entr']}  process={$lote['lote_process']}  usados_en_mes={$lote['usados_en_mes']}\n";
       echo "  => del Folio {$calc['desde']} al Folio {$calc['hasta']}   Cantidad restante = {$calc['restante']}\n\n";
     }
     echo "<b>TOTAL RESTANTE = {$total}</b>\n";
