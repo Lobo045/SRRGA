@@ -2,7 +2,7 @@
 
 Guía práctica para usar el módulo de Suministros: pedir, recibir, controlar existencias y entregar artículos de papelería, limpieza y consumibles a las oficialías.
 
-> Este documento es para el día a día. Si buscas el detalle técnico (tablas, funciones, código), consulta [08-MODULO-SUMINISTROS.md](08-MODULO-SUMINISTROS.md).
+> Este documento es para el día a día. Si buscas el detalle técnico (tablas, funciones, código), consulta [DOCUMENTACION-TECNICA.md — §7](DOCUMENTACION-TECNICA.md#7-módulo-12--suministros-detalle-técnico).
 
 ---
 
