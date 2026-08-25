@@ -29,6 +29,14 @@ defined('SITE_ROOT'); ?>
           $session->msg('d', 'No se encontro el acta');
           redirect('¤-main_menu', false);
         }
+        $i= 0;
+        foreach ($resultado['result'] as $result) {
+            if ((string)$acta === (string)$result['ACTA']) {
+                $resultFound = $result;
+                break;
+            }
+            $i++;
+        }
         include_once("endpointConcection/nacimentoMapperCorrecion.php");
 
     }
@@ -41,11 +49,13 @@ defined('SITE_ROOT'); ?>
         }
 
         $resultFound = null;
+        $i = 0;
         foreach ($resultado['result'] as $result) {
             if ((string)$acta === (string)$result['acta']) {
                 $resultFound = $result;
                 break;
             }
+            $i++;
         }
         if ($resultFound === null) {
             $session->msg('d', 'No se encontró el acta en los resultados.');
@@ -59,6 +69,16 @@ defined('SITE_ROOT'); ?>
         if($resultado['status'] === 'False'){
             $session->msg('d', 'No se encontro el acta');
             redirect('¤-main_menu', false);
+        }
+        
+        $resultFound = null;
+        $i = 0;
+        foreach ($resultado['result'] as $result) {
+            if ((string)$acta === (string)$result['acta']) {
+                $resultFound = $result;
+                break;
+            }
+            $i++;
         }
         include_once("endpointConcection/divorcioMapperCorrecion.php");
     }
