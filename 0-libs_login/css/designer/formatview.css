@@ -1,0 +1,96 @@
+.bg-orange {
+    background-color: #ff7f00 !important;
+  }
+  .bg-orange .navbar-brand,
+  .bg-orange .nav-link,
+  .bg-orange .navbar-toggler-icon {
+    color: #fff;
+  }
+
+
+  /* Estilos personalizados */
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #f8f9fa;
+}
+
+header {
+  background-color: #005ea6;
+}
+
+header h1 {
+  font-size: 24px;
+}
+
+.navbar-nav .nav-item .nav-link {
+  color: white;
+}
+
+.navbar-nav .nav-item .nav-link:hover {
+  color: white;
+}
+
+footer {
+  background-color: #212529;
+  color: white;
+}
+
+footer p {
+  margin: 0;
+}
+
+/* Ajustes para el contenido principal */
+h2 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+
+section img {
+  margin-top: 20px;
+}
+
+.card {
+  margin-bottom: 20px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 10px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff; /* Color del texto */
+  text-decoration: none;
+}
+
+.nav-link:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background-color: #fff; /* Color del subrayado */
+  transition: width 0.3s ease, left 0.3s ease;
+  transform: translateX(-50%); /* Centra el subrayado */
+}
+
+.nav-link:hover:after {
+  width: 100%;
+  left: 50%;
+  transform: translateX(-50%); /* Asegura que se mantenga centrado */
+}
+
+
+/* Media Query para hacer la página responsiva */
+@media (max-width: 768px) {
+  header h1 {
+      font-size: 20px;
+  }
+  .navbar-nav {
+      text-align: center;
+  }
+  .card img {
+      width: 100%;
+  }
+}

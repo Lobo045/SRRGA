@@ -1,0 +1,52 @@
+# Videos
+*.mp4
+*.mov
+*.avi
+
+# Photoshop files
+*.psd
+
+# Uploads folder (documentos subidos por usuarios; migrar aparte si se quiere histórico)
+RC/uploads/
+
+# Specific large folders
+RC/videos/
+RC/libs/video/
+
+# Report (logs de seguridad; se regeneran solos)
+0-Report/
+RC/0-Report/
+
+# Limpieza
+RC/0-Limpieza/
+RC/0-OLD/
+
+# Vendor (se regenera con `composer install`)
+vendor/
+RC/libs/composer/vendor/
+RC/libs/composer/composer.json
+RC/libs/composer/composer.lock
+
+# RC Δ / carpetas de trabajo viejas
+RC/Δ
+RC/layouts/Old/
+
+# --- Assets ESENCIALES para la interfaz: SÍ se versionan (ver docs/00-INSTALACION-Y-TRASPASO.md) ---
+#   RC/M/                 -> tema AdminLTE
+#   RC/libs/css/          -> estilos e íconos
+#   RC/libs/images/       -> imágenes de la app
+#   RC/libs/signature/    -> componente de firma
+#   RC/libs/audio/        -> sonidos
+#   0-libs_login/images/  -> pantalla de login
+#   0-libs_login/css/*    -> css del login
+
+# Composer del login (se regenera)
+0-libs_login/composer/composer.json
+0-libs_login/composer/composer.lock
+
+# Archivos grandes puntuales
+0-libs_login/doc/FI.zip
+RC/libs/js/Limpieza/option
+RC/libs/js/Limpieza/option-Resp
+RC/libs/js/Limpieza/pdf.js
+RC/libs/js/Limpieza/pdf.worker.js
