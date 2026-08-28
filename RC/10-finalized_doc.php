@@ -64,8 +64,8 @@
                 <th class="text-center" style="width: 5%;">Fecha de Registro:</th>
                 <th class="text-center" style="width: 5%;">Tipo de formato:</th>
                 <th class="text-center" style="width: 5%;">Lugar de registro:</th>
-                <th class="text-center" style="width: 2%;">Fecha Inicio:</th>
-                <th class="text-center" style="width: 2%;">Fecha Final:</th>
+                <th class="text-center" style="width: 2%;">Folio Inicio:</th>
+                <th class="text-center" style="width: 2%;">Folio Final:</th>
                 <th class="text-center" style="width: 2%;">Archivo de corte:</th>
           </tr>
         </thead>
@@ -89,11 +89,10 @@
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_inicio'])?></td>
                 <td class="text-center"> <?php echo remove_junk($alm['fecha_final']); ?></td>
                 <td class="text-center" <?php //Funcion de Botones?>>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=1"  title="Ver Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2"  title="Ver Archivo" data-toggle="tooltip"><span class="glyphicon glyphicon-file"></span></a>
-                  <a href="10-doc_ver?start_date=<?php print_r($alm['fecha_inicio'])?>&end_date=<?php print_r($alm['fecha_final'])?>&select_type=<?php echo (int)$alm['select_type'];?>"  title="Ver datos" data-toggle="tooltip"><span class="glyphicon glyphicon-search"></span></a>  
-
-                </td>
+                  <a href="10-edit_pay?id=<?php echo (int)$alm['id'];?>" class="btn btn-danger btn-xs"title="Editar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
+                  <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2" class="btn btn-warning btn-xs"title="Ver" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
+                  <a href="10-doc_ver_range?start_date=<?php  print_r($alm['fecha_inicio']); ?>&end_date=<?php  print_r($alm['fecha_final']); ?>&select_type=<?php  print_r($alm['select_type']); ?>" class="btn btn-info btn-xs" title="Ver" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-search"></span></a>
+                </td> 
           </tr>
 
 

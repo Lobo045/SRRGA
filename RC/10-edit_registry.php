@@ -2,6 +2,7 @@
 <?php
   $page_title = 'Editar Formato';
   require_once('includes/load.php');
+  page_require_level(9);
   $user             = current_user();
   $all_categories   = find_all('categories');
   $all_photo        = find_all('media');

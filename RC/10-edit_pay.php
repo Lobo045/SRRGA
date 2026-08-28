@@ -2,6 +2,7 @@
   $page_title = 'Editar Registro';
   require_once('includes/load.php');
   use Dompdf\Dompdf;
+  page_require_level(9);
   $select      = ["","Formato Unico","Formato Homologado","Anotaciones Marginales"];
   $user        = current_user();
   $place       = $user['pla_us'];

@@ -20,43 +20,8 @@
   $select_type = $_GET['select_type'];
   $mun = $_GET['data30'];
   $place = $_GET['data19'];
+  $help = $_GET['help'];
 
-  if (isset($_GET['debug_folios'])) {
-    $tipo = isset($_GET['tipo']) ? (int)$_GET['tipo'] : (int)$select_type;
-    $result_debug = get_folios_mes($tipo, $place, $start, $end);
-    $last_debug   = get_lastFolio_bydate($tipo, $place, $start, $end);
-    $id_debug     = !empty($last_debug[0]['fo_homo']) ? get_id_folio($last_debug[0]['fo_homo']) : [];
-    echo '<pre style="background:#f4f4f4;padding:16px;font-size:13px">';
-    echo "<b>place:</b> {$place}  <b>tipo:</b> {$tipo}  <b>start:</b> {$start}  <b>end:</b> {$end}\n\n";
-    echo "<b>get_folios_mes (" . count($result_debug) . " filas):</b>\n";
-    print_r($result_debug);
-    echo "\n<b>get_lastFolio_bydate:</b>\n";
-    print_r($last_debug);
-    echo "\n<b>get_id_folio:</b>\n";
-    print_r($id_debug);
-    echo '</pre>';
-    exit;
-  }
-
-  if (isset($_GET['debug_restantes'])) {
-    $tipo = isset($_GET['tipo']) ? (int)$_GET['tipo'] : (int)$select_type;
-    $lotes = get_folios_mes_full($tipo, $place, $start, $end);
-    $primer_ingreso = get_primer_ingreso($tipo, $place, $end);
-    echo '<pre style="background:#f4f4f4;padding:16px;font-size:13px">';
-    echo "<b>place:</b> {$place}  <b>tipo:</b> {$tipo}  <b>start:</b> {$start}  <b>end:</b> {$end}\n";
-    echo "<b>primer_ingreso (fecha del primer folio registrado):</b> " . ($primer_ingreso ?? 'ninguno') . "\n\n";
-    echo "<b>get_folios_mes_full (" . count($lotes) . " cajas cuentan como abiertas):</b>\n\n";
-    $total = 0;
-    foreach ($lotes as $lote) {
-      $calc = calc_restante_lote($lote, $tipo, $place, $end);
-      $total += $calc['restante'];
-      echo "id={$lote['id_find']}  ra1={$lote['ra1_entr']}  ra2={$lote['ra2_entr']}  format_delive={$lote['format_delive']}  entrego={$lote['mounth_entr']}/{$lote['year_entr']}  process={$lote['lote_process']}  usados_en_mes={$lote['usados_en_mes']}\n";
-      echo "  => del Folio {$calc['desde']} al Folio {$calc['hasta']}   Cantidad restante = {$calc['restante']}\n\n";
-    }
-    echo "<b>TOTAL RESTANTE = {$total}</b>\n";
-    echo '</pre>';
-    exit;
-  }
 
   $totalDocName = get_name_doc();
   $nombre_doc = $totalDocName;
@@ -228,8 +193,9 @@ function setMuni() {
 
                         <label for="end_date">Hasta:</label>
                         <input value='<?php echo $end; ?>' type="date" id="end_date" name="end_date"
-                            class="form-control mx-2 min=" 2010-01-01" max="2050-12-31"
+                            class="form-control mx-2" min=" 2010-01-01" max="2050-12-31"
                             class="form-control form-number text-center" required>
+
                     </td>
                     <td class="text-center" style="width: 10%;">
                         <button class="btn btn-accept" type="submit"><span
@@ -247,19 +213,19 @@ function setMuni() {
 
             <div class="panel-body">
                 <?php
-      $condition		.=	"1"; 
-      //Main query
-      $pages = new Paginator;
-      $pages->default_ipp = 10;
-        $sql_forms = $box_rem = $db->query
-        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC");
-      $pages->items_total = $sql_forms->num_rows;
-      $pages->mid_range = 9;
-      $pages->paginate();	
-      $result	=	$db->query
-      ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC ".$pages->limit.""); 
+                    $condition		.=	"1"; 
+                    //Main query
+                    $pages = new Paginator;
+                    $pages->default_ipp = 10;
+                        $sql_forms = $box_rem = $db->query
+                        ("SELECT DISTINCT id FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.id ASC");
+                    $pages->items_total = $sql_forms->num_rows;
+                    $pages->mid_range = 9;
+                    $pages->paginate();	
+                    $result	=	$db->query
+                    ("SELECT * FROM formato_almacen a WHERE a.lugar = {$place} AND a.select_type = {$select_type} AND a.date_reg BETWEEN '{$start} 00:00:00' AND '{$end} 23:59:59' GROUP BY a.fo_homo ASC ".$pages->limit.""); 
 
-    ?>
+                ?>
                 <table class="table">
                     <td class="text-left" style="width: 10%;">
                         <div>
@@ -323,10 +289,10 @@ function setMuni() {
                     </thead>
                     <tbody>
                         <?php 
-          if($pages->items_total>0){
-          $n  =   1;
-          while($val = $result->fetch_assoc()){ 
-				?>
+                            if($pages->items_total>0){
+                            $n  =   1;
+                            while($val = $result->fetch_assoc()){ 
+                        ?>
                         <tr>
                             <?php if($select_type === '1'): ?>
 
@@ -419,6 +385,8 @@ function setMuni() {
                 <form method="POST" data-no-loader>
                     <input type="hidden" name="start_date" value="<?php echo $start; ?>">
                     <input type="hidden" name="end_date" value="<?php echo $end; ?>">
+                    <input type="hidden" name="help" value="<?php echo $help; ?>">
+
                     <button class="pull-right   btn btn-accept" type="submit" name="download_excel">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 32 32">
                             <g fill="currentColor">

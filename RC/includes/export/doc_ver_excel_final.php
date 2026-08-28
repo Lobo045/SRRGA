@@ -257,26 +257,28 @@ if (isset($_POST['download_excel_final'])) {
     $unic_restantes  = get_folios_mes_full(1, $place, $start, $end);
     $total_temp_unic = 0;
 
-    // La plantilla solo tiene 4 renglones fijos (21-24) para listar cajas,
-    // pero puede haber mas de 4 cajas abiertas a la vez. Se listan nada mas
-    // las primeras 4, pero el total suma el remanente de TODAS las cajas
-    // devueltas para que la Cantidad nunca quede corta.
-    $i = 0;
-    $rowOffset = 0;
-    $len = count($unic_restantes);
-    while ($i < $len) {
-      $lote  = $unic_restantes[$i];
-      $calc  = calc_restante_lote($lote, 1, $place, $end);
-      $restante = $calc['restante'];
-      if ($rowOffset < 4) {
-        $cords = $rowOffset + 21;
-        $sheet1->setCellValue('F'.$cords, $calc['desde']);
-        $sheet1->setCellValue('H'.$cords, $calc['hasta']);
-        $sheet1->setCellValue('I'.$cords, $restante);
-        $rowOffset++;
+    // La plantilla solo tiene 4 renglones fijos (21-24) para listar
+    // segmentos de folios sin usar, pero puede haber mas de 4 en total (una
+    // sola caja puede aportar varios si su uso fue intermitente -- ver
+    // calc_restante_lote/get_todos_los_huecos). Se listan nada mas los
+    // primeros 4 segmentos de TODAS las cajas juntas, pero el total suma el
+    // remanente de TODAS las cajas para que la Cantidad nunca quede corta.
+    $segmentos_unic = [];
+    foreach ($unic_restantes as $lote) {
+      $calc = calc_restante_lote($lote, 1, $place, $end);
+      $total_temp_unic += $calc['restante'];
+      foreach ($calc['segmentos'] as $seg) {
+        $segmentos_unic[] = $seg;
       }
-      $total_temp_unic += $restante;
-      $i++;
+    }
+    $rowOffset = 0;
+    foreach ($segmentos_unic as $seg) {
+      if ($rowOffset >= 4) break;
+      $cords = $rowOffset + 21;
+      $sheet1->setCellValue('F'.$cords, $seg['desde']);
+      $sheet1->setCellValue('H'.$cords, $seg['hasta']);
+      $sheet1->setCellValue('I'.$cords, $seg['cantidad']);
+      $rowOffset++;
     }
 
     $folios_enviados = get_delivered_mes(1, $place, $start, $end);
@@ -465,24 +467,26 @@ if (isset($_POST['download_excel_final'])) {
     $total_temp_homo = 0;
 
     // Igual que en Formato Unico: la plantilla solo tiene 4 renglones fijos
-    // (60-63) para listar cajas. Se listan nada mas las primeras 4, pero el
-    // total suma el remanente de TODAS las cajas devueltas.
-    $i = 0;
-    $rowOffset = 0;
-    $len = count($homo_restantes);
-    while ($i < $len) {
-      $lote  = $homo_restantes[$i];
-      $calc  = calc_restante_lote($lote, 2, $place, $end);
-      $restante = $calc['restante'];
-      if ($rowOffset < 4) {
-        $cords = $rowOffset + 60;
-        $sheet1->setCellValue('F'.$cords, $calc['desde']);
-        $sheet1->setCellValue('H'.$cords, $calc['hasta']);
-        $sheet1->setCellValue('I'.$cords, $restante);
-        $rowOffset++;
+    // (60-63) para listar segmentos de folios sin usar (una caja puede
+    // aportar varios si su uso fue intermitente). Se listan nada mas los
+    // primeros 4 segmentos de TODAS las cajas juntas, pero el total suma el
+    // remanente de TODAS las cajas devueltas.
+    $segmentos_homo = [];
+    foreach ($homo_restantes as $lote) {
+      $calc = calc_restante_lote($lote, 2, $place, $end);
+      $total_temp_homo += $calc['restante'];
+      foreach ($calc['segmentos'] as $seg) {
+        $segmentos_homo[] = $seg;
       }
-      $total_temp_homo += $restante;
-      $i++;
+    }
+    $rowOffset = 0;
+    foreach ($segmentos_homo as $seg) {
+      if ($rowOffset >= 4) break;
+      $cords = $rowOffset + 60;
+      $sheet1->setCellValue('F'.$cords, $seg['desde']);
+      $sheet1->setCellValue('H'.$cords, $seg['hasta']);
+      $sheet1->setCellValue('I'.$cords, $seg['cantidad']);
+      $rowOffset++;
     }
 
     $folios_enviados = get_delivered_mes(2, $place, $start, $end);

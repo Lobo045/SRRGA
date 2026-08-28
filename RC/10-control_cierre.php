@@ -175,7 +175,6 @@
                   <a href="10-edit_pay?id=<?php echo (int)$alm['id'];?>" class="btn btn-danger btn-xs"title="Editar" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-pencil"></span></a>
                   <a href="10-view_doc_end?id=<?php echo (int)$alm['id'];?>&instance=2" class="btn btn-warning btn-xs"title="Ver" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-file"></span></a>
                   <a href="10-doc_ver_range?start_date=<?php  print_r($alm['fecha_inicio']); ?>&end_date=<?php  print_r($alm['fecha_final']); ?>&select_type=<?php  print_r($alm['select_type']); ?>" class="btn btn-info btn-xs" title="Ver" data-toggle="tooltip"><span class="glyphicon-btn-s glyphicon-search"></span></a>
-
                 </td>
               </tr>
              <?php endforeach; ?>

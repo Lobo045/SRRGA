@@ -79,6 +79,16 @@ function remove_junk($str){
   return $str;
 }
 /*--------------------------------------------------------------*/
+/* Function to log an admin physical delete (folios/remesas/pagos) */
+/*--------------------------------------------------------------*/
+function log_admin_delete($tabla, $record_id, $detail, $us_add){
+  global $db;
+  $tabla  = $db->escape($tabla);
+  $detail = $db->escape($detail);
+  $us_add = $db->escape($us_add);
+  $db->query("INSERT INTO admin_delete_log (tabla, record_id, detail_log, us_add) VALUES ('{$tabla}', ".(int)$record_id.", '{$detail}', '{$us_add}')");
+}
+/*--------------------------------------------------------------*/
 /* Function for Uppercase first character
 /*--------------------------------------------------------------*/
 function first_character($str){

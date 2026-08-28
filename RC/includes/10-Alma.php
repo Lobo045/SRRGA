@@ -2287,6 +2287,85 @@ function lookup_formatokey($id){
     return [['primer_restante' => $primer, 'hasta_hueco' => $hasta_hueco]];
   }
 
+  // Encuentra TODOS los huecos de folios sin usar dentro de un lote
+  // (ra1..ra2), no solo el primero como get_primer_folio_restante(). Regresa
+  // un array de ['desde' => int, 'hasta' => int] ordenado por desde.
+  //
+  // Necesario porque un lote puede tener uso intermitente (ej. folios 1-18
+  // usados, 19 saltado, 20-23 usados, 24 saltado, 25-29 usados, el resto sin
+  // tocar): ahi hay TRES huecos separados, no uno solo. Mostrar solo el
+  // primero con la cantidad TOTAL de folios sin usar (como hacia el codigo
+  // viejo) da un rango que no corresponde a la cantidad mostrada.
+  //
+  // Mismo patron de LAG() OVER que get_primer_folio_restante, pero en vez de
+  // quedarse con el primer candidato, arma los 4 tipos de hueco posibles en
+  // una sola consulta:
+  //   1) hueco inicial (antes del primer folio usado, si empieza despues de ra1)
+  //   2) huecos internos (entre un folio usado y el anterior, si la
+  //      diferencia es mayor a 1)
+  //   3) hueco final (despues del ultimo folio usado, si termina antes de ra2)
+  //   4) caso sin ningun uso: todo el rango es un solo hueco (caso borde;
+  //      en la practica calc_restante_lote() no llega a llamar esta funcion
+  //      cuando usados = 0, pero se cubre por si se usa en otro contexto).
+  function get_todos_los_huecos($select_type, $place, $ra1, $ra2, $end)
+  {
+    global $db;
+    $ra1 = (int)$ra1;
+    $ra2 = (int)$ra2;
+    $sql = "
+      SELECT desde, hasta FROM (
+        SELECT {$ra1} AS desde, MIN(fo_homo) - 1 AS hasta
+        FROM formato_almacen
+        WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+          AND select_type = {$select_type}
+          AND lugar       = {$place}
+          AND date_reg   <= '{$end} 23:59:59'
+        HAVING MIN(fo_homo) > {$ra1}
+
+        UNION ALL
+
+        SELECT anterior + 1 AS desde, fo_homo - 1 AS hasta
+        FROM (
+          SELECT
+            fo_homo,
+            LAG(fo_homo) OVER (ORDER BY fo_homo) AS anterior
+          FROM (
+            SELECT DISTINCT fo_homo
+            FROM formato_almacen
+            WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+              AND select_type = {$select_type}
+              AND lugar       = {$place}
+              AND date_reg   <= '{$end} 23:59:59'
+          ) usados
+        ) marcados
+        WHERE fo_homo - anterior > 1
+
+        UNION ALL
+
+        SELECT MAX(fo_homo) + 1 AS desde, {$ra2} AS hasta
+        FROM formato_almacen
+        WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+          AND select_type = {$select_type}
+          AND lugar       = {$place}
+          AND date_reg   <= '{$end} 23:59:59'
+        HAVING MAX(fo_homo) < {$ra2}
+
+        UNION ALL
+
+        SELECT {$ra1} AS desde, {$ra2} AS hasta
+        FROM DUAL
+        WHERE NOT EXISTS (
+          SELECT 1 FROM formato_almacen
+          WHERE fo_homo BETWEEN {$ra1} AND {$ra2}
+            AND select_type = {$select_type}
+            AND lugar       = {$place}
+            AND date_reg   <= '{$end} 23:59:59'
+        )
+      ) todos
+      ORDER BY desde";
+    return find_by_sql($sql);
+  }
+
   // Fecha (año/mes) del primer folio que un lugar ALGUNA VEZ registro para
   // un formato dado, hasta el corte $end. Es el punto de referencia real de
   // "cuando esta oficina empezo a usar el sistema de verdad" -- reemplaza
@@ -2302,7 +2381,11 @@ function lookup_formatokey($id){
     return isset($resultado[0]['primer_ingreso']) ? $resultado[0]['primer_ingreso'] : null;
   }
 
-  // Calcula desde/hasta/restante de un lote (fila de get_folios_mes_full).
+  // Calcula los segmentos de folios sin usar y el restante total de un lote
+  // (fila de get_folios_mes_full). Regresa ['segmentos' => [...], 'restante'
+  // => int], donde cada segmento es ['desde', 'hasta', 'cantidad'] -- un
+  // lote puede tener VARIOS segmentos separados si el uso fue intermitente
+  // (ver get_todos_los_huecos), no solo uno.
   //
   // Regla de "remesa vieja": si el lote se entrego ANTES del mes en que ese
   // lugar registro su primer folio de verdad (get_primer_ingreso) Y ya
@@ -2310,12 +2393,16 @@ function lookup_formatokey($id){
   // realmente capturado ya se usaron por fuera del sistema (folios
   // salteados al inicio de una caja vieja) -- no cuentan como restante. Los
   // folios DESPUES del ultimo folio usado si cuentan como restante siempre,
-  // sin importar que tan vieja sea la remesa.
+  // sin importar que tan vieja sea la remesa. Ese remanente final es, por
+  // definicion, un solo tramo continuo (nada se usa despues del ultimo
+  // folio usado, no puede haber huecos ahi), asi que sigue siendo un solo
+  // segmento en esta rama.
   //
   // Si el lote no tiene ningun folio usado (usados_en_mes = 0) esta regla
   // no aplica: se sigue considerando reserva abierta completa (ver el
   // filtro "NOT EXISTS" de get_folios_mes_full, que ya decide si una caja
-  // sin tocar todavia cuenta como vigente).
+  // sin tocar todavia cuenta como vigente) -- un solo segmento, el lote
+  // entero.
   function calc_restante_lote($lote, $select_type, $place, $end)
   {
     $ra1           = (int)$lote['ra1_entr'];
@@ -2340,19 +2427,22 @@ function lookup_formatokey($id){
         $desde    = $ultimo_usado + 1;
         $hasta    = $hasta_lote;
         $restante = max(0, $hasta_lote - $ultimo_usado);
+        $segmentos = [['desde' => $desde, 'hasta' => $hasta, 'cantidad' => $restante]];
       } else {
-        $primer_restante = get_primer_folio_restante($select_type, $place, $ra1, $hasta_lote, $end);
-        $desde    = isset($primer_restante[0]['primer_restante']) ? (int)$primer_restante[0]['primer_restante'] : $ra1;
-        $hasta    = isset($primer_restante[0]['hasta_hueco']) ? (int)$primer_restante[0]['hasta_hueco'] : $hasta_lote;
-        $restante = max(0, $format_delive - $usados);
+        $restante  = max(0, $format_delive - $usados);
+        $segmentos = [];
+        foreach (get_todos_los_huecos($select_type, $place, $ra1, $hasta_lote, $end) as $hueco) {
+          $desde = (int)$hueco['desde'];
+          $hasta = (int)$hueco['hasta'];
+          $segmentos[] = ['desde' => $desde, 'hasta' => $hasta, 'cantidad' => $hasta - $desde + 1];
+        }
       }
     } else {
-      $desde    = $ra1;
-      $hasta    = $hasta_lote;
-      $restante = $format_delive;
+      $restante  = $format_delive;
+      $segmentos = [['desde' => $ra1, 'hasta' => $hasta_lote, 'cantidad' => $format_delive]];
     }
 
-    return ['desde' => $desde, 'hasta' => $hasta, 'restante' => $restante];
+    return ['segmentos' => $segmentos, 'restante' => $restante];
   }
 
   function get_name_doc_anot($place){
